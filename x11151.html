@@ -13395,4 +13395,53 @@ html #xmu .xmu-m .xmu-mt{flex:1 1 0;width:0;min-width:0;max-width:none;padding:0
 @keyframes xmueq2{0%,100%{transform:scaleY(.6)}25%{transform:scaleY(.3)}50%{transform:scaleY(.95)}70%{transform:scaleY(.2)}}
 @media (prefers-reduced-motion:reduce){.xmu-jl,#xmu.play .xmu-eq i{animation:none!important}.xmu-jl{transform:none}}
 </style>
+<!-- ===== TOMBOL ATAS (menu & chat baru): pilihan tampilan di Pengaturan: asli / hitam / tak terlihat (tetap bisa disentuh). Hapus blok ini untuk membatalkan ===== -->
+<style>
+html[data-tombol="hitam"] :is(#mb,#nw) svg{filter:brightness(0)}
+html[data-tombol="hilang"] :is(#mb,#nw) svg{opacity:0}
+#xtb{margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xtb>b{display:block;font-size:15px;color:#fff;font-weight:600;margin-bottom:10px}
+#xtb>div{display:flex;gap:8px;flex-wrap:wrap}
+#xtb button{flex:1 1 90px;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #38383b;color:#fff;font-size:13.5px}
+#xtb button[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}
+</style>
+<script>
+(()=>{try{
+const K='xbot_tombol_atas',P=[['asli','Warna asli'],['hitam','Warna hitam'],['hilang','Tidak terlihat']];
+let v='hitam';try{const x=localStorage.getItem(K);if(P.some(a=>a[0]===x))v=x}catch(e){}
+const terap=()=>{document.documentElement.dataset.tombol=v};terap();
+const pasang=()=>{
+ const sm=document.getElementById('sm');if(!sm||sm.hidden||sm.querySelector('#xtb'))return;
+ const w=document.createElement('div');w.id='xtb';const j=document.createElement('b');j.textContent='Tombol menu & chat baru';const r=document.createElement('div');
+ P.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===v));
+  b.onclick=()=>{v=k;try{localStorage.setItem(K,v)}catch(e){}terap();r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===v)))};r.appendChild(b)});
+ w.append(j,r);sm.appendChild(w)};
+const sm=document.getElementById('sm');if(sm){new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});pasang()}
+}catch(e){}})();
+</script>
+<!-- ===== GAYA CHAT PENGGUNA: pilihan di Pengaturan: gelembung abu (asli) / titik putih kecil tanpa gelembung. Hapus blok ini untuk membatalkan ===== -->
+<style>
+html[data-chat="titik"] .um{position:relative;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-chat="titik"] .um::before{content:"";position:absolute;left:7px;top:calc(11px + .8em);width:5px;height:5px;margin-top:-1px;border-radius:50%;background:#fff}
+#xgc{margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xgc>b{display:block;font-size:15px;color:#fff;font-weight:600;margin-bottom:10px}
+#xgc>div{display:flex;gap:8px;flex-wrap:wrap}
+#xgc button{flex:1 1 130px;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #38383b;color:#fff;font-size:13.5px}
+#xgc button[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}
+</style>
+<script>
+(()=>{try{
+const K='xbot_gaya_chat',P=[['asli','Gelembung abu-abu'],['titik','Titik putih']];
+let v='asli';try{const x=localStorage.getItem(K);if(P.some(a=>a[0]===x))v=x}catch(e){}
+const terap=()=>{document.documentElement.dataset.chat=v};terap();
+const sm=document.getElementById('sm');if(!sm)return;
+const pasang=()=>{
+ if(sm.hidden||sm.querySelector('#xgc'))return;
+ const w=document.createElement('div');w.id='xgc';const j=document.createElement('b');j.textContent='Tampilan chat Anda';const r=document.createElement('div');
+ P.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===v));
+  b.onclick=()=>{v=k;try{localStorage.setItem(K,v)}catch(e){}terap();r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===v)))};r.appendChild(b)});
+ w.append(j,r);sm.appendChild(w)};
+new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});pasang();
+}catch(e){}})();
+</script>
 </body></html>
