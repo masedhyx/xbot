@@ -760,7 +760,8 @@ body,.bt,.um,#tx,.mi,.bi,.u,#wl h2{color:#fff;-webkit-font-smoothing:antialiased
 </style>
 <!-- TAMBAHAN 5: gulir ala Grok. Pertanyaan dikunci di atas, jawaban mengisi ke bawah tanpa menyeret layar, tombol panah muncul kalau ada isi di bawah. Font/gaya/warna tidak diubah. -->
 <style>
-#ms{overflow-anchor:none}
+#ms{overflow-anchor:none;min-height:0}
+#ms::after{content:"";display:block;flex:none;height:var(--pb,0px)}
 #dn{position:absolute;right:18px;bottom:100%;margin-bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(34,36,40,.96);border:1px solid #2f3336;display:grid;place-items:center;opacity:0;transform:translateY(6px) scale(.9);pointer-events:none;transition:opacity .18s,transform .18s;z-index:4}
 #dn.on{opacity:1;transform:none;pointer-events:auto}
 #dn.on:active{transform:scale(.92)}
@@ -772,17 +773,17 @@ const btn=document.createElement('button');btn.id='dn';btn.setAttribute('aria-la
 btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';ft.appendChild(btn);
 const top0=()=>ms.getBoundingClientRect().top;
 /* posisi bawah isi sebenarnya (tanpa ruang kosong buatan) */
-const endY=()=>{const l=ms.lastElementChild;if(!l||l.id==='wl')return 0;return ms.scrollTop+l.getBoundingClientRect().bottom-top0()+(parseFloat(getComputedStyle(l).marginBottom)||0)};
+const endY=()=>{let l=ms.lastElementChild;while(l&&!l.getClientRects().length)l=l.previousElementSibling;if(!l||l.id==='wl')return 0;return ms.scrollTop+l.getBoundingClientRect().bottom-top0()+(parseFloat(getComputedStyle(l).marginBottom)||0)};
 const anchorT=()=>AN&&AN.isConnected?Math.max(0,ms.scrollTop+AN.getBoundingClientRect().top-top0()-10):0;
 /* ruang kosong di bawah supaya pertanyaan bisa tetap di atas walau jawaban masih pendek */
-const pad=()=>{let need=12;if(AN&&AN.isConnected)need=Math.max(12,Math.ceil(ms.clientHeight-(endY()-anchorT())));if(need!==PB){PB=need;ms.style.paddingBottom=need===12?'':need+'px'}};
+const pad=()=>{let need=12;if(AN&&AN.isConnected)need=Math.max(12,Math.min(ms.clientHeight-40,Math.ceil(ms.clientHeight-(endY()-anchorT()))));if(need!==PB){PB=need;ms.style.setProperty('--pb',(need-12)+'px')}};
 const tgt=()=>Math.max(0,endY()+12-ms.clientHeight);
 const upd=()=>btn.classList.toggle('on',endY()-(ms.scrollTop+ms.clientHeight)>40);
 const run=()=>{raf=0;pad();if(pinT&&AN&&AN.isConnected){const d=anchorT()-ms.scrollTop;if(Math.abs(d)>1){ms.scrollTop+=Math.abs(d)<3?d:d*.3;raf=requestAnimationFrame(run)}atA=Math.abs(anchorT()-ms.scrollTop)<2}else if(follow){const d=tgt()-ms.scrollTop;if(d>1){ms.scrollTop+=d<3?d:d*.3;raf=requestAnimationFrame(run)}}upd()};
 const sched=()=>{if(!raf)raf=requestAnimationFrame(run)};
 window.sb=sched;
 window.anchor=n=>{AN=n;pinT=true;atA=false;follow=false;pad();sched();return n};
-window.sbReset=()=>{AN=null;PB=12;follow=false;pinT=false;ms.style.paddingBottom='';btn.classList.remove('on')};
+window.sbReset=()=>{AN=null;PB=12;follow=false;pinT=false;ms.style.removeProperty('--pb');btn.classList.remove('on')};
 ms.addEventListener('scroll',sched,{passive:true});
 ms.addEventListener('touchmove',()=>{follow=false;pinT=false},{passive:true});
 ms.addEventListener('wheel',()=>{follow=false;pinT=false},{passive:true});
@@ -12988,7 +12989,7 @@ const setOn=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}};
 const enc=encodeURIComponent;
 const SRV=()=>{try{return typeof SERVER_URL==='string'?SERVER_URL.replace(/\/$/,''):''}catch(e){return ''}};
 const idOK=s=>/^[\w-]{11}$/.test(String(s||''));
-const S={q:[],i:-1,p:null,playing:false,shuffle:false,rep:0,card:null,fails:0,tok:0,err:''};
+const S={q:[],i:-1,p:null,playing:false,shuffle:false,rep:0,card:null,fails:0,tok:0,err:'',au:null,unl:0};
 
 /* ---------- pesan singkat ---------- */
 const pesan=m=>{try{if(typeof toast==='function'){toast(m);return}}catch(e){}try{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1c1c1e;color:#fff;padding:10px 18px;border-radius:20px;font:14px system-ui;z-index:100001;max-width:86vw';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}catch(e){}};
@@ -13045,7 +13046,7 @@ function kartu(){
 +'<div class="xmu-x"><a id="xmu-ym" target="_blank" rel="noopener noreferrer">Buka di YT Music</a><a id="xmu-yt2" target="_blank" rel="noopener noreferrer">Buka di YouTube</a></div>';
  c.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b){if(c.classList.contains('min')){c.classList.remove('min');render()}return}const a=b.dataset.a;
   if(!S.q.length&&(a==='prev'||a==='next'||a==='pp')){pesan('Belum ada lagu. Minta lewat chat, misalnya: putarkan lagu ...');return}
-  if(a==='prev')ctl('sebelumnya');else if(a==='next')ctl('lanjut');else if(a==='pp'){ctl(S.playing?'jeda':'lanjutkan');if(c.classList.contains('min')&&!S.playing)setTimeout(()=>{if(!S.playing&&S.card===c&&c.classList.contains('min')){c.classList.remove('min');render()}},900)}
+  if(a==='prev')ctl('sebelumnya');else if(a==='next')ctl('lanjut');else if(a==='pp'){ctl(S.playing?'jeda':'lanjutkan');if(c.classList.contains('min')&&!S.playing&&!itAudio())setTimeout(()=>{if(!S.playing&&S.card===c&&c.classList.contains('min')){c.classList.remove('min');render()}},900)}
   else if(a==='shuf'){S.shuffle=!S.shuffle;render()}else if(a==='rep'){S.rep=(S.rep+1)%3;render()}
   else if(a==='list'){const l=$('xmu-l');l.hidden=!l.hidden;render()}else if(a==='close')tutup();
   else if(a==='min'){c.classList.add('min');render()}else if(a==='max'){c.classList.remove('min');render()}else if(a==='pip'){pipBuka()}
@@ -13056,19 +13057,20 @@ const $=id=>document.getElementById(id);
 function render(){
  const c=S.card;if(!c)return;const t=S.q[S.i];
  $('xmu-t').textContent=t?(t.title||t.q||'Memuat judul…'):'Antrean kosong';
- $('xmu-s').textContent=S.q.length?('Lagu '+(S.i+1)+' dari '+S.q.length):'';
+ $('xmu-s').textContent=S.q.length?('Lagu '+(S.i+1)+' dari '+S.q.length+(t&&t.src?' · bebas iklan · '+t.sumber:'')):'';
  $('xmu-pp').innerHTML=S.playing?ICON.pause:ICON.play;
  const mpp=$('xmu-mpp');if(mpp)mpp.innerHTML=S.playing?ICON.pause:ICON.play;
  c.classList.toggle('play',!!S.playing);
  const mtt=$('xmu-mt');if(mtt)mtt.textContent=t?(t.title||t.q||'Memuat…'):'Pemutar';
  $('xmu-sh').classList.toggle('act',S.shuffle);
  const rp=$('xmu-rp');rp.classList.toggle('act',S.rep>0);rp.setAttribute('aria-label',S.rep===2?'Ulangi satu lagu':S.rep===1?'Ulangi semua':'Ulangi mati');
- if(t){$('xmu-ym').href='https://music.youtube.com/watch?v='+t.id;$('xmu-yt2').href='https://www.youtube.com/watch?v='+t.id}
+ if(t&&!t.src){$('xmu-ym').href='https://music.youtube.com/watch?v='+t.id;$('xmu-yt2').href='https://www.youtube.com/watch?v='+t.id}
  const l=$('xmu-l');
  if(!l.hidden){l.textContent='';S.q.forEach((x,k)=>{const b=document.createElement('button');b.type='button';b.dataset.k=String(k);b.className=k===S.i?'cur':'';b.textContent=(k+1)+'. '+(x.title||x.q||x.id);l.appendChild(b)})}
 }
 function pipBuka(){
  const t=S.q[S.i];if(!t){pesan('Belum ada lagu. Minta lewat chat, misalnya: putarkan lagu ...');return}
+ if(t.src){pesan('Lagu bebas iklan ini tidak ada di YouTube.');return}
  try{if(S.p&&S.p.pauseVideo)S.p.pauseVideo()}catch(e){}
  const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+t.id;a.target='_blank';a.rel='noopener';a.style.display='none';
  document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);
@@ -13079,7 +13081,7 @@ function catatan(m){const n=$('xmu-n');if(!n)return;if(m){n.textContent=m;n.hidd
 /* ---------- Media Session (kontrol di layar kunci bila browser mengizinkan) ---------- */
 function ms(){try{
  if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;const t=S.q[S.i];if(!t)return;
- navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'YouTube',artist:'EdhyX',artwork:[{src:'https://i.ytimg.com/vi/'+t.id+'/hqdefault.jpg',sizes:'480x360',type:'image/jpeg'}]});
+ navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'YouTube',artist:'EdhyX',artwork:t.src?(t.art?[{src:t.art}]:[]):[{src:'https://i.ytimg.com/vi/'+t.id+'/hqdefault.jpg',sizes:'480x360',type:'image/jpeg'}]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>ctl('lanjut'));
  navigator.mediaSession.setActionHandler('previoustrack',()=>ctl('sebelumnya'));
 }catch(e){}}
@@ -13087,6 +13089,7 @@ function ms(){try{
 /* ---------- pemutar ---------- */
 function nextIdx(){const n=S.q.length;if(!n)return -1;if(S.rep===2)return S.i;if(S.shuffle&&n>1){let k;do{k=Math.floor(Math.random()*n)}while(k===S.i);return k}if(S.i+1<n)return S.i+1;return S.rep===1?0:-1}
 function onState(e){
+ if(itAudio())return;
  const P=window.YT&&window.YT.PlayerState||{ENDED:0,PLAYING:1,PAUSED:2};
  if(e.data===P.PLAYING){S.playing=true;S.fails=0;catatan('');
   try{const d=S.p.getVideoData&&S.p.getVideoData();const t=S.q[S.i];if(t&&d&&d.title&&t.title!==d.title)t.title=d.title}catch(x){}
@@ -13116,10 +13119,12 @@ async function muat(id){
 function go(k){
  if(k<0||k>=S.q.length)return Promise.resolve();
  S.i=k;S.playing=false;S.err='';render();
+ if(S.q[k]&&S.q[k].src)return muatAudio(S.q[k]);
+ hentiAudio();
  return muat(S.q[k].id).catch(e=>{S.err=String(e&&e.message||e);catatan(S.err);render()});
 }
 function tutup(){
- S.tok++;try{if(S.p&&S.p.destroy)S.p.destroy()}catch(e){}
+ S.tok++;try{hentiAudio()}catch(e){}try{if(S.p&&S.p.destroy)S.p.destroy()}catch(e){}
  S.p=null;S.playing=false;S.q=[];S.i=-1;S.fails=0;
  if(S.card){S.card.remove();S.card=null}
  try{if('mediaSession' in navigator)navigator.mediaSession.metadata=null}catch(e){}
@@ -13128,8 +13133,8 @@ function ctl(a){
  if(!S.card||!S.q.length)throw new Error('Belum ada musik di pemutar. Putar lagu dulu dengan aksi "putar".');
  if(a==='lanjut'){const k=S.shuffle?nextIdx():(S.i+1<S.q.length?S.i+1:(S.rep===1?0:-1));if(k<0){pesan('Sudah lagu terakhir');return 'Sudah lagu terakhir.'}go(k);return 'Lagu berikutnya.'}
  if(a==='sebelumnya'){const k=S.i>0?S.i-1:(S.rep===1?S.q.length-1:0);go(k);return 'Lagu sebelumnya.'}
- if(a==='jeda'){try{S.p.pauseVideo()}catch(e){}return 'Dijeda.'}
- if(a==='lanjutkan'){try{S.p.playVideo()}catch(e){}return 'Dilanjutkan.'}
+ if(a==='jeda'){try{if(itAudio())S.au.pause();else S.p.pauseVideo()}catch(e){}return 'Dijeda.'}
+ if(a==='lanjutkan'){try{if(itAudio())S.au.play();else S.p.playVideo()}catch(e){}return 'Dilanjutkan.'}
  return '';
 }
 
@@ -13144,14 +13149,85 @@ async function kumpul(a){
  else if(a.q){const r=await cari(String(a.q),a.jumlah||5);r.forEach(x=>items.push({id:x.id,title:x.title,q:String(a.q)}))}
  return items;
 }
+/* ---------- sumber BEBAS IKLAN (alternatif). Saklar xbot_musik_bebas, bawaan MATI = perilaku lama persis ---------- */
+const KB='xbot_musik_bebas',KJ='xbot_jamendo',APP='EdhyX';
+const bebasOn=()=>{try{return localStorage.getItem(KB)==='1'}catch(e){return false}};
+const setBebas=v=>{try{localStorage.setItem(KB,v?'1':'0')}catch(e){}};
+const jamKey=()=>{try{return(localStorage.getItem(KJ)||'').trim()}catch(e){return ''}};
+const tokK=t=>String(t||'').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').split(/\s+/).filter(w=>w.length>=3);
+const cocok=(q,t,min)=>{const a=tokK(q);if(!a.length)return true;const h=' '+tokK(t).join(' ')+' ';let n=0;a.forEach(w=>{if(h.includes(w))n++});return n>=Math.max(1,Math.ceil(a.length*(min||.5)))};
+async function sbAudius(q,n){
+ const j=await(await fj('https://api.audius.co/v1/tracks/search?app_name='+APP+'&limit='+Math.max(5,n*2)+'&query='+enc(q),8000)).json();
+ return((j&&j.data)||[]).filter(x=>x&&x.id&&x.title&&x.is_streamable!==false).map(x=>({title:x.title,artist:(x.user&&x.user.name)||'',src:'https://api.audius.co/v1/tracks/'+x.id+'/stream?app_name='+APP,sumber:'Audius',art:(x.artwork&&(x.artwork['480x480']||x.artwork['150x150']))||''}));
+}
+async function sbArsip(q,n){
+ const sq='('+String(q).replace(/[^\w\s\u00c0-\u024f]/g,' ').replace(/\s+/g,' ').trim()+') AND mediatype:audio';
+ const j=await(await fj('https://archive.org/advancedsearch.php?q='+enc(sq)+'&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows='+Math.max(3,n)+'&page=1&output=json',9000)).json();
+ const docs=((j&&j.response&&j.response.docs)||[]).slice(0,Math.max(2,n)),res=new Array(docs.length);
+ await Promise.all(docs.map(async(d,k)=>{try{
+  const m=await(await fj('https://archive.org/metadata/'+enc(d.identifier),9000)).json();
+  const L=((m&&m.files)||[]).filter(x=>x&&x.name&&/mp3/i.test(x.format||'')),f=L.find(x=>cocok(q,x.name,.5))||L[0];
+  if(!f)return;
+  res[k]={title:(Array.isArray(d.title)?d.title[0]:d.title)||f.name,artist:Array.isArray(d.creator)?d.creator[0]:(d.creator||''),src:'https://archive.org/download/'+enc(d.identifier)+'/'+String(f.name).split('/').map(enc).join('/'),sumber:'Internet Archive',art:''};
+ }catch(e){}}));
+ return res.filter(Boolean);
+}
+async function sbJamendo(q,n){
+ const k=jamKey();if(!k)return[];
+ const j=await(await fj('https://api.jamendo.com/v3.0/tracks/?client_id='+enc(k)+'&format=json&audioformat=mp32&limit='+Math.max(5,n*2)+'&search='+enc(q),8000)).json();
+ return((j&&j.results)||[]).filter(x=>x&&x.audio&&x.name).map(x=>({title:x.name,artist:x.artist_name||'',src:x.audio,sumber:'Jamendo',art:x.image||''}));
+}
+async function sbItunes(q,n){
+ const j=await(await fj('https://itunes.apple.com/search?media=music&entity=song&country=ID&limit='+Math.max(5,n*2)+'&term='+enc(q),8000)).json();
+ return((j&&j.results)||[]).filter(x=>x&&x.previewUrl&&x.trackName).map(x=>({title:x.trackName,artist:x.artistName||'',src:x.previewUrl,sumber:'iTunes (pratinjau 30 dtk)',art:x.artworkUrl100||''}));
+}
+async function cariBebas(q,n){
+ n=Math.max(1,Math.min(MAXQ,parseInt(n,10)||1));
+ const H=await Promise.all([sbAudius,sbArsip,sbJamendo,sbItunes].map(f=>f(q,n).catch(()=>[])));
+ const out=[],seen=new Set();
+ const ambil=(L,min)=>L.forEach(x=>{if(out.length<n&&x.src&&!seen.has(x.src)&&cocok(q,x.title+' '+x.artist,min)){seen.add(x.src);out.push(x)}});
+ ambil(H[0],.5);ambil(H[1],.5);ambil(H[2],.5);
+ if(out.length<n)ambil(H[3],.34);
+ return out;
+}
+async function kumpulBebas(a){
+ const items=[],mk=(x,q)=>({id:'b:'+x.src,title:x.title+(x.artist?' - '+x.artist:''),q:q,src:x.src,sumber:x.sumber,art:x.art||''});
+ if(Array.isArray(a.lagu)&&a.lagu.length){
+  const names=a.lagu.map(x=>String(x||'').trim()).filter(Boolean).slice(0,MAXQ),res=new Array(names.length);let nx=0;
+  await Promise.all([0,1,2].map(async()=>{while(nx<names.length){const k=nx++;try{res[k]=(await cariBebas(names[k],1))[0]}catch(e){}}}));
+  res.forEach((r,k)=>{if(r)items.push(mk(r,names[k]))});
+ }else if(a.q){(await cariBebas(String(a.q),a.jumlah||5)).forEach(x=>items.push(mk(x,String(a.q))))}
+ return items;
+}
+/* pemutar audio untuk lagu sumber bebas iklan (tanpa iframe YouTube) */
+const itAudio=()=>!!(S.au&&S.q[S.i]&&S.q[S.i].src);
+function au(){
+ if(S.au)return S.au;
+ const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.dataset.on='0';
+ a.addEventListener('playing',()=>{if(!itAudio())return;S.playing=true;S.fails=0;catatan('');render();ms()});
+ a.addEventListener('pause',()=>{if(!itAudio()||a.ended)return;S.playing=false;render()});
+ a.addEventListener('ended',()=>{if(!itAudio())return;S.playing=false;const k=nextIdx();if(k<0){render();return}if(k===S.i){try{a.currentTime=0;a.play()}catch(x){}return}go(k)});
+ a.addEventListener('error',()=>{if(a.dataset.on!=='1'||!itAudio())return;pesan('Lagu dilewati: sumber tidak bisa diputar');S.fails++;if(S.fails>=Math.max(2,S.q.length)){S.playing=false;catatan('Beberapa lagu gagal diputar berturut-turut.');render();return}const k=nextIdx();if(k>=0&&k!==S.i)go(k)});
+ S.au=a;return a;
+}
+function muatAudio(it){
+ ++S.tok;
+ try{if(S.p&&S.p.pauseVideo)S.p.pauseVideo()}catch(e){}
+ const a=au();a.dataset.on='1';a.src=it.src;const my=S.tok;
+ try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(my===S.tok&&!S.playing&&S.card)catatan('Ketuk ▶ untuk mulai memutar.')})}catch(e){}
+ return Promise.resolve();
+}
+function hentiAudio(){const a=S.au;if(!a)return;try{a.dataset.on='0';a.pause();a.removeAttribute('src');a.load()}catch(e){}}
 function isiJudul(items){items.forEach(it=>{if(!it.title)judulDari(it.id).then(t=>{if(t){it.title=t;render()}})})}
 
 XT.musik=async(a={})=>{
  if(!on())throw new Error('Fitur "Pemutar Musik" sedang dimatikan. Minta pengguna menyalakannya di Pengaturan (⚙️), bagian "Pemutar Musik".');
  const ak=String(a.aksi||'putar').toLowerCase().trim();
  if(ak==='putar'||ak==='tambah'){
-  const items=await kumpul(a);
-  if(!items.length)throw new Error('Lagu tidak ditemukan. Coba kata kunci lain, atau tulis judul dan nama artis.');
+  const bOn=bebasOn(),pBebas=bOn&&/^(bebas|tanpa|noads|no-ads)/i.test(String(a.sumber||''));
+  let items=pBebas?await kumpulBebas(a):await kumpul(a);
+  if(!items.length&&bOn&&!pBebas)items=await kumpulBebas(a);
+  if(!items.length)throw new Error(pBebas?'Tidak ditemukan di sumber bebas iklan (Audius, Internet Archive, Jamendo, iTunes). Lagu populer sering tidak ada di sana. Tawarkan memutar lewat YouTube (mungkin ada iklan).':'Lagu tidak ditemukan. Coba kata kunci lain, atau tulis judul dan nama artis.');
   const seen=new Set();let baru=items.filter(x=>!seen.has(x.id)&&seen.add(x.id));
   kartu();
   if(ak==='tambah'&&S.q.length){
@@ -13162,9 +13238,10 @@ XT.musik=async(a={})=>{
   S.q=baru.slice(0,MAXQ);S.fails=0;isiJudul(S.q);S.i=-1;
   S.card.hidden=false;S.card.classList.add('min');
   await go(0);
+  if(S.err&&bOn&&!(S.q[0]&&S.q[0].src)){const alt=await kumpulBebas(a).catch(()=>[]);if(alt.length){S.q=alt.slice(0,MAXQ);S.fails=0;S.i=-1;S.err='';isiJudul(S.q);await go(0)}}
   if(S.err)return{ok:false,aviso:'Pemutar gagal dimuat: '+S.err+'. Sarankan pengguna memeriksa koneksi atau menawarkan membuka lagunya di YouTube (aksi buka).',antrean:S.q.map(x=>x.title||x.q||x.id)};
   window.__musikSembunyi=Date.now();
-  return{ok:true,memutar:S.q[0].title||S.q[0].q||S.q[0].id,antrean:S.q.map(x=>x.title||x.q||x.id),catatan:'Pemutar muncul sebagai pil kecil di atas layar; pengguna mengetuk pil untuk membuka pemutar besar. Teks jawabanmu tidak ditampilkan ke pengguna, jadi cukup satu kalimat sangat singkat.'};
+  return{ok:true,memutar:S.q[0].title||S.q[0].q||S.q[0].id,antrean:S.q.map(x=>x.title||x.q||x.id),catatan:(S.q[0]&&S.q[0].src?'Diputar dari sumber bebas iklan ('+S.q[0].sumber+'). ':'')+'Pemutar muncul sebagai pil kecil di atas layar; pengguna mengetuk pil untuk membuka pemutar besar. Teks jawabanmu tidak ditampilkan ke pengguna, jadi cukup satu kalimat sangat singkat.'};
  }
  if(ak==='lanjut'||ak==='next'||ak==='skip')return{ok:true,catatan:ctl('lanjut')};
  if(ak==='sebelumnya'||ak==='prev')return{ok:true,catatan:ctl('sebelumnya')};
@@ -13175,6 +13252,7 @@ XT.musik=async(a={})=>{
  if(ak==='ulang'){const m=String(a.mode||'').toLowerCase();S.rep=m==='satu'?2:(m==='semua'?1:(m==='mati'?0:(S.rep+1)%3));render();return{ok:true,ulang:['mati','semua','satu'][S.rep]}}
  if(ak==='buka'||ak==='buka_yt'||ak==='ytmusic'||ak==='youtube'){
   const t=S.q[S.i];if(!t)throw new Error('Belum ada lagu yang diputar. Putar lagu dulu.');
+  if(t.src)throw new Error('Lagu ini dari sumber bebas iklan ('+t.sumber+'), tidak ada di YouTube atau YT Music.');
   const tj=String(a.tujuan||(ak==='youtube'?'youtube':'ytmusic')).toLowerCase().replace(/[\s_-]/g,'');
   const mus=tj!=='youtube'&&tj!=='yt';
   const url=(mus?'https://music.youtube.com/watch?v=':'https://www.youtube.com/watch?v=')+t.id;
@@ -13205,6 +13283,7 @@ const HINT=MK+' Kamu punya pemutar musik di dalam aplikasi. Kalau pengguna minta
 +'- musik {"aksi":"lanjut|sebelumnya|jeda|lanjutkan|berhenti|status"} | {"aksi":"acak","nilai":true} | {"aksi":"ulang","mode":"mati|semua|satu"}\n'
 +'- musik {"aksi":"buka","tujuan":"ytmusic"} atau {"aksi":"buka","tujuan":"youtube"} : kalau pengguna minta membuka lagu yang sedang diputar di YT Music / YouTube. Langsung panggil, jangan tanya ulang.\n'
 +'Jangan mengarang lagu yang tidak kamu yakini ada. Setelah alat berhasil, jawab satu atau dua kalimat: sebut lagu pertama dan jumlah lagu. Ingatkan sekali bahwa di iPhone perlu mengetuk ▶ pada video satu kali, dan musik berhenti jika aplikasi ditutup atau layar terkunci; untuk lanjut di latar belakang pengguna cukup minta "buka di YT Music" (butuh YouTube Premium).';
+const HINT_B=`\nSaklar "bebas iklan" NYALA. Kalau pengguna minta lagu TANPA IKLAN / bebas iklan, tambahkan "sumber":"bebas" pada aksi putar, mis. {"aksi":"putar","q":"judul artis","jumlah":1,"sumber":"bebas"} (atau dengan "lagu":[...]). Sumbernya Audius, Internet Archive, Jamendo (bila ada key), dan pratinjau iTunes 30 detik; lagu populer sering tidak ada. Bila hasilnya kosong, tawarkan memutar lewat YouTube (mungkin ada iklan). Tanpa permintaan itu, pakai cara biasa.`;
 const prevG=window.galeriSysFor;
 window.galeriSysFor=function(b){
  let s='';
@@ -13213,7 +13292,7 @@ window.galeriSysFor=function(b){
   if(on()&&b&&!b.image_gen&&typeof b.system==='string'&&b.system.includes('[Info perangkat pengguna]')&&!String(s).includes(MK)){
    const ms_=Array.isArray(b.messages)?b.messages:[];let u='';
    for(let i=ms_.length-1;i>=0;i--)if(ms_[i]&&ms_[i].role==='user'){const c=ms_[i].content;u=typeof c==='string'?c:Array.isArray(c)?c.map(x=>(x&&x.text)||'').join(' '):'';break}
-   if(KW.test(u)||(S.card&&KC.test(u)))s=String(s)+'\n\n'+HINT;
+   if(KW.test(u)||(S.card&&KC.test(u)))s=String(s)+'\n\n'+HINT+(bebasOn()?HINT_B:'');
   }
  }catch(e){}
  return s;
@@ -13234,7 +13313,16 @@ const pasang=()=>{
  const d=document.createElement('div');const b=document.createElement('b');b.textContent='Aktifkan alat musik';const sp=document.createElement('span');sp.textContent='Mati: bot tidak diberi tahu alat ini.';d.append(b,sp);
  const btn=document.createElement('button');btn.type='button';btn.className='xmu-sw'+(on()?' on':'');btn.setAttribute('aria-label','Pemutar Musik');btn.setAttribute('aria-pressed',on()?'true':'false');
  btn.onclick=()=>{const v=!on();setOn(v);btn.classList.toggle('on',v);btn.setAttribute('aria-pressed',v?'true':'false')};
- r.append(d,btn);w.appendChild(r);sm.appendChild(w);
+ r.append(d,btn);w.appendChild(r);
+ const r2=document.createElement('div');r2.className='xmu-r';
+ const d2=document.createElement('div');const b2=document.createElement('b');b2.textContent='Cari lagu bebas iklan (alternatif)';
+ const sp2=document.createElement('span');sp2.textContent='Nyala: bot bisa memutar lagu tanpa iklan dari Audius, Internet Archive, Jamendo, dan pratinjau iTunes 30 detik; dipakai juga otomatis bila lagu tidak ketemu di YouTube. Lagu populer sering tidak ada. Bawaan mati.';d2.append(b2,sp2);
+ const btn2=document.createElement('button');btn2.type='button';btn2.className='xmu-sw'+(bebasOn()?' on':'');btn2.setAttribute('aria-label','Cari lagu bebas iklan');btn2.setAttribute('aria-pressed',bebasOn()?'true':'false');
+ btn2.onclick=()=>{const v=!bebasOn();setBebas(v);btn2.classList.toggle('on',v);btn2.setAttribute('aria-pressed',v?'true':'false')};
+ r2.append(d2,btn2);w.appendChild(r2);
+ const jk=document.createElement('input');jk.type='password';jk.id='xmu-jam';jk.placeholder='Jamendo client ID (opsional)';jk.value=jamKey();jk.autocomplete='off';jk.style.cssText='width:100%;margin-top:6px';
+ jk.onchange=()=>{try{localStorage.setItem(KJ,jk.value.trim())}catch(e){}};w.appendChild(jk);
+ sm.appendChild(w);
 };
 const smEl=document.getElementById('sm');
 if(smEl)new MutationObserver(pasang).observe(smEl,{attributes:true,attributeFilter:['hidden']});
@@ -13255,6 +13343,17 @@ try{
   };
  }
 }catch(e){}
+/* iOS: kunci putar audio dibuka sekali lewat sentuhan saat pesan bernuansa musik dikirim (hanya bila saklar bebas iklan menyala) */
+try{
+ const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+ const unlock=()=>{try{
+  if(!bebasOn()||S.unl)return;const tx=document.getElementById('tx');if(!tx||!KW.test(tx.value||''))return;
+  const a=au();if(a.dataset.on==='1')return;S.unl=1;a.src=SIL;const pr=a.play();
+  if(pr&&pr.then)pr.then(()=>{if(a.dataset.on!=='1')a.pause()}).catch(()=>{S.unl=0});
+ }catch(e){S.unl=0}};
+ const sd=document.getElementById('sd');if(sd){sd.addEventListener('touchend',unlock,{capture:true,passive:true});sd.addEventListener('click',unlock,{capture:true})}
+ const tx0=document.getElementById('tx');if(tx0)tx0.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()},true);
+}catch(e){}
 /* sembunyikan balasan teks bot setelah lagu berhasil diputar (pil cukup); pesan pengguna baru atau galat mereset penanda */
 try{
  const ms2=document.getElementById('ms');
@@ -13263,11 +13362,11 @@ try{
    if(!n||n.nodeType!==1)continue;
    if(n.classList.contains('um')){window.__musikSembunyi=0;continue}
    if(n.querySelector&&n.querySelector('.bt.err')){window.__musikSembunyi=0;continue}
-   if(n.classList.contains('bm')&&window.__musikSembunyi&&Date.now()-window.__musikSembunyi<180000){n.style.display='none';n.dataset.musik='1';window.__musikSembunyi=0}
+   if(n.classList.contains('bm')&&window.__musikSembunyi&&Date.now()-window.__musikSembunyi<180000){n.style.cssText+=';height:0;min-height:0;overflow:hidden;margin:0;padding:0;border:0;opacity:0;pointer-events:none';n.setAttribute('aria-hidden','true');n.dataset.musik='1';window.__musikSembunyi=0}
   }
  }).observe(ms2,{childList:true});
 }catch(e){}
-window.__MUSIK={S,cari,kumpul,ctl,go,tutup,on,setOn,tools:['musik']};
+window.__MUSIK={S,cari,kumpul,ctl,go,tutup,on,setOn,cariBebas,kumpulBebas,bebasOn,setBebas,tools:['musik']};
 }catch(e){try{console.warn('Pemutar Musik tidak aktif:',e)}catch(_){}}
 })();
 </script>
