@@ -13043,9 +13043,9 @@ function kartu(){
  +'<div class="xmu-l" id="xmu-l" hidden></div>'
  +'<div class="xmu-m"><span class="xmu-bot" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff"/><g class="eg"><rect class="e" x="5.5" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/><rect class="e" x="11.9" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/></g></svg></span><button type="button" class="xmu-mt" id="xmu-mt" data-a="max" aria-label="Perbesar pemutar"></button><button type="button" id="xmu-mpp" data-a="pp" aria-label="Putar atau jeda"></button><button type="button" class="xmu-pip" data-a="pip" aria-label="PiP: buka di YouTube" title="PiP"><i></i></button></div>'
 +'<div class="xmu-x"><a id="xmu-ym" target="_blank" rel="noopener noreferrer">Buka di YT Music</a><a id="xmu-yt2" target="_blank" rel="noopener noreferrer">Buka di YouTube</a></div>';
- c.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ c.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b){if(c.classList.contains('min')){c.classList.remove('min');render()}return}const a=b.dataset.a;
   if(!S.q.length&&(a==='prev'||a==='next'||a==='pp')){pesan('Belum ada lagu. Minta lewat chat, misalnya: putarkan lagu ...');return}
-  if(a==='prev')ctl('sebelumnya');else if(a==='next')ctl('lanjut');else if(a==='pp')ctl(S.playing?'jeda':'lanjutkan');
+  if(a==='prev')ctl('sebelumnya');else if(a==='next')ctl('lanjut');else if(a==='pp'){ctl(S.playing?'jeda':'lanjutkan');if(c.classList.contains('min')&&!S.playing)setTimeout(()=>{if(!S.playing&&S.card===c&&c.classList.contains('min')){c.classList.remove('min');render()}},900)}
   else if(a==='shuf'){S.shuffle=!S.shuffle;render()}else if(a==='rep'){S.rep=(S.rep+1)%3;render()}
   else if(a==='list'){const l=$('xmu-l');l.hidden=!l.hidden;render()}else if(a==='close')tutup();
   else if(a==='min'){c.classList.add('min');render()}else if(a==='max'){c.classList.remove('min');render()}else if(a==='pip'){pipBuka()}
@@ -13160,10 +13160,11 @@ XT.musik=async(a={})=>{
    return{ok:true,ditambah:baru.length,total:S.q.length,catatan:'Ditambahkan ke antrean.'};
   }
   S.q=baru.slice(0,MAXQ);S.fails=0;isiJudul(S.q);S.i=-1;
-  S.card.hidden=false;
+  S.card.hidden=false;S.card.classList.add('min');
   await go(0);
   if(S.err)return{ok:false,aviso:'Pemutar gagal dimuat: '+S.err+'. Sarankan pengguna memeriksa koneksi atau menawarkan membuka lagunya di YouTube (aksi buka).',antrean:S.q.map(x=>x.title||x.q||x.id)};
-  return{ok:true,memutar:S.q[0].title||S.q[0].q||S.q[0].id,antrean:S.q.map(x=>x.title||x.q||x.id),catatan:'Kartu pemutar muncul di pojok kanan atas. Di iPhone pengguna perlu mengetuk ▶ pada video satu kali; setelah itu lagu berikutnya otomatis. Musik berhenti jika aplikasi ditutup atau layar terkunci. Untuk lanjut di latar belakang, pengguna cukup minta "buka di YT Music" (butuh YouTube Premium).'};
+  window.__musikSembunyi=Date.now();
+  return{ok:true,memutar:S.q[0].title||S.q[0].q||S.q[0].id,antrean:S.q.map(x=>x.title||x.q||x.id),catatan:'Pemutar muncul sebagai pil kecil di atas layar; pengguna mengetuk pil untuk membuka pemutar besar. Teks jawabanmu tidak ditampilkan ke pengguna, jadi cukup satu kalimat sangat singkat.'};
  }
  if(ak==='lanjut'||ak==='next'||ak==='skip')return{ok:true,catatan:ctl('lanjut')};
  if(ak==='sebelumnya'||ak==='prev')return{ok:true,catatan:ctl('sebelumnya')};
@@ -13249,10 +13250,22 @@ try{
   b.onclick=()=>{
    pm.hidden=true;
    if(!on()){pesan('Pemutar Musik sedang dimatikan. Nyalakan di Pengaturan, bagian Pemutar Musik.');return}
-   const c=kartu();c.hidden=false;c.classList.remove('min');render();
+   const c=kartu();c.hidden=false;c.classList.add('min');render();
    if(!S.q.length)catatan('Minta lagu lewat chat, misalnya: putarkan lagu Second Civil.')
   };
  }
+}catch(e){}
+/* sembunyikan balasan teks bot setelah lagu berhasil diputar (pil cukup); pesan pengguna baru atau galat mereset penanda */
+try{
+ const ms2=document.getElementById('ms');
+ if(ms2)new MutationObserver(list=>{
+  for(const m of list)for(const n of m.addedNodes){
+   if(!n||n.nodeType!==1)continue;
+   if(n.classList.contains('um')){window.__musikSembunyi=0;continue}
+   if(n.querySelector&&n.querySelector('.bt.err')){window.__musikSembunyi=0;continue}
+   if(n.classList.contains('bm')&&window.__musikSembunyi&&Date.now()-window.__musikSembunyi<180000){n.style.display='none';n.dataset.musik='1';window.__musikSembunyi=0}
+  }
+ }).observe(ms2,{childList:true});
 }catch(e){}
 window.__MUSIK={S,cari,kumpul,ctl,go,tutup,on,setOn,tools:['musik']};
 }catch(e){try{console.warn('Pemutar Musik tidak aktif:',e)}catch(_){}}
