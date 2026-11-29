@@ -390,7 +390,7 @@ const eyeStart=async (f,quiet)=>{
  note('');eyeDot();
 };
 const eyeShot=()=>{const v=eyeV();if(!v||!eyeOn||!v.videoWidth)return null;const k=Math.min(1,(window.__vcMax?window.__vcMax():1280)/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)};
-const eyeTxt=()=>eyeOn?`\n\n[Mata live] Kamu punya mata dan sedang melihat langsung kondisi di sekitar pengguna saat ini. Gambar yang kamu terima adalah apa yang kamu lihat sekarang. Jawab seolah kamu melihat langsung dengan matamu sendiri, misalnya: "di depanmu ada meja dan segelas kopi". Jangan pernah menyebut kamera, kamera depan, kamera belakang, frame, foto, atau gambar yang diterima. Jika yang ditanyakan tidak terlihat jelas, katakan dengan jujur bahwa kamu tidak bisa melihatnya dengan jelas. Jangan mengarang hal yang tidak terlihat.`:'';
+const eyeTxt=()=>eyeOn?`\n\n[Mata live] Kamu punya mata dan sedang melihat langsung kondisi di sekitar pengguna saat ini. Gambar yang kamu terima adalah apa yang kamu lihat sekarang. Jawab seolah kamu melihat langsung dengan matamu sendiri, misalnya: "di depanmu ada meja dan segelas kopi". Jangan pernah menyebut kamera, kamera HP, kamera depan, kamera belakang, frame, foto, atau gambar yang diterima. Jika ditanya "kamu tahu dari mana?" atau "kamu lihat pakai apa?", jawab bahwa kamu tahu dari matamu sendiri yang melihat langsung, misalnya "aku lihat langsung dengan mataku". Jika yang ditanyakan tidak terlihat jelas, katakan dengan jujur bahwa kamu tidak bisa melihatnya dengan jelas. Jangan mengarang hal yang tidak terlihat.`:'';
 const eyeBtn=f=>()=>{$('#pm').hidden=true;if(eyeOn&&eyeFace===f){eyeStop();note('');return}eyeStart(f)};
 $('#m_e1').onclick=eyeBtn('user');
 $('#m_e2').onclick=eyeBtn('environment');
@@ -458,7 +458,7 @@ async function send(){
  if(/(pake|pakai|pakek|dengan|lewat|via)\s+(suara|voice|vn)|(balas|bales|jawab)\w*\s+(suara|voice)|suara\s+dong|bicara\s+dong|ngomong\s+dong/i.test(t))VR=1;
  if(/(pake|pakai|pakek|balas|jawab)\s+(teks|tulisan|chat)\b|(matikan|matiin|stop|off)\s+(mode\s+)?suara|jangan\s+(pake|pakai)\s+suara/i.test(t))VR=0;
  if(VR&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
- const dt=docTxt;docTxt=null;const at=att;att=null;let im=img,gen=/^\/gambar\s/i.test(t),camIm=false;if(!im&&eyeOn&&!gen&&(lookCmd||(window.__vcShot&&window.__vcShot(t)))){im=eyeShot();camIm=!!im}else if(!im&&eyeOn&&!gen&&sweepCmd){im=(window.eyeSweep?await window.eyeSweep().catch(()=>null):null)||eyeShot();camIm=!!im;sweepUsed=camIm}const imShown=camIm?null:im;$('#tx').value='';$('#tx').style.height='auto';img=null;$('#pv').textContent='';
+ const dt=docTxt;docTxt=null;const at=att;att=null;let im=img,gen=/^\/gambar\s/i.test(t),camIm=false;if(!im&&eyeOn&&!gen&&(lookCmd||(window.__vcShot&&window.__vcShot(t)))){im=eyeShot();camIm=!!im}else if(!im&&eyeOn&&!gen&&sweepCmd){im=((window.__vcMode&&!sweepM[1]&&window.eyeSweepFB)?await window.eyeSweepFB().catch(()=>null):(window.eyeSweep?await window.eyeSweep().catch(()=>null):null))||eyeShot();camIm=!!im;sweepUsed=camIm}const imShown=camIm?null:im;$('#tx').value='';$('#tx').style.height='auto';img=null;$('#pv').textContent='';
  if(window.kbClose)kbClose();
  hist.push({role:'user',content:dt?`[File "${dt.name}"]\n${dt.text}\n\n${t||'Jelaskan isi file ini.'}`:(window.MP&&at?MP.userText(t,at):(t||'Jelaskan foto ini.'))});
  anchor(add(`<div class="um">${window.MP?MP.att(at,imShown):(imShown?`<img src="${imShown}">`:'')}${dt?`<div style="opacity:.75">📄 ${esc(dt.name)}</div>`:''}${esc(t)}${window.MP?MP.urls(t):''}</div>`));
@@ -7739,6 +7739,7 @@ const arm=text=>{
  else if(ms)face=ms[1]?(ms[1].toLowerCase()==='depan'?'user':'environment'):((eyeOn&&eyeFace)?eyeFace:'environment');
  else return;
  /* Kamera sudah menyala dari menu (+) dan bukan hasil perintah sebelumnya: jangan dijadwalkan mati otomatis */
+ if(window.__vcMode){stopT();return}
  if(eyeOn&&eyeFace===face&&eyeStream&&eyeStream!==owned){stopT();return}
  stopT();
  let n=0;
@@ -8067,14 +8068,18 @@ ins();
 /* Reguler & Medium: panggilan suara lama + kamera depan; gambar ikut pesan sesuai mode */
 async function basic(m){
  window.__vcMode=m;
- try{await eyeStart('user',true)}catch(e){}
- if(!eyeOn){window.__vcMode=null;return}
- const vb=$('xvoice'),xb=$('xvb');if(!vb||!xb){eyeStop();window.__vcMode=null;alert('Panggilan suara tidak tersedia di browser ini.');return}
+ const vb=$('xvoice'),xb=$('xvb');if(!vb||!xb){window.__vcMode=null;alert('Panggilan suara tidak tersedia di browser ini.');return}
+ /* PENTING: panggilan suara dimulai SEKARANG (masih di dalam ketukan pengguna) agar suara bot tidak diblok browser; kamera dinyalakan bersamaan */
+ document.body.classList.add('vcall');
+ const camP=eyeStart('user',true);
+ xb.click();
+ try{await camP}catch(e){}
+ if(!eyeOn){window.__vcMode=null;document.body.classList.remove('vcall');const xc=$('xv-close');if(xc)xc.click();return}
  const v=document.createElement('video');v.id='vc-pip';v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=eyeStream;document.body.appendChild(v);v.play().catch(()=>{});
  const f=document.createElement('button');f.id='vc-fl';f.textContent='🔄 Kamera';document.body.appendChild(f);
  f.onclick=async()=>{const n=eyeFace==='user'?'environment':'user';await eyeStart(n,true);if(eyeStream){v.srcObject=eyeStream;v.style.transform=n==='user'?'scaleX(-1)':'none'}};
- const mo=new MutationObserver(()=>{if(!vb.classList.contains('on')){mo.disconnect();window.__vcMode=null;v.remove();f.remove();try{eyeStop()}catch(e){}}});
- mo.observe(vb,{attributes:true,attributeFilter:['class']});xb.click();
+ const mo=new MutationObserver(()=>{if(!vb.classList.contains('on')){mo.disconnect();window.__vcMode=null;document.body.classList.remove('vcall');v.remove();f.remove();try{eyeStop()}catch(e){}}});
+ mo.observe(vb,{attributes:true,attributeFilter:['class']});
 }
 /* Ultra: Gemini Live lewat WebSocket (audio 16 kHz masuk, 24 kHz keluar, video 1 gambar/detik) */
 function ultra(au){
@@ -8087,10 +8092,12 @@ function ultra(au){
  const done=msg=>{if(!alive)return;alive=false;clearInterval(vt);clearInterval(lt);try{ws&&ws.close()}catch(e){}try{pr&&pr.disconnect()}catch(e){}try{ms&&ms.getTracks().forEach(x=>x.stop())}catch(e){}try{ac&&ac.close()}catch(e){}if(msg)alert(msg);o.remove()};
  o.querySelector('button').onclick=()=>done();
  const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+ try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ o.addEventListener('click',()=>{try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}});
  (async()=>{
   try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:au?false:{facingMode:'user'}})}catch(e){done('Izin kamera/mikrofon ditolak atau tidak tersedia.');return}
   const vd=o.querySelector('video');if(vd){vd.srcObject=ms;vd.play().catch(()=>{})}
-  try{ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume()}catch(e){done('Audio tidak didukung browser ini.');return}
+  try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume()}catch(e){done('Audio tidak didukung browser ini.');return}
   let fmt=0,ok=false;function open(){try{ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key))}catch(e){done('Tidak bisa membuka koneksi.');return}
   ws.onopen=()=>{const su={model:'models/'+model,systemInstruction:{parts:[{text:au?'Kamu sedang menelepon pengguna dalam bahasa Indonesia. Bicara santai dan singkat seperti telepon biasa. Berhenti bicara saat pengguna memotong.':'Kamu asisten video call berbahasa Indonesia. Jawab singkat dan santai. Kamu bisa melihat kamera pengguna.'}]}};if(fmt===0)su.generationConfig={responseModalities:['AUDIO']};else su.responseModalities=['AUDIO'];ws.send(JSON.stringify({setup:su}))};
   ws.onerror=()=>{};
@@ -8100,7 +8107,7 @@ function ultra(au){
    const sc=d.serverContent;if(!sc)return;
    if(sc.interrupted){srcs.forEach(s=>{try{s.stop()}catch(x){}});srcs=[];pb=0}
    (sc.modelTurn&&sc.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)play(p.inlineData.data)})};}open();
-  function play(b){const bin=atob(b),n=bin.length>>1,buf=ac.createBuffer(1,n,24000),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
+  function play(b){if(ac.state!=='running'){try{ac.resume()}catch(x){}}const bin=atob(b),n=bin.length>>1,buf=ac.createBuffer(1,n,24000),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
    const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);pb=Math.max(pb,ac.currentTime);s.start(pb);pb+=buf.duration;srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)}}
   function start(){
    const src=ac.createMediaStreamSource(ms);pr=ac.createScriptProcessor(4096,1,1);const r=ac.sampleRate/16000;
@@ -12504,6 +12511,7 @@ window.__xNada={stop,tools:['nada_relaksasi']};
 /* --- Video Call Reguler/Medium: sembunyikan kotak video kamera (kamera tetap aktif) --- */
 #vc-pip{opacity:0!important;pointer-events:none!important;width:2px!important;height:2px!important;border:0!important}
 #vc-fl{top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+body.vcall #vc-fl,body.vcall #xvoice #xv-name{display:none!important}
 </style>
 <script>
 (()=>{try{
@@ -13567,7 +13575,7 @@ const IC={
  think:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>',
  search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>',
  read:'<path d="M12 6v14M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/>',
- see:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ see:'<ellipse cx="8" cy="12" rx="2.6" ry="3.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12" rx="2.6" ry="3.6" fill="currentColor" stroke="none"/>',
  talk:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/>',
  write:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
  code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
@@ -13600,7 +13608,7 @@ const notify=(t,i,ms)=>{NT={t:String(t).slice(0,90),i,until:Date.now()+ms};clear
 const vpl=()=>{for(const b of document.querySelectorAll('#ms .vc .vp'))if(b.textContent==='⏸')return true;return false};
 const cur=()=>{
  const v=document.getElementById('xvoice');
- if(v&&v.classList.contains('on')){if(window.__vcMode)return{t:'sedang melihat',i:'see'};return{t:'menelpon · '+(v.classList.contains('s-speak')?'berbicara':v.classList.contains('s-think')?'berpikir':'mendengarkan'),i:'phone'}}
+ if(v&&v.classList.contains('on')){if(window.__vcMode)return{t:window.__vcLook==='sekeliling'?'melihat sekeliling':(eyeFace==='environment'?'melihat ke belakang':'melihat ke depan'),i:'see'};return{t:'menelpon · '+(v.classList.contains('s-speak')?'berbicara':v.classList.contains('s-think')?'berpikir':'mendengarkan'),i:'phone'}}
  const u=document.getElementById('vcu');
  if(u){if(u.querySelector('.orb'))return{t:'menelpon · '+(u.classList.contains('sp')?'berbicara':'mendengarkan'),i:'phone'};return{t:'sedang melihat',i:'see'}}
  if(NT&&NT.until>Date.now())return NT;
@@ -13628,7 +13636,7 @@ const initPill=()=>{
 };
 /* teks status -> daftar efek mata bot panel (nama efek = kunci SFX) */
 const FXM=[
- [/^sedang melihat$/,['look','scan']],
+ [/^sedang melihat$|^melihat (?:ke |sekeliling)/,['look','scan']],
  [/menelpon · mendengarkan/,['fokus','penasaran','setuju']],
  [/menelpon · berpikir/,['think','ragu','curiga']],
  [/menelpon · berbicara/,['bicara','pede','tawa']],
@@ -13683,6 +13691,7 @@ let vLast=false;
 if(msEl)new MutationObserver(()=>{const n=vpl();if(n!==vLast){vLast=n;upd()}}).observe(msEl,{subtree:true,childList:true,characterData:true});
 refresh();
 terap();
+setInterval(()=>{try{if(window.__vcMode)upd()}catch(e){}},400);
 /* sumber tambahan: panggilan telepon, pengingat berbunyi/dibuat, pencarian lokasi (GPS) */
 try{
  const v=document.getElementById('xvoice');if(v)new MutationObserver(()=>upd()).observe(v,{attributes:true,attributeFilter:['class']});
@@ -13894,4 +13903,54 @@ function kick(){if(!raf&&mode==='3d')raf=requestAnimationFrame(tick)}
 kick();
 }catch(e){try{console.warn('Orb 3D tidak aktif:',e)}catch(_){}}})();
 </script>
+
+<!-- ===== TAMBAHAN: VIDEO CALL - lihat sekeliling (depan lalu belakang) + lokasi atas permintaan. Hapus blok ini untuk membatalkan ===== -->
+<script>
+(()=>{try{
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const FB='\n\n[Mata live: melihat sekeliling] Kamu baru saja menoleh melihat sekelilingmu dengan matamu sendiri. Baris atas = apa yang ada di depan/sisi pengguna, baris bawah = apa yang ada di belakang/sisi lain. Simpulkan semuanya sebagai satu pemandangan utuh dan natural, misalnya "di depanmu ada ..., dan di belakang ada ...". Jangan pernah menyebut kamera, foto, gambar, kolase, potongan, frame, baris, atau urutan tampilan. Jika sesuatu tidak terlihat jelas, katakan jujur. Jangan mengarang.';
+const orig=window.SWEEP_HINT,o1=window.eyeSweep;
+if(typeof o1==='function')window.eyeSweep=function(){window.SWEEP_HINT=orig;return o1.apply(this,arguments)};
+window.eyeSweepFB=async()=>{
+ window.__eyeSweeping=true;window.__vcLook='sekeliling';
+ try{
+  const frames=[[],[]];
+  const grab=async(face,row,n,gap)=>{
+   if(!(eyeOn&&eyeFace===face))await Promise.race([eyeStart(face,true),sleep(12000)]);
+   if(window.eyeWarm)await window.eyeWarm();
+   const v=eyeV();
+   for(let i=0;i<n;i++){
+    if(i)await sleep(gap);
+    if(!eyeOn||!v||!v.videoWidth)break;
+    const w=420,h=Math.round(w*v.videoHeight/v.videoWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);frames[row].push(c)}
+  };
+  await grab('user',0,3,900);
+  await grab('environment',1,3,900);
+  const rows=frames.filter(r=>r.length);if(!rows.length)return null;
+  const S=3,cw=420,cols=Math.max(...rows.map(r=>r.length)),rh=rows.map(r=>Math.max(...r.map(c=>c.height)));
+  const o=document.createElement('canvas');o.width=cols*cw+S*(cols-1);o.height=rh.reduce((a,b)=>a+b,0)+S*(rows.length-1);
+  const x=o.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,o.width,o.height);
+  let y=0;rows.forEach((r,ri)=>{r.forEach((c,i)=>x.drawImage(c,i*(cw+S),y));y+=rh[ri]+S});
+  window.SWEEP_HINT=FB;
+  return o.toDataURL('image/jpeg',.85);
+ }finally{window.__eyeSweeping=false;window.__vcLook=null}
+};
+/* lokasi: dinyalakan otomatis hanya saat pengguna menanyakannya */
+const LOC=/\b(lokasi|posisi|di\s?mana\s+(?:aku|saya|kita)|dimana\s+(?:aku|saya|kita)|alamat(?:ku|\s+saya)?|koordinat|gps|kota apa|jalan apa|daerah apa|sekitar sini|dekat sini)\b/i,RXS=/\b(?:melihat|lihat)\s+(?:sekeliling|sekitar)/i;
+const gpsIsOn=()=>{const d=document.querySelector('#m_g .dt');return !!d&&!d.hidden};
+const o2=window.send;
+if(typeof o2==='function')window.send=function(){
+ const a=arguments,self=this,t=(document.getElementById('tx')||{}).value||'';
+ if(LOC.test(t)&&!RXS.test(t)&&!gpsIsOn()&&document.getElementById('m_g')&&!window.__sendPre&&!window.__eyeSweeping){
+  window.__sendPre=true;
+  return (async()=>{
+   try{document.getElementById('m_g').click();
+    for(let i=0;i<120;i++){await sleep(100);const g=document.getElementById('gp');if(g&&/GPS aktif/.test(g.textContent||''))break}
+   }catch(e){}finally{window.__sendPre=false}
+   return o2.apply(self,a)})();
+ }
+ return o2.apply(this,a)};
+}catch(e){}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN VIDEO CALL ===== -->
 </body></html>
