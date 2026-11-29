@@ -12596,7 +12596,9 @@ const eyeTick=()=>{
   if(o.k!==k){o.from=o.n?o.cur:null;o.bt=now;o.t0=now;o.k=k;o.nb=null;o.intro=(o.n===0&&k==='listen');o.n++}
   let p=GEN[k](o,now-o.t0);
   if(o.from&&now-o.bt<.35)p=mixp(o.from,p,sm((now-o.bt)/.35));
-  o.cur=p;draw(x,o,p);
+  o.cur=p;
+  if(window.__vcMode&&k!=='speak'&&x.closest('#xvoice')){const g=16*Math.tanh(2.2*Math.sin(now*Math.PI*2/6));p=p.slice();p[3]+=g;p[6]+=g;p[9]+=g;p[12]+=g}
+  draw(x,o,p);
  });
  if(any)requestAnimationFrame(eyeTick);else setTimeout(eyeTick,500);
 };
@@ -13461,4 +13463,435 @@ new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidde
 html.xpenuh #mn footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;--kg:35px}
 html.xpenuh #mn #ib #tx{min-height:36px!important}
 </style>
+<!-- ===== DYNAMIC ISLAND (ON/OFF): pil hitam berisi bot di atas layar, ukuran sama dengan pil musik (150px). Saklar di Pengaturan, kunci localStorage xbot_island, bawaan ON. ON: pil selalu ada (bot di dalamnya) dan jadi pil musik saat lagu diputar. OFF: pil disembunyikan, pemutar musik tampil sebagai kartu biasa. Kode lama tidak diubah. Hapus blok ini untuk membatalkan ===== -->
+<style>
+#xdi{position:fixed;z-index:9399;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;background:#000;border:1px solid #2b2b2e;box-shadow:0 4px 14px #0008;display:flex;align-items:center;justify-content:flex-start;padding:0 0 0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#xdi[hidden]{display:none}
+#xdi:active{transform:translateX(-50%) scale(.97)}
+#xdi svg{display:block;width:20px;height:20px}
+#xdi .e{transform-box:fill-box;transform-origin:50% 50%;animation:xdiblink 6s ease-in-out infinite}
+@keyframes xdiblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){#xdi .e{animation:none}}
+html:not(.xdi-off) #ms .stt{height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+#xst{position:fixed;z-index:9402;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;border:1px solid #2b2b2e;background:#000;display:flex;align-items:center;padding:2px 4px 2px 6px;pointer-events:none;animation:xstrgb 12s linear infinite}
+#xst[hidden]{display:none}
+#xst svg{flex:none;display:block;width:20px;height:20px;margin-left:2px}
+.xst-t{flex:1 1 0;width:0;min-width:0;margin:0 3px 0 4px;overflow:hidden;white-space:nowrap;font:600 12.5px/32px -apple-system,system-ui,sans-serif;color:#fff;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
+.xst-jl{display:inline-flex;width:max-content;animation:xstjalan 10s linear infinite}
+.xst-jl>span{padding:0 14px}
+.xst-i{flex:none;width:18px;height:18px;margin:0 7px 0 0;color:#fff;display:block}
+.xst-i svg{display:block;width:18px;height:18px;overflow:visible;transform-box:fill-box;transform-origin:50% 50%}
+.xst-i[data-k="think"] svg{animation:xi-pulse 1.3s ease-in-out infinite}
+.xst-i[data-k="search"] svg{animation:xi-orbit 1.4s ease-in-out infinite}
+.xst-i[data-k="read"] svg{animation:xi-flip 1.2s ease-in-out infinite}
+.xst-i[data-k="see"] svg{animation:xi-blink 2s ease-in-out infinite}
+.xst-i[data-k="write"] svg{animation:xi-write .9s ease-in-out infinite}
+.xst-i[data-k="code"] svg{animation:xi-flip 1s ease-in-out infinite}
+.xst-i[data-k="file"] svg{animation:xi-bob 1s ease-in-out infinite}
+.xst-i[data-k="check"] svg{animation:xi-pop 1.1s ease-in-out infinite}
+.xst-i[data-k="pin"] svg{animation:xi-bounce .9s ease-in-out infinite}
+.xst-i[data-k="phone"] svg{animation:xi-ring .8s ease-in-out infinite}
+.xst-i[data-k="note"] svg{animation:xi-swing 1s ease-in-out infinite;transform-origin:50% 0}
+.xst-i[data-k="talk"] .w1{animation:xi-wave 1s ease-in-out infinite}
+.xst-i[data-k="talk"] .w2{animation:xi-wave 1s ease-in-out .35s infinite}
+@keyframes xi-pulse{0%,100%{transform:scale(.8) rotate(0)}50%{transform:scale(1.12) rotate(18deg)}}
+@keyframes xi-orbit{0%,100%{transform:translate(-1.5px,-1.5px)}25%{transform:translate(1.5px,-1.5px)}50%{transform:translate(1.5px,1.5px)}75%{transform:translate(-1.5px,1.5px)}}
+@keyframes xi-flip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
+@keyframes xi-blink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.1)}}
+@keyframes xi-write{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(2px,-1px) rotate(10deg)}}
+@keyframes xi-bob{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-1.5px)}}
+@keyframes xi-pop{0%,100%{transform:scale(.85)}50%{transform:scale(1.12)}}
+@keyframes xi-bounce{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-2.5px)}}
+@keyframes xi-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}75%{transform:rotate(0)}}
+@keyframes xi-swing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes xi-wave{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.xst-i svg,.xst-i .w1,.xst-i .w2{animation:none!important}}
+@keyframes xstjalan{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes xstrgb{0%{background-color:hsl(265,70%,38%);border-color:hsl(265,70%,56%);box-shadow:0 0 14px hsla(265,85%,55%,.55)}17%{background-color:hsl(325,70%,38%);border-color:hsl(325,70%,56%);box-shadow:0 0 14px hsla(325,85%,55%,.55)}33%{background-color:hsl(0,70%,38%);border-color:hsl(0,70%,56%);box-shadow:0 0 14px hsla(0,85%,55%,.55)}50%{background-color:hsl(38,85%,38%);border-color:hsl(38,85%,56%);box-shadow:0 0 14px hsla(38,85%,55%,.55)}67%{background-color:hsl(140,60%,30%);border-color:hsl(140,60%,48%);box-shadow:0 0 14px hsla(140,85%,55%,.55)}83%{background-color:hsl(200,70%,38%);border-color:hsl(200,70%,56%);box-shadow:0 0 14px hsla(200,85%,55%,.55)}100%{background-color:hsl(265,70%,38%);border-color:hsl(265,70%,56%);box-shadow:0 0 14px hsla(265,85%,55%,.55)}}
+@media (prefers-reduced-motion:reduce){#xst,.xst-jl{animation:none}}
+html.xdi-off #xmu .xmu-h{display:none}
+#xdi-wrap{margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xdi-wrap>b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xdi-wrap>span{display:block;font-size:12.5px;color:#8e8e93;margin:2px 0 8px;line-height:1.35}
+.xdi-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #2b2b2e}
+.xdi-r b{display:block;font-size:14px;color:#fff;font-weight:500}
+.xdi-r span{display:block;font-size:12px;color:#8e8e93;margin-top:2px;line-height:1.35}
+.xdi-sw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a3c;position:relative;cursor:pointer;padding:0}
+.xdi-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}
+.xdi-sw.on{background:#30d158}
+.xdi-sw.on::after{transform:translateX(18px)}
+</style>
+<script>
+(()=>{try{
+if(window._xIsland)return;window._xIsland=1;
+const K='xbot_island',H=document.documentElement;
+const on=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
+const setOn=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
+const BOT='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff"/><g><rect class="e" x="5.5" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/><rect class="e" x="11.9" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/></g></svg>';
+const p=document.createElement('div');p.id='xdi';p.setAttribute('role','button');p.setAttribute('aria-label','Dynamic Island');p.innerHTML=BOT;p.hidden=true;
+document.body.appendChild(p);
+let co=null;
+/* kartu pemutar musik (#xmu) dibuat/dihapus oleh kode musik; di mode OFF pil musik (kelas min) dibuka jadi kartu biasa */
+const jaga=()=>{const c=document.getElementById('xmu');if(c&&!on()&&c.classList.contains('min'))c.classList.remove('min')};
+const sync=()=>{
+ const c=document.getElementById('xmu');
+ if(c&&c!==co){co=c;new MutationObserver(()=>{jaga();sync()}).observe(c,{attributes:true,attributeFilter:['class','hidden']})}
+ if(!c)co=null;
+ jaga();
+ p.hidden=!on()||!!(c&&!c.hidden);
+};
+let refresh=()=>{};
+const terap=()=>{H.classList.toggle('xdi-off',!on());sync();try{refresh()}catch(e){}};
+new MutationObserver(sync).observe(document.body,{childList:true});
+p.addEventListener('click',()=>{
+ try{const b=document.getElementById('m_mu');if(b&&typeof b.onclick==='function'){b.onclick();const c=document.getElementById('xmu');if(c)c.classList.remove('min')}}catch(e){}
+ sync();
+});
+/* ---- status chat & status proses (#ms .stt) dipindah ke dalam pil: bot + mata sesuai status, teks berjalan, RGB menyala selama status berlangsung ---- */
+const xo=document.createElement('div');xo.id='xst';xo.hidden=true;xo.setAttribute('aria-hidden','true');
+xo.innerHTML='<svg viewBox="114.4 21.35 411.4 411.4" aria-hidden="true"><clipPath id="xst-k"><circle class="cc" cx="320.1" cy="227.05" r="205.7"/></clipPath><circle class="bd" cx="320.1" cy="227.05" r="205.7" fill="#fff"/><g clip-path="url(#xst-k)"><path class="e"/><path class="e"/></g></svg><div class="xst-t"></div><div class="xst-i" aria-hidden="true"></div>';
+document.body.appendChild(xo);
+const xI=xo.querySelector('.xst-i'),xT=xo.querySelector('.xst-t'),xB=xo.querySelector('.bd'),xC=xo.querySelector('.cc'),xE=xo.querySelectorAll('.e');
+let xs='',act=null,so=null,raf=0;
+const setText=t=>{if(t===xs)return;xs=t;xT.textContent='';const w=document.createElement('span');w.className='xst-jl';w.style.animationDuration=Math.max(6,t.length*.28).toFixed(1)+'s';for(let n=0;n<2;n++){const x=document.createElement('span');x.textContent=t;if(n)x.setAttribute('aria-hidden','true');w.appendChild(x)}xT.appendChild(w)};
+/* salin pose bot status (badan + mata) dari bot asli di chat ke bot di pil, tiap frame selama status berlangsung */
+const mir=()=>{raf=0;if(!act||!act.isConnected)return;
+ try{const sv=act.querySelector('svg');if(sv){
+  for(const[s,d]of[[sv.querySelector('.bd'),xB],[sv.querySelector('.cc'),xC]])if(s)for(const a of['cx','cy','r']){const v=s.getAttribute(a);if(v!==null&&d.getAttribute(a)!==v)d.setAttribute(a,v)}
+  const se=sv.querySelectorAll('.e');
+  for(let k=0;k<2;k++){if(!se[k])continue;const dd=se[k].getAttribute('d')||'';if(xE[k].getAttribute('d')!==dd)xE[k].setAttribute('d',dd);const cs=se[k].style.cssText;if(xE[k].style.cssText!==cs)xE[k].style.cssText=cs}}}catch(e){}
+ raf=requestAnimationFrame(mir)};
+/* ikon kecil di kanan pil, bergerak, ukuran 18px */
+const SV=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC={
+ think:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>',
+ search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>',
+ read:'<path d="M12 6v14M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/>',
+ see:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ talk:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+ write:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
+ code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+ file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ phone:'<path fill="currentColor" stroke="none" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>',
+ note:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>'
+};
+let xk='';
+const setIc=k=>{if(!IC[k])k='think';if(k===xk)return;xk=k;xI.dataset.k=k;xI.innerHTML=SV(IC[k])};
+const icFor=t=>{t=String(t||'').toLowerCase();
+ if(/telepon|telpon|menelpon|panggilan/.test(t))return'phone';
+ if(/pengingat/.test(t))return'note';
+ if(/lokasi|gps|peta|rute|navigasi|posisi/.test(t))return'pin';
+ if(/berbicara|bicara|suara/.test(t))return'talk';
+ if(/melihat|memahami foto|foto|gambar/.test(t))return'see';
+ if(/mencari|cari/.test(t))return'search';
+ if(/membaca|baca/.test(t))return'read';
+ if(/kode|menghitung|terminal|perintah/.test(t))return'code';
+ if(/berkas|menyimpan|dokumen|file/.test(t))return'file';
+ if(/menulis|mengetik|menyusun|membuat|menerjemah/.test(t))return'write';
+ if(/mengevaluasi|memeriksa|menimbang|menilai|selesai|cukup/.test(t))return'check';
+ return'think'};
+/* notifikasi sementara (pengingat) */
+let NT=null,nTm=0;
+const notify=(t,i,ms)=>{NT={t:String(t).slice(0,90),i,until:Date.now()+ms};clearTimeout(nTm);nTm=setTimeout(()=>{NT=null;upd()},ms+40);upd()};
+/* sumber yang sedang ditampilkan: telepon > pengingat > status chat/proses > pencarian lokasi */
+/* balasan suara (kartu balasan_suara): tombol .vp = ⏸ selama suara dibacakan, ▶ saat selesai/berhenti */
+const vpl=()=>{for(const b of document.querySelectorAll('#ms .vc .vp'))if(b.textContent==='⏸')return true;return false};
+const cur=()=>{
+ const v=document.getElementById('xvoice');
+ if(v&&v.classList.contains('on')){if(window.__vcMode)return{t:'sedang melihat',i:'see'};return{t:'menelpon · '+(v.classList.contains('s-speak')?'berbicara':v.classList.contains('s-think')?'berpikir':'mendengarkan'),i:'phone'}}
+ const u=document.getElementById('vcu');
+ if(u){if(u.querySelector('.orb'))return{t:'menelpon · '+(u.classList.contains('sp')?'berbicara':'mendengarkan'),i:'phone'};return{t:'sedang melihat',i:'see'}}
+ if(NT&&NT.until>Date.now())return NT;
+ if(act){const sp=act.querySelector('span'),t=((sp&&sp.textContent)||'').trim()||'sedang bekerja...';return{t,i:icFor(t)}}
+ if(vpl())return{t:'sedang berbicara',i:'talk'};
+ const g=document.getElementById('gp');
+ if(g&&/mencari lokasi/i.test(g.textContent||''))return{t:'mencari lokasi...',i:'pin'};
+ return null};
+/* bot di pil memakai mesin efek mata yang sama dengan bot panel (mk + SFX); badan dikunci: bentuk dan ukuran tidak pernah berubah */
+let pillB=null,pillH=null;
+const initPill=()=>{
+ if(pillH)return;
+ try{
+  if(typeof mk!=='function'||typeof BOTS==='undefined')return;
+  const sv=xo.querySelector('svg'),bd=sv.querySelector('.bd'),cc=sv.querySelector('.cc'),E=sv.querySelectorAll('.e');
+  pillH=mk(sv,false,0,undefined,true);
+  pillB=[...BOTS].find(b=>b.svg===sv);
+  if(!pillB){pillH=null;return}
+  const d0=pillB.draw,hasPS=(()=>{try{return Array.isArray(PS)||PS.length>2}catch(e){return false}})();
+  pillB.draw=n=>{d0(n);
+   for(const el of[bd,cc]){el.setAttribute('cx','320.1');el.setAttribute('cy','227.05');el.setAttribute('r','205.7')}
+   let t='';if(hasPS){try{t='translate('+(320.1-PS[0]).toFixed(1)+' '+(227.05-PS[1]).toFixed(1)+')'}catch(e){t=''}}
+   E.forEach(e=>{if(t)e.setAttribute('transform',t);else e.removeAttribute('transform')})};
+ }catch(e){pillH=null;pillB=null}
+};
+/* teks status -> daftar efek mata bot panel (nama efek = kunci SFX) */
+const FXM=[
+ [/^sedang melihat$/,['look','scan']],
+ [/menelpon · mendengarkan/,['fokus','penasaran','setuju']],
+ [/menelpon · berpikir/,['think','ragu','curiga']],
+ [/menelpon · berbicara/,['bicara','pede','tawa']],
+ [/pengingat/,['aha','wow','ide','tawa','kaget']],
+ [/lokasi|gps|peta|rute|navigasi/,['scan','search','look','penasaran']],
+ [/menunggu/,['tunggu','pusing','ragu']],
+ [/berbicara|bicara/,['bicara']],
+ [/sekitar/,['look','scan']],
+ [/memahami foto|melihat/,['look','teliti','berkas','curiga']],
+ [/mencari/,['search','search','scan']],
+ [/membaca/,['read','fokus','teliti']],
+ [/tabel/,['tabel','teliti']],
+ [/diagram/,['diagram','teliti']],
+ [/menyatukan/,['scan','ketik','fokus']],
+ [/menimbang|mengevaluasi|memeriksa|menilai/,['teliti','think','kompromi']],
+ [/menyusun|mengerjakan/,['think','fokus','ketik']],
+ [/menghitung|kode|terminal|perintah/,['analyze','teliti','fokus']],
+ [/berkas|dokumen|menyimpan/,['berkas','teliti','fokus']],
+ [/menulis|mengetik|membuat|menerjemah/,['ketik','write','fokus']],
+ [/menganalisis/,['analyze','teliti','fokus']],
+ [/berpikir/,['think','ragu','analyze']]
+];
+const fxList=t=>{t=String(t||'').toLowerCase();for(const[re,L]of FXM)if(re.test(t))return L;return['think','ragu']};
+let fxT='',fxCur='',fxTm=0;
+const fxPick=L=>{const o=L.filter(x=>x!==fxCur),a=o.length?o:L;return a[Math.floor(Math.random()*a.length)]};
+const fxApply=L=>{const k=fxPick(L);fxCur=k;try{pillH&&pillH.set(k)}catch(e){}};
+const fxGo=t=>{
+ if(!pillH)return;
+ if(t===fxT)return;
+ fxT=t;fxApply(fxList(t));
+ clearInterval(fxTm);fxTm=setInterval(()=>{if(xo.hidden){clearInterval(fxTm);fxTm=0;return}fxApply(fxList(fxT))},3200);
+};
+const fxStop=()=>{clearInterval(fxTm);fxTm=0;fxT='';fxCur='';try{pillH&&pillH.set('')}catch(e){}};
+const upd=()=>{
+ const c=on()?cur():null;
+ if(c){initPill();setText(c.t);setIc(c.i);xo.hidden=false;if(pillB)pillB.always=true;fxGo(c.t)}
+ else{xo.hidden=true;if(pillB)pillB.always=false;fxStop()}
+};
+refresh=()=>{
+ const all=document.querySelectorAll('#ms .stt');let s=all.length?all[all.length-1]:null;
+ if(s&&s.style.opacity==='0')s=null;/* stOut sedang menutup status ini */
+ if(s!==act){
+  if(so){so.disconnect();so=null}
+  act=s;
+  if(s){so=new MutationObserver(refresh);const sp=s.querySelector('span');if(sp)so.observe(sp,{childList:true,characterData:true,subtree:true});so.observe(s,{attributes:true,attributeFilter:['style']})}
+ }
+ upd();
+};
+const msEl=document.getElementById('ms');
+if(msEl)new MutationObserver(refresh).observe(msEl,{childList:true});
+let vLast=false;
+if(msEl)new MutationObserver(()=>{const n=vpl();if(n!==vLast){vLast=n;upd()}}).observe(msEl,{subtree:true,childList:true,characterData:true});
+refresh();
+terap();
+/* sumber tambahan: panggilan telepon, pengingat berbunyi/dibuat, pencarian lokasi (GPS) */
+try{
+ const v=document.getElementById('xvoice');if(v)new MutationObserver(()=>upd()).observe(v,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{const u=document.getElementById('vcu');if(u&&!u.__xo){u.__xo=1;new MutationObserver(()=>upd()).observe(u,{attributes:true,attributeFilter:['class']})}upd()}).observe(document.body,{childList:true});
+ const g=document.getElementById('gp');if(g)new MutationObserver(()=>upd()).observe(g,{childList:true,characterData:true,subtree:true});
+ if(msEl)new MutationObserver(ml=>{for(const m of ml)for(const n of m.addedNodes){
+  if(n.nodeType===1&&n.classList.contains('bm')&&n.classList.contains('xr')){
+   const t=((n.querySelector('.bt')||n).textContent||'').replace(/^\s*⏰?\s*Pengingat\s*/i,'').trim();
+   notify('pengingat: '+(t||'waktunya!'),'note',7000)}}}).observe(msEl,{childList:true});
+ if(window.XT&&typeof XT.remind==='function'){const r0=XT.remind;XT.remind=async function(){const r=await r0.apply(this,arguments);try{notify('pengingat dibuat','note',3500)}catch(e){}return r}}
+}catch(e){}
+/* saklar di Pengaturan */
+const pasang=()=>{
+ const sm=document.getElementById('sm');
+ if(!sm||sm.hidden||sm.querySelector('#xdi-wrap'))return;
+ const w=document.createElement('div');w.id='xdi-wrap';
+ const t=document.createElement('b');t.textContent='Dynamic Island';
+ const s=document.createElement('span');s.textContent='Pil hitam kecil di atas layar dengan bot di dalamnya. Status chat dan status proses (sedang berpikir, mencari di web, dst.) tampil di pil dengan efek warna-warni. Saat lagu diputar, pil menampilkan judul dan equalizer; ketuk pil untuk membuka pemutar besar.';
+ w.append(t,s);
+ const r=document.createElement('div');r.className='xdi-r';
+ const d=document.createElement('div');const b=document.createElement('b');const sp=document.createElement('span');
+ const label=()=>{b.textContent='Dynamic Island ('+(on()?'ON':'OFF')+')';sp.textContent=on()?'ON: pil tampil di atas layar dan memuat status.':'OFF: pil disembunyikan, status tetap di chat, pemutar musik tampil sebagai kartu biasa.'};
+ label();d.append(b,sp);
+ const btn=document.createElement('button');btn.type='button';btn.className='xdi-sw'+(on()?' on':'');btn.setAttribute('aria-label','Dynamic Island');btn.setAttribute('aria-pressed',on()?'true':'false');
+ btn.onclick=()=>{const v=!on();setOn(v);btn.classList.toggle('on',v);btn.setAttribute('aria-pressed',v?'true':'false');label();terap()};
+ r.append(d,btn);w.appendChild(r);
+ const ref=sm.querySelector('#xmu-wrap');
+ if(ref)ref.after(w);else sm.appendChild(w);
+};
+const sm0=document.getElementById('sm');
+if(sm0){new MutationObserver(pasang).observe(sm0,{attributes:true,attributeFilter:['hidden'],childList:true});pasang()}
+window.__ISLAND={on,setOn,terap};
+}catch(e){try{console.warn('Dynamic Island tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR DYNAMIC ISLAND ===== -->
+<!-- ===== TITIK BIRU BOT + SEMBUNYI TOMBOL 👍👎: di gaya chat "Titik putih", pesan bot diberi titik biru seukuran titik putih pengguna; berkedip selama bot mengetik jawaban, setelah selesai tetap menyala. Tombol suka/kurang bagus di bawah jawaban disembunyikan. Hapus blok ini untuk membatalkan ===== -->
+<style>
+#ms .bm .ac button[data-a="l"],#ms .bm .ac button[data-a="d"]{display:none!important}
+html[data-chat="titik"] #ms .bm>.bt{position:relative}
+html[data-chat="titik"] #ms .bm>.bt::before{content:"";position:absolute;left:-12px;top:calc(.8em - 1px);width:5px;height:5px;border-radius:50%;background:#0a84ff;pointer-events:none}
+html[data-chat="titik"] #ms .bm.xtype>.bt::before{animation:xdotkedip .9s ease-in-out infinite}
+@keyframes xdotkedip{0%,100%{opacity:1}50%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){html[data-chat="titik"] #ms .bm.xtype>.bt::before{animation:none}}
+/* titik biru sementara: berkedip sejak bot mulai memproses (menunggu server, mencari, mengetik) tanpa menambah tinggi layout; diganti titik di .bt begitu jawaban muncul */
+html[data-chat="titik"] #ms .xpd{position:relative;height:0;margin:0;padding:0;pointer-events:none;font-size:16px}
+html[data-chat="titik"] #ms .xpd::before{content:"";position:absolute;left:-12px;top:calc(6px + .8em - 1px);width:5px;height:5px;border-radius:50%;background:#0a84ff;animation:xdotkedip .9s ease-in-out infinite}
+html.xdi-off #ms .xpd{display:none}
+@media (prefers-reduced-motion:reduce){html[data-chat="titik"] #ms .xpd::before{animation:none}}
+</style>
+<script>
+(()=>{try{
+const ms=document.getElementById('ms');if(!ms)return;
+/* titik biru berkedip selama bot bekerja: dimulai saat status (.stt) muncul, lanjut di .bm selama jawaban diketik, berhenti (tetap menyala) saat tombol aksi (.ac) muncul */
+const busyNow=()=>{try{return typeof busy!=='undefined'&&busy===true}catch(e){return false}};
+const rmPd=()=>{ms.querySelectorAll(':scope>.xpd').forEach(d=>{clearTimeout(d._t);d.remove()})};
+const mkPd=stt=>{
+ const n=stt.nextElementSibling;if(n&&n.classList.contains('xpd'))return;
+ const d=document.createElement('div');d.className='xpd';d.setAttribute('aria-hidden','true');stt.after(d);
+ d._t=setTimeout(()=>d.remove(),180000);
+};
+const watch=bm=>{
+ if(bm.querySelector(':scope>.ac'))return;
+ if(bm.classList.contains('xr')||!busyNow())return;/* pengingat, grafik CSV, dll: bukan jawaban bot, titik tidak berkedip */
+ bm.classList.add('xtype');
+ let tm=0,iv=0;const fin=()=>{bm.classList.remove('xtype');o.disconnect();clearTimeout(tm);clearInterval(iv)};
+ const o=new MutationObserver(()=>{if(bm.querySelector(':scope>.ac')||!bm.isConnected)fin()});
+ o.observe(bm,{childList:true});
+ iv=setInterval(()=>{if(!bm.isConnected||!busyNow())fin()},500);
+ tm=setTimeout(fin,180000);
+};
+new MutationObserver(list=>{for(const m of list){
+ for(const n of m.addedNodes){if(!n||n.nodeType!==1)continue;
+  if(n.classList.contains('stt'))mkPd(n);
+  else if(n.classList.contains('bm')){rmPd();watch(n)}
+  else if(n.classList.contains('bt')&&n.classList.contains('err'))rmPd()}
+ for(const n of m.removedNodes){if(n&&n.nodeType===1&&n.classList.contains('stt'))rmPd()}
+}}).observe(ms,{childList:true});
+}catch(e){}})();
+</script>
+<!-- ===== AKHIR TITIK BIRU BOT ===== -->
+
+<!-- ===== TAMBAHAN: PIL RGB SAAT TELEPON & VIDEO CALL (hapus blok ini untuk membatalkan; perubahan kecil lain ada di cur(), FXM, IC.phone, dan pengamat #vcu) =====
+     Telepon Reguler/Plus: pil RGB menyala + ikon gagang bergetar lembut.
+     Video Call: status "sedang melihat", mata bot di pil & logo besar melirik kiri-kanan, ikon mata kecil di kanan berkedip. -->
+<style>
+.xst-i[data-k="phone"] svg{animation:xi-vib .5s ease-in-out infinite}
+@keyframes xi-vib{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-.7px,.3px) rotate(-3deg)}40%{transform:translate(.7px,-.3px) rotate(3deg)}60%{transform:translate(-.5px,.3px) rotate(-2deg)}80%{transform:translate(.5px,-.2px) rotate(2deg)}}
+.xst-i[data-k="see"] svg{animation:xi-kedip 1.6s ease-in-out infinite}
+@keyframes xi-kedip{0%,38%,100%{transform:scaleY(1)}44%{transform:scaleY(.08)}50%{transform:scaleY(1)}60%{transform:scaleY(.08)}66%{transform:scaleY(1)}}
+</style>
+
+<!-- ===== SEMBUNYIKAN TULISAN "mencari lokasi..." DI ATAS KOLOM KETIK (hanya disembunyikan lewat CSS, teks tetap ada di #gp sehingga pil tetap menampilkan "mencari lokasi..."; hapus blok ini untuk membatalkan) ===== -->
+<style>#gp.xgh{display:none!important}</style>
+<script>
+(()=>{try{
+const g=document.getElementById('gp');if(!g)return;
+const f=()=>g.classList.toggle('xgh',/mencari lokasi/i.test(g.textContent||''));
+new MutationObserver(f).observe(g,{childList:true,characterData:true,subtree:true});f();
+}catch(e){}})();
+</script>
+<!-- ===== SAKLAR ORB PANGGILAN (Pengaturan): 1) orb bot (bawaan) 2) orb 3D jaring bergerak halus mengikuti suara. Berlaku untuk Telepon Reguler, Telephone Plus, dan Video Call. Kunci localStorage xbot_orb ('bot' | '3d'). Hapus blok ini sampai AKHIR untuk membatalkan; kode lama tidak diubah ===== -->
+<style>
+#xorb{margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xorb>b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xorb>span{display:block;font-size:12.5px;color:#8e8e93;margin:2px 0 10px;line-height:1.35}
+#xorb>div{display:flex;gap:8px;flex-wrap:wrap}
+#xorb button{flex:1 1 130px;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #38383b;color:#fff;font-size:13.5px;background:none}
+#xorb button[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}
+.xo3{display:none;position:absolute;left:50%;top:50%;width:240px;height:240px;transform:translate(-50%,-50%);pointer-events:none}
+#xv-orb,#vcu .orb{position:relative}
+html[data-orb="3d"] .xo3{display:block}
+html[data-orb="3d"] #xv-orb .xbl,html[data-orb="3d"] #vcu .orb .xbl{visibility:hidden}
+html[data-orb="3d"] #vcu .orb::before{display:none}
+</style>
+<script>
+(()=>{try{
+const K='xbot_orb',H=document.documentElement;
+let mode='bot';try{if(localStorage.getItem(K)==='3d')mode='3d'}catch(e){}
+const apply=()=>{H.dataset.orb=mode;try{localStorage.setItem(K,mode)}catch(e){}};apply();
+
+/* ---- Pengaturan ---- */
+const sm=document.getElementById('sm');
+if(sm){
+ const P=[['bot','Orb bot (sekarang)'],['3d','Orb 3D (jaring)']];
+ const pasang=()=>{
+  if(sm.hidden||sm.querySelector('#xorb'))return;
+  const w=document.createElement('div');w.id='xorb';
+  const t=document.createElement('b');t.textContent='Tampilan orb panggilan';
+  const d=document.createElement('span');d.textContent='Berlaku untuk telepon biasa, Telephone Plus, dan Video Call. Orb 3D berupa bola jaring yang bergerak halus mengikuti suara.';
+  const r=document.createElement('div');
+  P.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.setAttribute('aria-pressed',String(k===mode));
+   b.onclick=()=>{mode=k;apply();r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===mode)));kick()};r.appendChild(b)});
+  w.append(t,d,r);sm.appendChild(w)};
+ new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});pasang();
+}
+
+/* ---- Sumber level suara ---- */
+const NAT=AudioNode.prototype.connect;
+const NG=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+let botAn=null,botCtx=null,micAn=null,micStream=null;
+const mkAn=ctx=>{const a=ctx.createAnalyser();a.fftSize=256;a.smoothingTimeConstant=.6;const z=ctx.createGain();z.gain.value=0;NAT.call(a,z);NAT.call(z,ctx.destination);return a};
+/* suara bot (Telephone Plus): salin keluaran ke penganalisis */
+AudioNode.prototype.connect=function(d){
+ try{if(mode==='3d'&&typeof AudioBufferSourceNode!=='undefined'&&this instanceof AudioBufferSourceNode&&d&&d.context&&d===d.context.destination&&document.querySelector('#vcu.xp')){
+  if(!botAn||botCtx!==this.context){botCtx=this.context;botAn=mkAn(botCtx)}
+  NAT.call(this,botAn)}}catch(e){}
+ return NAT.apply(this,arguments)};
+/* suara pengguna: penganalisis dari mikrofon yang sama */
+if(NG){navigator.mediaDevices.getUserMedia=function(c){return NG.call(navigator.mediaDevices,c).then(s=>{
+ try{if(mode==='3d'&&s.getAudioTracks().length){const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const src=ctx.createMediaStreamSource(s);micAn=ctx.createAnalyser();micAn.fftSize=256;micAn.smoothingTimeConstant=.6;src.connect(micAn);micStream=s}}catch(e){micAn=null}
+ return s})}}
+const buf=new Uint8Array(128);
+const rms=a=>{try{a.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}catch(e){return 0}};
+const micLive=()=>micAn&&micStream&&micStream.getTracks().some(t=>t.readyState==='live');
+
+/* ---- Orb 3D ---- */
+const NV=18,NL=28,SEG=40,NP=70;
+const pts=[];for(let i=0;i<NP;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u);pts.push([s*Math.cos(a),u,s*Math.sin(a),1.03+Math.random()*.13,Math.random()*6.28])}
+const FP=[];for(let i=0;i<130;i++)FP.push([Math.random()*6.28,Math.asin(Math.random()*2-1),1.3+Math.random()*.8,(Math.random()*.5+.1)*(Math.random()<.5?-1:1)*.5,Math.random()*6.28,.9+Math.random()*1.3]);
+const dsp=(x,y,z,t)=>Math.sin(x*2.1+t*.8+Math.sin(y*1.7+t*.6))*.5+Math.sin(y*2.7-t*.7+z*1.3)*.3+Math.sin(z*3.1+t*.9+x*1.1)*.2;
+const mk=host=>{if(!host||host.querySelector('.xo3'))return;const c=document.createElement('canvas');c.className='xo3';const d=Math.min(window.devicePixelRatio||1,2);c.width=c.height=Math.round(240*d);c.dataset.d=d;host.appendChild(c)};
+const hosts=()=>{mk(document.getElementById('xv-orb'));const o=document.querySelector('#vcu .orb');if(o)mk(o)};
+new MutationObserver(()=>{hosts();kick()}).observe(document.body,{childList:true});hosts();
+const stateOf=c=>{const v=c.closest('#xvoice');if(v){const k=v.classList;return k.contains('s-speak')?'speak':k.contains('s-think')?'think':'listen'}const u=c.closest('#vcu');return u&&u.classList.contains('sp')?'speak':'listen'};
+let lv=0,raf=0,seed=0;
+const target=(st,t)=>{
+ if(st==='speak'){
+  if(botAn&&document.querySelector('#vcu.xp')){const r=rms(botAn);if(r>.002)return Math.min(1,r*5)}
+  /* Reguler: suara TTS tidak bisa dianalisis, dibuat denyut seperti ucapan */
+  return Math.min(1,.42+.3*Math.abs(Math.sin(t*6.3))*Math.abs(Math.sin(t*1.9+seed))+.12*Math.sin(t*11))}
+ if(st==='think')return .14+.06*Math.sin(t*2.2);
+ if(micLive()){const r=rms(micAn);if(r>.004)return Math.min(.85,r*6)}
+ return .07+.03*Math.sin(t*1.3)};
+const proj=(p,ca,sa,cb,sb,R,cx,cy)=>{const x=p[0]*ca+p[2]*sa,z0=-p[0]*sa+p[2]*ca,y=p[1]*cb-z0*sb,z=p[1]*sb+z0*cb;return[cx+x*R,cy+y*R,z]};
+const draw=(c,st,t)=>{
+ const d=+c.dataset.d||1,W=c.width,cx=W/2,cy=W/2,R0=W*.2,x=c.getContext('2d');
+ const amp=.1+.45*lv,ca=Math.cos(t*.22),sa=Math.sin(t*.22),cb=Math.cos(.38),sb=Math.sin(.38);
+ x.globalCompositeOperation='source-over';x.clearRect(0,0,W,W);
+ const front=new Path2D(),back=new Path2D();
+ const P=(th,ph)=>{const s=Math.sin(th),v=[s*Math.cos(ph),Math.cos(th),s*Math.sin(ph)],w=[v[0]+amp*dsp(v[1]*1.4,v[2]*1.4,v[0]*1.4,t),v[1]+amp*dsp(v[2]*1.4,v[0]*1.4,v[1]*1.4,t+1.7),v[2]+amp*dsp(v[0]*1.4,v[1]*1.4,v[2]*1.4,t+3.1)],n=Math.hypot(w[0],w[1],w[2])||1;return proj([w[0]/n,w[1]/n,w[2]/n],ca,sa,cb,sb,R0,cx,cy)};
+ for(let i=1;i<NV;i++){const th=i/NV*Math.PI;let a=P(th,0);for(let j=1;j<=SEG;j++){const b=P(th,j/SEG*Math.PI*2);(((a[2]+b[2])>0)?front:back).moveTo(a[0],a[1]);(((a[2]+b[2])>0)?front:back).lineTo(b[0],b[1]);a=b}}
+ for(let j=0;j<NL;j++){const ph=j/NL*Math.PI*2;let a=P(0,ph);for(let i=1;i<=SEG;i++){const b=P(i/SEG*Math.PI,ph);(((a[2]+b[2])>0)?front:back).moveTo(a[0],a[1]);(((a[2]+b[2])>0)?front:back).lineTo(b[0],b[1]);a=b}}
+ x.lineWidth=.7*d;x.lineCap='round';
+ x.strokeStyle='rgba(255,255,255,.22)';x.stroke(back);
+ x.strokeStyle='rgba(255,255,255,.9)';x.stroke(front);
+ /* titik-titik halus di sekeliling bola */
+ x.fillStyle='rgba(255,255,255,.8)';
+ for(const p of pts){const k=p[3]+.03*Math.sin(t*1.3+p[4]),q=proj([p[0]*k,p[1]*k,p[2]*k],ca,sa,cb,sb,R0,cx,cy);if(q[2]>-.2){x.globalAlpha=q[2]>0?.8:.35;x.fillRect(q[0],q[1],1.6*d,1.6*d)}}
+ for(const f of FP){const lon=f[0]+f[3]*t,cl=Math.cos(f[1]),rr=f[2]*(1+.12*lv*Math.sin(t*1.7+f[4]))+.1*Math.sin(t*.6+f[4]),q=proj([cl*Math.cos(lon)*rr,Math.sin(f[1])*rr,cl*Math.sin(lon)*rr],ca,sa,cb,sb,R0,cx,cy);x.globalAlpha=(.45+.5*(.5+.5*Math.sin(t*1.8+f[4])))*(q[2]>0?1:.6);x.fillRect(q[0],q[1],f[5]*d,f[5]*d)}
+ x.globalAlpha=1;
+ /* warna: biru di kiri-atas, ungu di tengah, magenta di kanan-bawah */
+ x.globalCompositeOperation='source-in';
+ const g=x.createLinearGradient(cx-R0,cy-R0,cx+R0*1.1,cy+R0*1.1);g.addColorStop(0,'#2fa8ff');g.addColorStop(.45,'#8a5bff');g.addColorStop(.8,'#d44bff');g.addColorStop(1,'#ff4fd8');
+ x.fillStyle=g;x.fillRect(0,0,W,W);
+ /* cahaya di belakang, ikut membesar saat bersuara */
+ x.globalCompositeOperation='destination-over';
+ const gl=x.createRadialGradient(cx,cy,R0*.2,cx,cy,R0*(1.2+lv*.05));gl.addColorStop(0,'rgba(120,60,255,'+(.22+lv*.25)+')');gl.addColorStop(.7,'rgba(160,60,255,.10)');gl.addColorStop(1,'rgba(160,60,255,0)');
+ x.fillStyle=gl;x.fillRect(0,0,W,W);
+};
+const tick=()=>{
+ raf=0;if(mode!=='3d')return;
+ const cs=[...document.querySelectorAll('canvas.xo3')].filter(c=>c.getClientRects().length);
+ if(!cs.length){raf=setTimeout(tick,400);return}
+ const t=performance.now()/1000;seed=seed||Math.random()*6;
+ const st=stateOf(cs[0]);lv+=(target(st,t)-lv)*.1;
+ for(const c of cs)draw(c,stateOf(c),t);
+ raf=requestAnimationFrame(tick)};
+function kick(){if(!raf&&mode==='3d')raf=requestAnimationFrame(tick)}
+kick();
+}catch(e){try{console.warn('Orb 3D tidak aktif:',e)}catch(_){}}})();
+</script>
 </body></html>
