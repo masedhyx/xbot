@@ -76,11 +76,13 @@ footer{padding:6px 18px calc(env(safe-area-inset-bottom) + 12px);position:relati
 <!-- TINGGI LAYAR PENUH: iPhone (ikon layar utama + status bar tembus) melaporkan tinggi kurang setinggi status bar, sehingga kolom ketik naik. Hapus blok ini untuk membatalkan. -->
 <script>
 (function(){
-  var sat=-1;
-  function atas(){if(sat<0&&document.body){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(d);sat=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove()}return Math.max(0,sat)}
-  window.__FH=function(){var h=window.innerHeight;if(navigator.standalone===true&&h>window.innerWidth){var a=atas(),k=screen.height-h;if(a>0&&k>0&&k<=a+2){h=screen.height;document.documentElement.style.height=h+'px';if(document.body)document.body.style.height=h+'px';return h}}document.documentElement.style.height='';if(document.body)document.body.style.height='';return h};
+  var sat=0;
+  function atas(){if(!(sat>0)&&document.body){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(d);sat=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove()}return sat}
+  function mandiri(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+  window.__ATAS=atas;window.__MANDIRI=mandiri;
+  window.__FH=function(){var h=window.innerHeight,e=document.documentElement,b=document.body;if(mandiri()&&h>window.innerWidth&&atas()>0&&screen.height>h){h=screen.height;e.style.height=e.style.minHeight=h+'px';if(b)b.style.height=b.style.minHeight=h+'px';e.classList.add('xpenuh');return h}e.classList.remove('xpenuh');e.style.height=e.style.minHeight='';if(b)b.style.height=b.style.minHeight='';return h};
   window.__VH=function(t){var f=window.__FH();return f-t<=60?f:t};
-  window.addEventListener('orientationchange',function(){sat=-1});
+  window.addEventListener('orientationchange',function(){sat=0});
 })();
 </script>
 </head><body>
@@ -13454,4 +13456,9 @@ const pasang=()=>{
 new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});pasang();
 }catch(e){}})();
 </script>
+<!-- MODE PENUH: area gambar iPhone berhenti 48px di atas dasar layar, jadi kolom ketik dibuat sedikit lebih pendek supaya utuh. Hapus blok ini untuk membatalkan. -->
+<style>
+html.xpenuh #mn footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;--kg:35px}
+html.xpenuh #mn #ib #tx{min-height:36px!important}
+</style>
 </body></html>
