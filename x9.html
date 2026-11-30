@@ -1152,7 +1152,7 @@ const partial=(s,tag)=>{for(let k=Math.min(tag.length-1,s.length);k>0;k--)if(tag
 async function streamAPI(c,ui,sig,t,cfg,ctx){
   const msgs=c.msgs.filter(m=>m.text).map(m=>({role:m.role==='user'?'user':'assistant',content:DOC.wrap(m)})); // [DOC]
   DOC.cap(msgs);
-  const sys=[(store.get('master2','')||'').trim(),nowCtx(),IDENT.trim(),'Tulis rumus matematika dengan LaTeX: $...$ untuk dalam baris dan $$...$$ untuk rumus tersendiri. Untuk tanda dolar mata uang tulis \\$.',ctx,TERM.on()?TERM.prompt():''].filter(Boolean).join('\n\n');
+  const sys=[(store.get('master2','')||'').trim(),nowCtx(),IDENT.trim(),'Tulis rumus matematika dengan LaTeX: $...$ untuk dalam baris dan $$...$$ untuk rumus tersendiri. Untuk tanda dolar mata uang tulis \\$.',ctx,TERM.on()?TERM.prompt():'',(window.__MUSIK&&window.__MUSIK.hint)?window.__MUSIK.hint(msgs):''].filter(Boolean).join('\n\n');
   if(TERM.follow&&msgs.length&&msgs[msgs.length-1].role==='assistant')msgs.push({role:'user',content:'Lanjutkan berdasarkan hasil terminal di atas. Kalau sudah cukup, jelaskan hasilnya ke pengguna tanpa blok term lagi.'});
   if(sys)msgs.unshift({role:'system',content:sys});
   const ctl=new AbortController(); sig.ctl=ctl;
@@ -1379,7 +1379,7 @@ async function send(){
 
   const begin=()=>{ if(started)return; started=true; dots.remove(); if(useThink){th.style.display='flex';tb.style.display='block'} };
   const paint=()=>{
-    md.innerHTML=render(ansTxt,false); shown=ansTxt;
+    md.innerHTML=render(window.__MUSIK?window.__MUSIK.strip(ansTxt):ansTxt,false); shown=ansTxt;
     const L=md.textContent.length; if(L>prevL)flog.push({a:prevL,b:L,t:performance.now()}); prevL=L;
     fadeTail(md,flog);
   };
@@ -1479,6 +1479,13 @@ async function send(){
           TERM.follow=true; await runChain(cur,ui,sig,chain,cfg,ctx);
         }
         TERM.follow=false;
+        if(window.__MUSIK&&!sig.stop){ // pemutar musik: bot menulis <tool>{"name":"musik",...}</tool>
+          await idle(); const mk=__MUSIK.extract(ansTxt);
+          if(mk){ toast('Menyiapkan musik…',2500);
+            const r=await __MUSIK.run(mk.args);
+            ansTxt=ansTxt.replace(mk.raw,'').trim(); msg.text=ansTxt; paint();
+            ui.text((ansTxt?'\n\n':'')+__MUSIK.say(r)); await idle(); }
+        }
         if(found&&!sig.stop&&ui.got())msg.sources=found.res.map(x=>({title:String(x.title||'').slice(0,120),url:x.url}));
       }
     }else if(cfg.mode==='manual'){throw new Error('Mode manual memakai Groq saja. Isi API key Groq di menu → Pengaturan API.')}
@@ -2822,6 +2829,611 @@ window.Bot = window.createBot(document.getElementById('botc'));
   const box=document.createElement('div'); box.id='dChips';
   tel.parentNode.insertBefore(box,tel);
   box.appendChild(th); box.appendChild(se);
+})();
+</script>
+<!-- ===== PIL (DYNAMIC ISLAND, ON/OFF) dari x111: pil hitam 150x38 di atas layar, posisi/ukuran/efek sama. Saklar di Pengaturan API, kunci localStorage xbot_island, bawaan ON. Hapus blok ini untuk membatalkan ===== -->
+<style>
+#xdi{position:fixed;z-index:9399;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;background:#000;border:1px solid #2b2b2e;box-shadow:0 4px 14px #0008;display:flex;align-items:center;justify-content:flex-start;padding:0 0 0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#xdi[hidden]{display:none}
+#xdi:active{transform:translateX(-50%) scale(.97)}
+#xdi svg{display:block;width:20px;height:20px}
+#xdi .e{transform-box:fill-box;transform-origin:50% 50%;animation:xdiblink 6s ease-in-out infinite}
+@keyframes xdiblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){#xdi .e{animation:none}}
+#xst{position:fixed;z-index:9402;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;border:1px solid #2b2b2e;background:#000;display:flex;align-items:center;padding:2px 4px 2px 6px;pointer-events:none;animation:xstrgb 12s linear infinite}
+#xst[hidden]{display:none}
+.xst-t{flex:1 1 0;width:0;min-width:0;margin:0 3px 0 4px;overflow:hidden;white-space:nowrap;font:600 12.5px/32px -apple-system,system-ui,sans-serif;color:#fff;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
+.xst-jl{display:inline-flex;width:max-content;animation:xstjalan 10s linear infinite}
+.xst-jl>span{padding:0 14px}
+.xst-i{flex:none;width:18px;height:18px;margin:0 7px 0 0;color:#fff;display:block}
+.xst-i svg{display:block;width:18px;height:18px;overflow:visible;transform-box:fill-box;transform-origin:50% 50%}
+.xst-i[data-k="think"] svg{animation:xi-pulse 1.3s ease-in-out infinite}
+.xst-i[data-k="search"] svg{animation:xi-orbit 1.4s ease-in-out infinite}
+.xst-i[data-k="read"] svg{animation:xi-flip 1.2s ease-in-out infinite}
+.xst-i[data-k="see"] svg{animation:xi-blink 2s ease-in-out infinite}
+.xst-i[data-k="write"] svg{animation:xi-write .9s ease-in-out infinite}
+.xst-i[data-k="code"] svg{animation:xi-flip 1s ease-in-out infinite}
+.xst-i[data-k="file"] svg{animation:xi-bob 1s ease-in-out infinite}
+.xst-i[data-k="check"] svg{animation:xi-pop 1.1s ease-in-out infinite}
+.xst-i[data-k="pin"] svg{animation:xi-bounce .9s ease-in-out infinite}
+.xst-i[data-k="phone"] svg{animation:xi-ring .8s ease-in-out infinite}
+.xst-i[data-k="note"] svg{animation:xi-swing 1s ease-in-out infinite;transform-origin:50% 0}
+.xst-i[data-k="talk"] .w1{animation:xi-wave 1s ease-in-out infinite}
+.xst-i[data-k="talk"] .w2{animation:xi-wave 1s ease-in-out .35s infinite}
+@keyframes xi-pulse{0%,100%{transform:scale(.8) rotate(0)}50%{transform:scale(1.12) rotate(18deg)}}
+@keyframes xi-orbit{0%,100%{transform:translate(-1.5px,-1.5px)}25%{transform:translate(1.5px,-1.5px)}50%{transform:translate(1.5px,1.5px)}75%{transform:translate(-1.5px,1.5px)}}
+@keyframes xi-flip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
+@keyframes xi-blink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.1)}}
+@keyframes xi-write{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(2px,-1px) rotate(10deg)}}
+@keyframes xi-bob{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-1.5px)}}
+@keyframes xi-pop{0%,100%{transform:scale(.85)}50%{transform:scale(1.12)}}
+@keyframes xi-bounce{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-2.5px)}}
+@keyframes xi-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}75%{transform:rotate(0)}}
+@keyframes xi-swing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes xi-wave{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.xst-i svg,.xst-i .w1,.xst-i .w2{animation:none!important}}
+@keyframes xstjalan{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes xstrgb{0%{background-color:hsl(265,70%,38%);border-color:hsl(265,70%,56%);box-shadow:0 0 14px hsla(265,85%,55%,.55)}17%{background-color:hsl(325,70%,38%);border-color:hsl(325,70%,56%);box-shadow:0 0 14px hsla(325,85%,55%,.55)}33%{background-color:hsl(0,70%,38%);border-color:hsl(0,70%,56%);box-shadow:0 0 14px hsla(0,85%,55%,.55)}50%{background-color:hsl(38,85%,38%);border-color:hsl(38,85%,56%);box-shadow:0 0 14px hsla(38,85%,55%,.55)}67%{background-color:hsl(140,60%,30%);border-color:hsl(140,60%,48%);box-shadow:0 0 14px hsla(140,85%,55%,.55)}83%{background-color:hsl(200,70%,38%);border-color:hsl(200,70%,56%);box-shadow:0 0 14px hsla(200,85%,55%,.55)}100%{background-color:hsl(265,70%,38%);border-color:hsl(265,70%,56%);box-shadow:0 0 14px hsla(265,85%,55%,.55)}}
+@media (prefers-reduced-motion:reduce){#xst,.xst-jl{animation:none}}
+
+#xst .xst-b{flex:none;position:relative;width:20px;height:20px;margin-left:2px;border-radius:50%;background:#fff;overflow:hidden}
+#xst .xst-b canvas{position:absolute;left:-2px;top:-2px;width:24px;height:24px;display:block}
+body:has(#term.show) #xdi,body:has(#term.show) #xst{display:none}
+#xdi-wrap{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#161316;border:1px solid var(--line)}
+#xdi-wrap>b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xdi-wrap>span{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.35}
+.xdi-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0 0;border-top:1px solid var(--line)}
+.xdi-r b{display:block;font-size:14px;color:#fff;font-weight:500}
+.xdi-r span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.xdi-sw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a3c;position:relative;cursor:pointer;padding:0}
+.xdi-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}
+.xdi-sw.on{background:#30d158}
+.xdi-sw.on::after{transform:translateX(18px)}
+
+</style>
+<script>
+(()=>{try{
+if(window._xIsland)return;window._xIsland=1;
+const K='xbot_island',$$=id=>document.getElementById(id);
+const on=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
+const setOn=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
+const BOT='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff"/><g><rect class="e" x="5.5" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/><rect class="e" x="11.9" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/></g></svg>';
+/* pil diam (bot berkedip), sama dengan #xdi di x111 */
+const p=document.createElement('div');p.id='xdi';p.setAttribute('aria-label','Dynamic Island');p.setAttribute('role','button');p.style.cursor='pointer';p.innerHTML=BOT;p.addEventListener('click',()=>{try{window.__MUSIK&&window.__MUSIK.open()}catch(e){}});p.hidden=true;
+document.body.appendChild(p);
+/* pil status: bot + teks berjalan + ikon bergerak, RGB menyala selama status berlangsung */
+const xo=document.createElement('div');xo.id='xst';xo.hidden=true;xo.setAttribute('aria-hidden','true');
+xo.innerHTML='<span class="xst-b"><canvas></canvas></span><div class="xst-t"></div><div class="xst-i" aria-hidden="true"></div>';
+document.body.appendChild(xo);
+const xI=xo.querySelector('.xst-i'),xT=xo.querySelector('.xst-t'),cv=xo.querySelector('canvas');
+let xs='';
+const setText=t=>{if(t===xs)return;xs=t;xT.textContent='';const w=document.createElement('span');w.className='xst-jl';w.style.animationDuration=Math.max(6,t.length*.28).toFixed(1)+'s';for(let n=0;n<2;n++){const x=document.createElement('span');x.textContent=t;if(n)x.setAttribute('aria-hidden','true');w.appendChild(x)}xT.appendChild(w)};
+const SV=q=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+q+'</svg>';
+const IC={
+ think:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>',
+ search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>',
+ see:'<ellipse cx="8" cy="12" rx="2.6" ry="3.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12" rx="2.6" ry="3.6" fill="currentColor" stroke="none"/>',
+ talk:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+ write:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
+ code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+ file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ phone:'<path fill="currentColor" stroke="none" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>'
+};
+let xk='';
+const setIc=k=>{if(!IC[k])k='think';if(k===xk)return;xk=k;xI.dataset.k=k;xI.innerHTML=SV(IC[k])};
+/* status yang sedang berlangsung di x9: panggilan suara/video > pencarian web > berpikir > menulis jawaban > menunggu */
+const cur=()=>{
+ const u=$$('vcu');
+ if(u)return{t:'menelpon · '+(u.querySelector('.orb.sp')?'berbicara':'mendengarkan'),i:'phone'};
+ const v=$$('vvc');
+ if(v)return{t:v.querySelector('.orb.sp')?'menelpon · berbicara':'sedang melihat',i:v.querySelector('.orb.sp')?'phone':'see'};
+ const app=$$('app');if(!app||!app.classList.contains('busy'))return null;
+ const chat=$$('chat'),as=chat?chat.querySelectorAll('.a'):[],a=as.length?as[as.length-1]:null;
+ if(!a)return{t:'sedang berpikir...',i:'think'};
+ const md=a.querySelector('.md'),th=a.querySelector('.think-h'),
+  live=md&&md.querySelector('.think-h.live');
+ if(live)return{t:((live.textContent||'').trim().toLowerCase()||'mencari di web')+'...',i:'search'};
+ if(md&&md.textContent.trim().length)return{t:'sedang menulis jawaban...',i:'write'};
+ if(th&&th.style.display!=='none'&&th.classList.contains('live'))return{t:'sedang berpikir...',i:'think'};
+ return{t:'menunggu jawaban...',i:'think'}};
+/* bot di pil memakai mesin bot x9 (createBot); daftar ekspresi mata dipilih sesuai status, berganti tiap 3,2 detik */
+let bot=null;
+const initBot=()=>{if(bot||typeof window.createBot!=='function')return;try{bot=window.createBot(cv,{fixed:true,k:10/24})}catch(e){bot=null}};
+const FXM=[
+ [/^sedang melihat$/,['curious','surprised']],
+ [/menelpon · mendengarkan/,['curious','happy','wink']],
+ [/menelpon · berbicara/,['happy','laugh','wink']],
+ [/mencari/,['curious','surprised','suspicious']],
+ [/menulis/,['happy','curious','wink']],
+ [/menunggu/,['sleepy','curious','shy']],
+ [/berpikir/,['suspicious','curious','shy']]
+];
+const fxList=t=>{t=String(t||'').toLowerCase();for(const[re,L]of FXM)if(re.test(t))return L;return['suspicious','curious']};
+let fxT='',fxCur='',fxTm=0;
+const fxApply=L=>{const o=L.filter(x=>x!==fxCur),a=o.length?o:L,k=a[Math.floor(Math.random()*a.length)];fxCur=k;try{bot&&bot.set(k)}catch(e){}};
+const fxGo=t=>{
+ if(!bot||t===fxT)return;
+ fxT=t;fxApply(fxList(t));try{bot.talk(/berbicara/.test(t))}catch(e){}
+ clearInterval(fxTm);fxTm=setInterval(()=>{if(xo.hidden){clearInterval(fxTm);fxTm=0;return}fxApply(fxList(fxT))},3200)};
+const fxStop=()=>{clearInterval(fxTm);fxTm=0;fxT='';fxCur='';try{bot&&(bot.talk(false),bot.auto())}catch(e){}};
+const upd=()=>{
+ const c=on()?cur():null;
+ const mc=$$('xmu');document.documentElement.classList.toggle('xdi-off',!on());if(!on()&&mc&&mc.classList.contains('min'))mc.classList.remove('min');
+ p.hidden=!on()||!!(mc&&!mc.hidden);
+ if(c){xo.hidden=false;initBot();setText(c.t);setIc(c.i);fxGo(c.t)}
+ else{if(!xo.hidden)fxStop();xo.hidden=true}
+};
+const terap=()=>{try{upd()}catch(e){}};
+setInterval(()=>{try{upd()}catch(e){}},250);
+const appEl=$$('app');
+if(appEl)new MutationObserver(upd).observe(appEl,{attributes:true,attributeFilter:['class']});
+new MutationObserver(upd).observe(document.body,{childList:true});
+upd();
+/* saklar di Pengaturan (sheet Pengaturan API): dibuat ulang setiap sheet dibuka */
+const pasang=()=>{
+ const sb=$$('setBody');
+ if(!sb||sb.querySelector('#xdi-wrap'))return;
+ const w=document.createElement('div');w.id='xdi-wrap';
+ const t=document.createElement('b');t.textContent='Pil (Dynamic Island)';
+ const s=document.createElement('span');s.textContent='Pil hitam kecil di atas layar dengan bot di dalamnya. Status (sedang berpikir, mencari di web, menulis jawaban, telepon) tampil di pil dengan efek warna-warni dan ekspresi mata bot.';
+ w.append(t,s);
+ const r=document.createElement('div');r.className='xdi-r';
+ const d=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span');
+ const label=()=>{b.textContent='Pil ('+(on()?'ON':'OFF')+')';sp.textContent=on()?'ON: pil tampil di atas layar dan memuat status.':'OFF: pil disembunyikan.'};
+ label();d.append(b,sp);
+ const btn=document.createElement('button');btn.type='button';btn.className='xdi-sw'+(on()?' on':'');btn.setAttribute('aria-label','Pil Dynamic Island');btn.setAttribute('aria-pressed',on()?'true':'false');
+ btn.onclick=()=>{const v=!on();setOn(v);btn.classList.toggle('on',v);btn.setAttribute('aria-pressed',v?'true':'false');label();terap()};
+ r.append(d,btn);w.appendChild(r);sb.prepend(w)};
+const sb0=$$('setBody');
+if(sb0){new MutationObserver(pasang).observe(sb0,{childList:true});pasang()}
+window.__ISLAND={on,setOn,terap};
+}catch(e){try{console.warn('Pil tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== HEADER TERKUNCI (cara x111): header & pil selalu menempel di tepi atas layar yang terlihat. Saat keyboard muncul / saat mengetik dan mengirim, iOS menggeser viewport; --vt (visualViewport.offsetTop) dipakai untuk menahan header di tempat, dihitung tiap frame selama viewport bergerak. Hapus blok ini untuk membatalkan ===== -->
+<style>
+.top,#xdi,#xst{translate:0 var(--vt,0px);will-change:translate}
+</style>
+<script>
+(()=>{try{
+const v=window.visualViewport,R=document.documentElement.style;
+const C={};const set=(n,val)=>{if(C[n]===val)return;C[n]=val;R.setProperty(n,val)};
+const pin=()=>{
+ const top=v?v.offsetTop:0,h=v?v.height:window.innerHeight;
+ set('--vt',top.toFixed(1)+'px');
+ set('--app-top',Math.round(top)+'px');
+ set('--app-height',Math.max(1,Math.round(h))+'px');
+};
+/* selama viewport bergerak (animasi keyboard ±0,5 dtk), perbarui tiap frame supaya header tidak tertinggal/slide */
+let until=0,raf=0;
+const pump=ms=>{until=performance.now()+(ms||1300);if(raf)return;const L=()=>{pin();raf=performance.now()<until?requestAnimationFrame(L):0};raf=requestAnimationFrame(L)};
+if(v){v.addEventListener('resize',()=>{pin();pump()},{passive:true});v.addEventListener('scroll',()=>{pin();pump(600)},{passive:true})}
+window.addEventListener('scroll',()=>{pin();pump(600)},{passive:true});
+window.addEventListener('resize',()=>{pin();pump()},{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{pin();pump()},300));
+/* ketuk kolom ketik, kirim, atau tutup keyboard: awasi sampai viewport tenang */
+const inp=document.getElementById('inp'),snd=document.getElementById('send');
+if(inp){inp.addEventListener('focus',()=>pump());inp.addEventListener('blur',()=>pump());inp.addEventListener('keydown',e=>{if(e.key==='Enter')pump()})}
+if(snd)snd.addEventListener('click',()=>pump(),true);
+pin();
+}catch(e){try{console.warn('Header terkunci tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== UKURAN FONT SAMA DENGAN x111 + TOMBOL HEADER TRANSPARAN. Teks chat & kolom ketik 16px (line-height 1.55 / 1.35), tabel 16px, kode 13px, status berpikir 15.5px. Tombol menu / suara / obrolan baru tidak terlihat tapi tetap bisa diketuk. Hapus blok ini untuk membatalkan ===== -->
+<style>
+.u div,.a{font-size:16px;line-height:1.55}
+#inp{font-size:16px;line-height:1.35}
+.think-h,.think-body{font-size:15.5px}
+.md table{font-size:16px}
+.md pre code,.cb-b,.cb pre{font-size:13px}
+.pill,.pill.one,.pill.two{background:transparent!important;box-shadow:none!important}
+.pill svg{opacity:0}
+</style>
+<!-- ===== FONT DRAWER, SHEET PENGATURAN & CHIP disamakan dengan x111 (menu 15/17/15.5px, pengaturan 15/15.5/16px, chip 16px/500). Hapus blok ini untuk membatalkan ===== -->
+<style>
+.chip,#dChips .chip{font-size:16px;font-weight:500}
+#drawer h3{font-size:17px;font-weight:500}
+.hi{font-size:15px;font-weight:500}
+.dbtn{font-size:15.5px;font-weight:500}
+.sheet h2{font-size:20px}
+.sheet p{font-size:15px}
+.sheet label{font-size:15px}
+.sheet input,.sheet textarea{font-size:16px}
+.sheet .btns button{font-size:15.5px}
+.sec{font-size:15px;font-weight:600}
+.mrow,.opt{font-size:15.5px}
+.opt small{font-size:12.5px}
+.legend{font-size:12.5px}
+.pwmsg{font-size:13px}
+</style>
+<!-- ===== PEMUTAR MUSIK (dari x111): kartu YouTube + antrean + pil musik 150px + sumber bebas iklan; bot memakai <tool>musik</tool>; saklar di Pengaturan API; tombol di drawer. Kunci localStorage xbot_musik. Hapus blok ini (dan 3 tambalan [MUSIK] di skrip utama) untuk membatalkan ===== -->
+<style>
+html #xmu.min{width:150px;max-width:150px}
+html #xmu .xmu-m .xmu-pip{display:none}
+html #xmu .xmu-m .xmu-mt{flex:1 1 0;width:0;min-width:0;max-width:none;padding:0;margin:0 3px 0 4px;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
+.xmu-jl{display:inline-flex;width:max-content;animation:xmujalan 10s linear infinite;animation-play-state:paused}
+.xmu-jl>span{padding:0 14px}
+#xmu.play .xmu-jl{animation-play-state:running}
+@keyframes xmujalan{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.xmu-eq{flex:none;display:flex;align-items:flex-end;gap:2px;width:18px;height:15px;visibility:hidden}
+.xmu-eq i{width:3px;height:100%;border-radius:1.5px;background:#000;transform-origin:50% 100%;transform:scaleY(.25)}
+#xmu.play .xmu-eq{visibility:visible}
+#xmu.play .xmu-eq i{animation:xmueq1 .9s ease-in-out infinite}
+#xmu.play .xmu-eq i:nth-child(2){animation:xmueq2 1.15s ease-in-out infinite}
+#xmu.play .xmu-eq i:nth-child(3){animation:xmueq1 .7s ease-in-out -.35s infinite}
+#xmu.play .xmu-eq i:nth-child(4){animation:xmueq2 .95s ease-in-out -.5s infinite}
+@keyframes xmueq1{0%,100%{transform:scaleY(.25)}30%{transform:scaleY(1)}55%{transform:scaleY(.45)}75%{transform:scaleY(.8)}}
+@keyframes xmueq2{0%,100%{transform:scaleY(.6)}25%{transform:scaleY(.3)}50%{transform:scaleY(.95)}70%{transform:scaleY(.2)}}
+@media (prefers-reduced-motion:reduce){.xmu-jl,#xmu.play .xmu-eq i{animation:none!important}.xmu-jl{transform:none}}
+html.xdi-off #xmu .xmu-h{display:none}
+</style>
+<script>
+(()=>{try{
+if(window._xMusik)return;window._xMusik=1;
+const XT=window.XT=window.XT||{};
+const KEY='xbot_musik',MAXQ=15;
+const on=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}};
+const setOn=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}};
+const enc=encodeURIComponent;
+const SRV=()=>{try{return typeof SERVER_URL==='string'?SERVER_URL.replace(/\/$/,''):''}catch(e){return ''}};
+const idOK=s=>/^[\w-]{11}$/.test(String(s||''));
+const S={q:[],i:-1,p:null,playing:false,shuffle:false,rep:0,card:null,fails:0,tok:0,err:'',au:null,unl:0};
+
+/* ---------- pesan singkat ---------- */
+const pesan=m=>{try{const tt=document.getElementById('toast');if(tt){tt.textContent=m;tt.classList.add('show');clearTimeout(pesan.t);pesan.t=setTimeout(()=>tt.classList.remove('show'),2800);return}}catch(e){}try{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1c1c1e;color:#fff;padding:10px 18px;border-radius:20px;font:14px system-ui;z-index:100001;max-width:86vw';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}catch(e){}};
+
+/* ---------- pencarian (tanpa API key): server EdhyX dulu, lalu halaman hasil YouTube lewat proxy ---------- */
+async function fj(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r}finally{clearTimeout(t)}}
+async function cari(q,n){
+ n=Math.max(1,Math.min(MAXQ,parseInt(n,10)||1));const out=[],seen=new Set();
+ const add=(id,title)=>{if(idOK(id)&&!seen.has(id)){seen.add(id);out.push({id:id,title:title?String(title):''})}};
+ try{const s=SRV();if(s){const j=await(await fj(s+'/yt-search?q='+enc(q),9000)).json();const a=Array.isArray(j)?j:(j&&j.items)||[];a.forEach(x=>{if(typeof x==='string')add(x);else if(x)add(x.id||x.videoId,x.title)})}}catch(e){}
+ if(out.length<n){try{const t=await(await fj('https://corsproxy.io/?'+enc('https://www.youtube.com/results?search_query='+enc(q)),10000)).text();const re=/"videoId":"([\w-]{11})"/g;let m;while((m=re.exec(t))&&out.length<n*3)add(m[1])}catch(e){}}
+ return out.slice(0,n);
+}
+async function judulDari(id){try{const j=await(await fj('https://www.youtube.com/oembed?format=json&url='+enc('https://www.youtube.com/watch?v='+id),6000)).json();return j.title||''}catch(e){return ''}}
+
+/* ---------- pustaka pemutar resmi YouTube ---------- */
+let apiP=null;
+function loadAPI(){
+ if(window.YT&&window.YT.Player)return Promise.resolve();
+ if(apiP)return apiP;
+ apiP=new Promise((res,rej)=>{
+  const prev=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{try{if(typeof prev==='function')prev()}catch(e){}res()};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{apiP=null;rej(new Error('Pemutar YouTube tidak bisa dimuat. Cek koneksi internet.'))};
+  document.head.appendChild(s);
+  setTimeout(()=>{if(!(window.YT&&window.YT.Player)){apiP=null;rej(new Error('Pemutar YouTube terlalu lama dimuat. Coba lagi.'))}},15000);
+ });
+ return apiP;
+}
+
+/* ---------- tampilan kartu ---------- */
+const ICON={
+ prev:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>',
+ next:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M7 4.5v15L19 12z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+ shuf:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c1.6 0 2.9-.9 4-2.2M14 8c1.2-1.3 2.4-2 4-2h3M18 3l3 3-3 3M18 15l3 3-3 3"/></svg>',
+ rep:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg>',
+ list:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ close:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+const st=document.createElement('style');
+st.textContent='#xmu{position:fixed;z-index:9400;right:10px;top:calc(env(safe-area-inset-top,0px) + 60px);width:min(236px,64vw);background:#161618;color:#fff;border:1px solid #2b2b2e;border-radius:16px;padding:8px;box-shadow:0 10px 30px #000a;font:13px/1.35 -apple-system,system-ui,sans-serif}#xmu[hidden]{display:none}.xmu-v{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.xmu-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.xmu-t{margin:8px 2px 0;font-weight:600;font-size:13.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.xmu-s{margin:1px 2px 0;color:#8e8e93;font-size:12px}.xmu-n{margin:6px 2px 0;padding:7px 9px;border-radius:9px;background:#2a2410;color:#f2c96b;font-size:12px}.xmu-c{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.xmu-c button{flex:1 1 0;min-width:0;height:40px;border:0;background:transparent;color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.xmu-c button.act{color:#30d158}.xmu-c button:active{background:#2b2b2e}.xmu-c button:focus-visible,.xmu-x a:focus-visible,.xmu-l button:focus-visible{outline:2px solid #0a84ff;outline-offset:1px}.xmu-l{margin-top:6px;max-height:34vh;overflow:auto;border-top:1px solid #2b2b2e;padding-top:4px}.xmu-l button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#d8d8dc;padding:7px 4px;border-radius:8px;font:12.5px/1.3 system-ui;overflow-wrap:anywhere;cursor:pointer}.xmu-l button.cur{color:#30d158;font-weight:600}.xmu-x{display:none;gap:8px;margin-top:6px}.xmu-h{display:block;width:100%;height:18px;margin:-4px 0 2px;padding:0;border:0;background:transparent;cursor:pointer;position:relative}.xmu-h:after{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#5a5a5e}.xmu-m{display:none}#xmu.min{top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:58vw;padding:2px 4px 2px 6px;border-radius:20px;box-shadow:0 4px 14px #0008}#xmu.min>*{display:none}#xmu.min>.xmu-v{display:block;position:absolute;left:0;top:0;width:160px;height:90px;opacity:0;pointer-events:none;z-index:-1;aspect-ratio:auto}#xmu.min>.xmu-m{display:flex;align-items:center;gap:2px}.xmu-m button{flex:none;width:32px;height:32px;border:0;background:transparent;color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.xmu-m .xmu-mt{width:auto;max-width:80px;padding:0 6px;font:600 12.5px/1 -apple-system,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:32px;text-align:left}.xmu-m button:active{background:#2b2b2e}.xmu-pip{flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;cursor:pointer;z-index:2}.xmu-pip i{display:block;width:9px;height:9px;border-radius:50%;background:transparent;box-shadow:none}.xmu-pip:active i{transform:scale(.8)}#xmu>.xmu-pk{position:absolute;right:8px;top:2px;width:30px;height:22px}.xmu-m .xmu-pip{width:18px;height:32px;border-radius:0}.xmu-bot{flex:none;display:block;width:20px;height:20px;margin-left:2px;transform-origin:50% 100%}#xmu.play .xmu-bot{animation:xmubob .6s ease-in-out infinite}@keyframes xmubob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(1.5px) rotate(9deg)}}.xmu-bot .e{transform-box:fill-box;transform-origin:50% 50%}#xmu.play .xmu-bot .e{animation:xmueye 10s ease-in-out infinite}#xmu.play .xmu-bot .eg{animation:xmulook 10s ease-in-out infinite}@keyframes xmueye{0%,18%{transform:scaleY(1)}20%{transform:scaleY(.1)}22%,40%{transform:scaleY(1)}44%,56%{transform:scaleY(.4)}60%,70%{transform:scaleY(1)}72%{transform:scaleY(.1)}74%{transform:scaleY(1)}76%{transform:scaleY(.1)}78%,88%{transform:scaleY(1)}90%,95%{transform:scaleY(.08)}98%,100%{transform:scaleY(1)}}@keyframes xmulook{0%,24%{transform:translate(0,0)}28%,33%{transform:translate(-1px,0)}38%,42%{transform:translate(1px,0)}46%,56%{transform:translate(0,-.6px)}62%,100%{transform:translate(0,0)}}#xmu.min{animation:xmurgb 12s linear infinite;animation-play-state:paused}#xmu.min.play{animation-play-state:running}@keyframes xmurgb{0%{background-color:hsl(265,70%,38%);border-color:hsl(265,70%,56%);box-shadow:0 0 14px hsla(265,85%,55%,.55)}17%{background-color:hsl(325,70%,38%);border-color:hsl(325,70%,56%);box-shadow:0 0 14px hsla(325,85%,55%,.55)}33%{background-color:hsl(0,70%,38%);border-color:hsl(0,70%,56%);box-shadow:0 0 14px hsla(0,85%,55%,.55)}50%{background-color:hsl(38,85%,38%);border-color:hsl(38,85%,56%);box-shadow:0 0 14px hsla(38,85%,55%,.55)}67%{background-color:hsl(140,60%,30%);border-color:hsl(140,60%,48%);box-shadow:0 0 14px hsla(140,85%,55%,.55)}83%{background-color:hsl(200,70%,38%);border-color:hsl(200,70%,56%);box-shadow:0 0 14px hsla(200,85%,55%,.55)}100%{background-color:hsl(265,70%,38%);border-color:hsl(265,70%,56%);box-shadow:0 0 14px hsla(265,85%,55%,.55)}}@media (prefers-reduced-motion:reduce){#xmu.min,#xmu.play .xmu-bot,#xmu.play .xmu-bot .e,#xmu.play .xmu-bot .eg{animation:none}}.xmu-x a{flex:1;text-align:center;padding:8px 4px;border-radius:9px;background:#2b2b2e;color:#fff;text-decoration:none;font-size:12px}';
+document.head.appendChild(st);
+
+function kartu(){
+ if(S.card&&document.body.contains(S.card))return S.card;
+ const c=document.createElement('div');c.id='xmu';c.setAttribute('role','region');c.setAttribute('aria-label','Pemutar musik');
+ c.innerHTML='<button type="button" class="xmu-pip xmu-pk" data-a="pip" aria-label="PiP: buka di YouTube" title="PiP"><i></i></button><button type="button" class="xmu-h" data-a="min" aria-label="Kecilkan pemutar"></button><div class="xmu-v"></div><div class="xmu-t" id="xmu-t"></div><div class="xmu-s" id="xmu-s"></div><div class="xmu-n" id="xmu-n" hidden></div>'
+ +'<div class="xmu-c"><button type="button" data-a="prev" aria-label="Lagu sebelumnya">'+ICON.prev+'</button><button type="button" data-a="pp" aria-label="Putar atau jeda" id="xmu-pp">'+ICON.play+'</button><button type="button" data-a="next" aria-label="Lagu berikutnya">'+ICON.next+'</button><button type="button" data-a="shuf" aria-label="Acak" id="xmu-sh">'+ICON.shuf+'</button><button type="button" data-a="rep" aria-label="Ulangi" id="xmu-rp">'+ICON.rep+'</button><button type="button" data-a="list" aria-label="Antrean">'+ICON.list+'</button><button type="button" data-a="close" aria-label="Tutup pemutar">'+ICON.close+'</button></div>'
+ +'<div class="xmu-l" id="xmu-l" hidden></div>'
+ +'<div class="xmu-m"><span class="xmu-bot" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff"/><g class="eg"><rect class="e" x="5.5" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/><rect class="e" x="11.9" y="6.1" width="2.6" height="5.2" rx="1.3" fill="#000"/></g></svg></span><button type="button" class="xmu-mt" id="xmu-mt" data-a="max" aria-label="Perbesar pemutar"></button><span class="xmu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button type="button" id="xmu-mpp" data-a="pp" aria-label="Putar atau jeda"></button><button type="button" class="xmu-pip" data-a="pip" aria-label="PiP: buka di YouTube" title="PiP"><i></i></button></div>'
++'<div class="xmu-x"><a id="xmu-ym" target="_blank" rel="noopener noreferrer">Buka di YT Music</a><a id="xmu-yt2" target="_blank" rel="noopener noreferrer">Buka di YouTube</a></div>';
+ c.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b){if(c.classList.contains('min')){c.classList.remove('min');render()}return}const a=b.dataset.a;
+  if(!S.q.length&&(a==='prev'||a==='next'||a==='pp')){pesan('Belum ada lagu. Minta lewat chat, misalnya: putarkan lagu ...');return}
+  if(a==='prev')ctl('sebelumnya');else if(a==='next')ctl('lanjut');else if(a==='pp'){ctl(S.playing?'jeda':'lanjutkan');if(c.classList.contains('min')&&!S.playing&&!itAudio())setTimeout(()=>{if(!S.playing&&S.card===c&&c.classList.contains('min')){c.classList.remove('min');render()}},900)}
+  else if(a==='shuf'){S.shuffle=!S.shuffle;render()}else if(a==='rep'){S.rep=(S.rep+1)%3;render()}
+  else if(a==='list'){const l=$('xmu-l');l.hidden=!l.hidden;render()}else if(a==='close')tutup();
+  else if(a==='min'){c.classList.add('min');render()}else if(a==='max'){c.classList.remove('min');render()}else if(a==='pip'){pipBuka()}
+  else if(b.dataset.k!=null){go(parseInt(b.dataset.k,10))}});
+ document.body.appendChild(c);S.card=c;return c;
+}
+const $=id=>document.getElementById(id);
+function render(){
+ const c=S.card;if(!c)return;const t=S.q[S.i];
+ $('xmu-t').textContent=t?(t.title||t.q||'Memuat judul…'):'Antrean kosong';
+ $('xmu-s').textContent=S.q.length?('Lagu '+(S.i+1)+' dari '+S.q.length+(t&&t.src?' · bebas iklan · '+t.sumber:'')):'';
+ $('xmu-pp').innerHTML=S.playing?ICON.pause:ICON.play;
+ const mpp=$('xmu-mpp');if(mpp)mpp.innerHTML=S.playing?ICON.pause:ICON.play;
+ c.classList.toggle('play',!!S.playing);
+ const mtt=$('xmu-mt');if(mtt){const j=String(t?(t.title||t.q||'Memuat…'):'Pemutar');if(mtt.dataset.j!==j){mtt.dataset.j=j;const w=document.createElement('span');w.className='xmu-jl';w.style.animationDuration=Math.max(6,j.length*.28).toFixed(1)+'s';for(let n=0;n<2;n++){const x=document.createElement('span');x.textContent=j;if(n)x.setAttribute('aria-hidden','true');w.appendChild(x)}mtt.textContent='';mtt.appendChild(w)}}
+ $('xmu-sh').classList.toggle('act',S.shuffle);
+ const rp=$('xmu-rp');rp.classList.toggle('act',S.rep>0);rp.setAttribute('aria-label',S.rep===2?'Ulangi satu lagu':S.rep===1?'Ulangi semua':'Ulangi mati');
+ if(t&&!t.src){$('xmu-ym').href='https://music.youtube.com/watch?v='+t.id;$('xmu-yt2').href='https://www.youtube.com/watch?v='+t.id}
+ const l=$('xmu-l');
+ if(!l.hidden){l.textContent='';S.q.forEach((x,k)=>{const b=document.createElement('button');b.type='button';b.dataset.k=String(k);b.className=k===S.i?'cur':'';b.textContent=(k+1)+'. '+(x.title||x.q||x.id);l.appendChild(b)})}
+}
+function pipBuka(){
+ const t=S.q[S.i];if(!t){pesan('Belum ada lagu. Minta lewat chat, misalnya: putarkan lagu ...');return}
+ if(t.src){pesan('Lagu bebas iklan ini tidak ada di YouTube.');return}
+ try{if(S.p&&S.p.pauseVideo)S.p.pauseVideo()}catch(e){}
+ const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+t.id;a.target='_blank';a.rel='noopener';a.style.display='none';
+ document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);
+ pesan('Di YouTube: ketuk layar penuh, lalu ikon PiP.');
+}
+function catatan(m){const n=$('xmu-n');if(!n)return;if(m){n.textContent=m;n.hidden=false}else n.hidden=true}
+
+/* ---------- Media Session (kontrol di layar kunci bila browser mengizinkan) ---------- */
+function ms(){try{
+ if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;const t=S.q[S.i];if(!t)return;
+ navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'YouTube',artist:'EdhyX',artwork:t.src?(t.art?[{src:t.art}]:[]):[{src:'https://i.ytimg.com/vi/'+t.id+'/hqdefault.jpg',sizes:'480x360',type:'image/jpeg'}]});
+ navigator.mediaSession.setActionHandler('nexttrack',()=>ctl('lanjut'));
+ navigator.mediaSession.setActionHandler('previoustrack',()=>ctl('sebelumnya'));
+}catch(e){}}
+
+/* ---------- pemutar ---------- */
+function nextIdx(){const n=S.q.length;if(!n)return -1;if(S.rep===2)return S.i;if(S.shuffle&&n>1){let k;do{k=Math.floor(Math.random()*n)}while(k===S.i);return k}if(S.i+1<n)return S.i+1;return S.rep===1?0:-1}
+function onState(e){
+ if(itAudio())return;
+ const P=window.YT&&window.YT.PlayerState||{ENDED:0,PLAYING:1,PAUSED:2};
+ if(e.data===P.PLAYING){S.playing=true;S.fails=0;catatan('');
+  try{const d=S.p.getVideoData&&S.p.getVideoData();const t=S.q[S.i];if(t&&d&&d.title&&t.title!==d.title)t.title=d.title}catch(x){}
+  render();ms()}
+ else if(e.data===P.PAUSED){S.playing=false;render()}
+ else if(e.data===P.ENDED){S.playing=false;const k=nextIdx();if(k<0){render();return}if(k===S.i){try{S.p.seekTo(0);S.p.playVideo()}catch(x){}return}go(k)}
+}
+function onErr(){
+ pesan('Lagu dilewati: tidak bisa diputar di sini');S.fails++;
+ if(S.fails>=Math.max(2,S.q.length)){S.playing=false;catatan('Beberapa lagu gagal diputar berturut-turut. Tawarkan untuk membukanya di YouTube.');render();return}
+ const k=nextIdx();if(k>=0&&k!==S.i)go(k);
+}
+async function muat(id){
+ const my=++S.tok;
+ await loadAPI();
+ if(my!==S.tok)return;
+ if(!S.p){
+  const host=S.card.querySelector('.xmu-v');host.textContent='';const d=document.createElement('div');d.id='xmu-yt';host.appendChild(d);
+  await new Promise((res,rej)=>{
+   const to=setTimeout(()=>rej(new Error('Pemutar tidak siap')),12000);
+   const pv={playsinline:1,rel:0,modestbranding:1,autoplay:1};
+   S.p=new window.YT.Player('xmu-yt',{width:'100%',height:'100%',videoId:id,playerVars:pv,events:{onReady:()=>{clearTimeout(to);res()},onStateChange:onState,onError:onErr,onAutoplayBlocked:()=>{if(!document.hidden)catatan('iPhone butuh satu ketukan: ketuk ▶ pada video untuk mulai. Setelah itu lagu berikutnya jalan otomatis.')}}});
+  });
+ }else{try{S.p.loadVideoById(id)}catch(e){}}
+ setTimeout(()=>{if(my===S.tok&&!S.playing&&!document.hidden&&S.card)catatan('iPhone butuh satu ketukan: ketuk ▶ pada video untuk mulai. Setelah itu lagu berikutnya jalan otomatis.')},2600);
+}
+function go(k){
+ if(k<0||k>=S.q.length)return Promise.resolve();
+ S.i=k;S.playing=false;S.err='';render();
+ if(S.q[k]&&S.q[k].src)return muatAudio(S.q[k]);
+ hentiAudio();
+ return muat(S.q[k].id).catch(e=>{S.err=String(e&&e.message||e);catatan(S.err);render()});
+}
+function tutup(){
+ S.tok++;try{hentiAudio()}catch(e){}try{if(S.p&&S.p.destroy)S.p.destroy()}catch(e){}
+ S.p=null;S.playing=false;S.q=[];S.i=-1;S.fails=0;
+ if(S.card){S.card.remove();S.card=null}
+ try{if('mediaSession' in navigator)navigator.mediaSession.metadata=null}catch(e){}
+}
+function ctl(a){
+ if(!S.card||!S.q.length)throw new Error('Belum ada musik di pemutar. Putar lagu dulu dengan aksi "putar".');
+ if(a==='lanjut'){const k=S.shuffle?nextIdx():(S.i+1<S.q.length?S.i+1:(S.rep===1?0:-1));if(k<0){pesan('Sudah lagu terakhir');return 'Sudah lagu terakhir.'}go(k);return 'Lagu berikutnya.'}
+ if(a==='sebelumnya'){const k=S.i>0?S.i-1:(S.rep===1?S.q.length-1:0);go(k);return 'Lagu sebelumnya.'}
+ if(a==='jeda'){try{if(itAudio())S.au.pause();else S.p.pauseVideo()}catch(e){}return 'Dijeda.'}
+ if(a==='lanjutkan'){try{if(itAudio())S.au.play();else S.p.playVideo()}catch(e){}return 'Dilanjutkan.'}
+ return '';
+}
+
+/* ---------- antrean ---------- */
+async function kumpul(a){
+ const items=[];
+ if(Array.isArray(a.lagu)&&a.lagu.length){
+  const names=a.lagu.map(x=>String(x||'').trim()).filter(Boolean).slice(0,MAXQ);const res=new Array(names.length);let nx=0;
+  await Promise.all([0,1,2].map(async()=>{while(nx<names.length){const k=nx++;try{res[k]=await cari(names[k],1)}catch(e){res[k]=[]}}}));
+  res.forEach((r,k)=>{if(r&&r[0])items.push({id:r[0].id,title:'',q:names[k]})});
+ }else if(a.id&&idOK(a.id)){items.push({id:String(a.id),title:'',q:''})}
+ else if(a.q){const r=await cari(String(a.q),a.jumlah||5);r.forEach(x=>items.push({id:x.id,title:x.title,q:String(a.q)}))}
+ return items;
+}
+/* ---------- sumber BEBAS IKLAN (alternatif). Saklar xbot_musik_bebas, bawaan MATI = perilaku lama persis ---------- */
+const KB='xbot_musik_bebas',KJ='xbot_jamendo',APP='EdhyX';
+const bebasOn=()=>{try{return localStorage.getItem(KB)==='1'}catch(e){return false}};
+const setBebas=v=>{try{localStorage.setItem(KB,v?'1':'0')}catch(e){}};
+const jamKey=()=>{try{return(localStorage.getItem(KJ)||'').trim()}catch(e){return ''}};
+const tokK=t=>String(t||'').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').split(/\s+/).filter(w=>w.length>=3);
+const cocok=(q,t,min)=>{const a=tokK(q);if(!a.length)return true;const h=' '+tokK(t).join(' ')+' ';let n=0;a.forEach(w=>{if(h.includes(w))n++});return n>=Math.max(1,Math.ceil(a.length*(min||.5)))};
+async function sbAudius(q,n){
+ const j=await(await fj('https://api.audius.co/v1/tracks/search?app_name='+APP+'&limit='+Math.max(5,n*2)+'&query='+enc(q),8000)).json();
+ return((j&&j.data)||[]).filter(x=>x&&x.id&&x.title&&x.is_streamable!==false).map(x=>({title:x.title,artist:(x.user&&x.user.name)||'',src:'https://api.audius.co/v1/tracks/'+x.id+'/stream?app_name='+APP,sumber:'Audius',art:(x.artwork&&(x.artwork['480x480']||x.artwork['150x150']))||''}));
+}
+async function sbArsip(q,n){
+ const sq='('+String(q).replace(/[^\w\s\u00c0-\u024f]/g,' ').replace(/\s+/g,' ').trim()+') AND mediatype:audio';
+ const j=await(await fj('https://archive.org/advancedsearch.php?q='+enc(sq)+'&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows='+Math.max(3,n)+'&page=1&output=json',9000)).json();
+ const docs=((j&&j.response&&j.response.docs)||[]).slice(0,Math.max(2,n)),res=new Array(docs.length);
+ await Promise.all(docs.map(async(d,k)=>{try{
+  const m=await(await fj('https://archive.org/metadata/'+enc(d.identifier),9000)).json();
+  const L=((m&&m.files)||[]).filter(x=>x&&x.name&&/mp3/i.test(x.format||'')),f=L.find(x=>cocok(q,x.name,.5))||L[0];
+  if(!f)return;
+  res[k]={title:(Array.isArray(d.title)?d.title[0]:d.title)||f.name,artist:Array.isArray(d.creator)?d.creator[0]:(d.creator||''),src:'https://archive.org/download/'+enc(d.identifier)+'/'+String(f.name).split('/').map(enc).join('/'),sumber:'Internet Archive',art:''};
+ }catch(e){}}));
+ return res.filter(Boolean);
+}
+async function sbJamendo(q,n){
+ const k=jamKey();if(!k)return[];
+ const j=await(await fj('https://api.jamendo.com/v3.0/tracks/?client_id='+enc(k)+'&format=json&audioformat=mp32&limit='+Math.max(5,n*2)+'&search='+enc(q),8000)).json();
+ return((j&&j.results)||[]).filter(x=>x&&x.audio&&x.name).map(x=>({title:x.name,artist:x.artist_name||'',src:x.audio,sumber:'Jamendo',art:x.image||''}));
+}
+async function sbItunes(q,n){
+ const j=await(await fj('https://itunes.apple.com/search?media=music&entity=song&country=ID&limit='+Math.max(5,n*2)+'&term='+enc(q),8000)).json();
+ return((j&&j.results)||[]).filter(x=>x&&x.previewUrl&&x.trackName).map(x=>({title:x.trackName,artist:x.artistName||'',src:x.previewUrl,sumber:'iTunes (pratinjau 30 dtk)',art:x.artworkUrl100||''}));
+}
+async function cariBebas(q,n){
+ n=Math.max(1,Math.min(MAXQ,parseInt(n,10)||1));
+ const H=await Promise.all([sbAudius,sbArsip,sbJamendo,sbItunes].map(f=>f(q,n).catch(()=>[])));
+ const out=[],seen=new Set();
+ const ambil=(L,min)=>L.forEach(x=>{if(out.length<n&&x.src&&!seen.has(x.src)&&cocok(q,x.title+' '+x.artist,min)){seen.add(x.src);out.push(x)}});
+ ambil(H[0],.5);ambil(H[1],.5);ambil(H[2],.5);
+ if(out.length<n)ambil(H[3],.34);
+ return out;
+}
+async function kumpulBebas(a){
+ const items=[],mk=(x,q)=>({id:'b:'+x.src,title:x.title+(x.artist?' - '+x.artist:''),q:q,src:x.src,sumber:x.sumber,art:x.art||''});
+ if(Array.isArray(a.lagu)&&a.lagu.length){
+  const names=a.lagu.map(x=>String(x||'').trim()).filter(Boolean).slice(0,MAXQ),res=new Array(names.length);let nx=0;
+  await Promise.all([0,1,2].map(async()=>{while(nx<names.length){const k=nx++;try{res[k]=(await cariBebas(names[k],1))[0]}catch(e){}}}));
+  res.forEach((r,k)=>{if(r)items.push(mk(r,names[k]))});
+ }else if(a.q){(await cariBebas(String(a.q),a.jumlah||5)).forEach(x=>items.push(mk(x,String(a.q))))}
+ return items;
+}
+/* pemutar audio untuk lagu sumber bebas iklan (tanpa iframe YouTube) */
+const itAudio=()=>!!(S.au&&S.q[S.i]&&S.q[S.i].src);
+function au(){
+ if(S.au)return S.au;
+ const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.dataset.on='0';
+ a.addEventListener('playing',()=>{if(!itAudio())return;S.playing=true;S.fails=0;catatan('');render();ms()});
+ a.addEventListener('pause',()=>{if(!itAudio()||a.ended)return;S.playing=false;render()});
+ a.addEventListener('ended',()=>{if(!itAudio())return;S.playing=false;const k=nextIdx();if(k<0){render();return}if(k===S.i){try{a.currentTime=0;a.play()}catch(x){}return}go(k)});
+ a.addEventListener('error',()=>{if(a.dataset.on!=='1'||!itAudio())return;pesan('Lagu dilewati: sumber tidak bisa diputar');S.fails++;if(S.fails>=Math.max(2,S.q.length)){S.playing=false;catatan('Beberapa lagu gagal diputar berturut-turut.');render();return}const k=nextIdx();if(k>=0&&k!==S.i)go(k)});
+ S.au=a;return a;
+}
+function muatAudio(it){
+ ++S.tok;
+ try{if(S.p&&S.p.pauseVideo)S.p.pauseVideo()}catch(e){}
+ const a=au();a.dataset.on='1';a.src=it.src;const my=S.tok;
+ try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(my===S.tok&&!S.playing&&S.card)catatan('Ketuk ▶ untuk mulai memutar.')})}catch(e){}
+ return Promise.resolve();
+}
+function hentiAudio(){const a=S.au;if(!a)return;try{a.dataset.on='0';a.pause();a.removeAttribute('src');a.load()}catch(e){}}
+function isiJudul(items){items.forEach(it=>{if(!it.title)judulDari(it.id).then(t=>{if(t){it.title=t;render()}})})}
+
+XT.musik=async(a={})=>{
+ if(!on())throw new Error('Fitur "Pemutar Musik" sedang dimatikan. Minta pengguna menyalakannya di Pengaturan (⚙️), bagian "Pemutar Musik".');
+ const ak=String(a.aksi||'putar').toLowerCase().trim();
+ if(ak==='putar'||ak==='tambah'){
+  const bOn=bebasOn(),pBebas=bOn&&/^(bebas|tanpa|noads|no-ads)/i.test(String(a.sumber||''));
+  let items=pBebas?await kumpulBebas(a):await kumpul(a);
+  if(!items.length&&bOn&&!pBebas)items=await kumpulBebas(a);
+  if(!items.length)throw new Error(pBebas?'Tidak ditemukan di sumber bebas iklan (Audius, Internet Archive, Jamendo, iTunes). Lagu populer sering tidak ada di sana. Tawarkan memutar lewat YouTube (mungkin ada iklan).':'Lagu tidak ditemukan. Coba kata kunci lain, atau tulis judul dan nama artis.');
+  const seen=new Set();let baru=items.filter(x=>!seen.has(x.id)&&seen.add(x.id));
+  kartu();
+  if(ak==='tambah'&&S.q.length){
+   const ada=new Set(S.q.map(x=>x.id));baru=baru.filter(x=>!ada.has(x.id)).slice(0,Math.max(0,MAXQ*2-S.q.length));
+   S.q.push(...baru);isiJudul(baru);render();
+   return{ok:true,ditambah:baru.length,total:S.q.length,catatan:'Ditambahkan ke antrean.'};
+  }
+  S.q=baru.slice(0,MAXQ);S.fails=0;isiJudul(S.q);S.i=-1;
+  S.card.hidden=false;S.card.classList.add('min');
+  await go(0);
+  if(S.err&&bOn&&!(S.q[0]&&S.q[0].src)){const alt=await kumpulBebas(a).catch(()=>[]);if(alt.length){S.q=alt.slice(0,MAXQ);S.fails=0;S.i=-1;S.err='';isiJudul(S.q);await go(0)}}
+  if(S.err)return{ok:false,aviso:'Pemutar gagal dimuat: '+S.err+'. Sarankan pengguna memeriksa koneksi atau menawarkan membuka lagunya di YouTube (aksi buka).',antrean:S.q.map(x=>x.title||x.q||x.id)};
+  window.__musikSembunyi=Date.now();
+  return{ok:true,memutar:S.q[0].title||S.q[0].q||S.q[0].id,antrean:S.q.map(x=>x.title||x.q||x.id),catatan:(S.q[0]&&S.q[0].src?'Diputar dari sumber bebas iklan ('+S.q[0].sumber+'). ':'')+'Pemutar muncul sebagai pil kecil di atas layar; pengguna mengetuk pil untuk membuka pemutar besar. Teks jawabanmu tidak ditampilkan ke pengguna, jadi cukup satu kalimat sangat singkat.'};
+ }
+ if(ak==='lanjut'||ak==='next'||ak==='skip')return{ok:true,catatan:ctl('lanjut')};
+ if(ak==='sebelumnya'||ak==='prev')return{ok:true,catatan:ctl('sebelumnya')};
+ if(ak==='jeda'||ak==='pause')return{ok:true,catatan:ctl('jeda')};
+ if(ak==='lanjutkan'||ak==='resume')return{ok:true,catatan:ctl('lanjutkan')};
+ if(ak==='berhenti'||ak==='stop'||ak==='tutup'){tutup();return{ok:true,catatan:'Pemutar ditutup.'}}
+ if(ak==='acak'){S.shuffle=a.nilai==null?!S.shuffle:!!a.nilai;render();return{ok:true,acak:S.shuffle}}
+ if(ak==='ulang'){const m=String(a.mode||'').toLowerCase();S.rep=m==='satu'?2:(m==='semua'?1:(m==='mati'?0:(S.rep+1)%3));render();return{ok:true,ulang:['mati','semua','satu'][S.rep]}}
+ if(ak==='buka'||ak==='buka_yt'||ak==='ytmusic'||ak==='youtube'){
+  const t=S.q[S.i];if(!t)throw new Error('Belum ada lagu yang diputar. Putar lagu dulu.');
+  if(t.src)throw new Error('Lagu ini dari sumber bebas iklan ('+t.sumber+'), tidak ada di YouTube atau YT Music.');
+  const tj=String(a.tujuan||(ak==='youtube'?'youtube':'ytmusic')).toLowerCase().replace(/[\s_-]/g,'');
+  const mus=tj!=='youtube'&&tj!=='yt';
+  const url=(mus?'https://music.youtube.com/watch?v=':'https://www.youtube.com/watch?v=')+t.id;
+  const nama=mus?'YT Music':'YouTube';
+  let w=null;try{w=window.open(url,'_blank');if(w)w.opener=null}catch(e){}
+  if(!w){
+   const old=document.getElementById('xmu-go');if(old)old.remove();
+   const g=document.createElement('a');g.id='xmu-go';g.href=url;g.target='_blank';g.rel='noopener noreferrer';g.textContent='Ketuk untuk buka di '+nama;
+   g.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0a84ff;color:#fff;padding:12px 22px;border-radius:24px;font:600 15px -apple-system,system-ui,sans-serif;text-decoration:none;z-index:100001;box-shadow:0 8px 24px #000a';
+   g.onclick=()=>setTimeout(()=>g.remove(),300);
+   document.body.appendChild(g);setTimeout(()=>{try{g.remove()}catch(e){}},20000);
+   return{ok:true,dibuka:nama,catatan:'Browser menahan pembukaan otomatis, jadi tombol "Ketuk untuk buka di '+nama+'" muncul di layar. Minta pengguna mengetuknya sekali.'};
+  }
+  return{ok:true,dibuka:nama,catatan:'Dibuka di '+nama+'.'};
+ }
+ if(ak==='status'){return{ok:true,ada:!!S.card,memutar:S.playing,urutan:S.i+1,total:S.q.length,judul:(S.q[S.i]&&(S.q[S.i].title||S.q[S.i].q))||null,antrean:S.q.map(x=>x.title||x.q||x.id)}}
+ throw new Error('Aksi tidak dikenal. Pilihan: putar, tambah, lanjut, sebelumnya, jeda, lanjutkan, berhenti, acak, ulang, buka, status');
+};
+
+/* ---------- petunjuk untuk bot (x9): bot menulis satu baris <tool>{"name":"musik","args":{...}}</tool>; aplikasi menjalankannya ---------- */
+const MK='[Pemutar musik]';
+const KW=/\b(putar(kan)?|memutar|lagu|lagunya|musik|playlist|dengar(kan)?|nyanyi|soundtrack|ost|album|dj|nonton klip|klip)\b/i;
+const KC=/\b(buka(kan)?\s+(di\s+)?(yt|youtube|ytmusic)|lanjut|next|skip|lewati|berikutnya|sebelumnya|jeda|pause|stop|berhenti|hentikan|ganti lagu|acak|shuffle|ulang(i)?|repeat|tutup pemutar)\b/i;
+const HINT=MK+' Kamu punya pemutar musik di dalam aplikasi. Kalau pengguna minta memutar lagu, musik, atau playlist, balas HANYA dengan satu baris <tool>{"name":"musik","args":{...}}</tool> tanpa teks lain sama sekali. Aplikasi yang menjalankannya dan menampilkan konfirmasi; lagu berikutnya otomatis.\n'
++'- args {"aksi":"putar","lagu":["Judul - Artis","Judul lain - Artis lain"]} : untuk suasana atau permintaan umum ("lagu santai buat kerja"), pilih sendiri 5-10 lagu nyata yang cocok, format "Judul - Artis"; antrean lama diganti.\n'
++'- args {"aksi":"putar","q":"judul lagu artis","jumlah":1} : untuk satu lagu atau artis tertentu (jumlah = banyak hasil yang diantrekan, maksimal 15).\n'
++'- args {"aksi":"tambah","lagu":["..."]} : tambah ke antrean yang sedang jalan\n'
++'- args {"aksi":"lanjut|sebelumnya|jeda|lanjutkan|berhenti|status"} | {"aksi":"acak","nilai":true} | {"aksi":"ulang","mode":"mati|semua|satu"}\n'
++'- args {"aksi":"buka","tujuan":"ytmusic"} atau {"aksi":"buka","tujuan":"youtube"} : kalau pengguna minta membuka lagu yang sedang diputar di YT Music / YouTube.\n'
++'Jangan mengarang lagu yang tidak kamu yakini ada.';
+const HINT_B=`\nSaklar "bebas iklan" NYALA. Kalau pengguna minta lagu TANPA IKLAN / bebas iklan, tambahkan "sumber":"bebas" pada aksi putar, mis. {"aksi":"putar","q":"judul artis","jumlah":1,"sumber":"bebas"} (atau dengan "lagu":[...]). Sumbernya Audius, Internet Archive, Jamendo (bila ada key), dan pratinjau iTunes 30 detik; lagu populer sering tidak ada. Bila hasilnya kosong, tawarkan memutar lewat YouTube (mungkin ada iklan). Tanpa permintaan itu, pakai cara biasa.`;
+const lastUser=msgs=>{const a=Array.isArray(msgs)?msgs:[];for(let i=a.length-1;i>=0;i--)if(a[i]&&a[i].role==='user'){const c=a[i].content;return typeof c==='string'?c:Array.isArray(c)?c.map(x=>(x&&x.text)||'').join(' '):''}return ''};
+const hint=msgs=>{try{if(!on())return '';const u=lastUser(msgs);if(KW.test(u)||(S.card&&KC.test(u)))return HINT+(bebasOn()?HINT_B:'')}catch(e){}return ''};
+const TAG=/<tool>\s*(\{[\s\S]*?\})\s*<\/tool>/i;
+const extract=txt=>{const m=TAG.exec(String(txt||''));if(!m)return null;try{const j=JSON.parse(m[1]);if(j&&String(j.name||'').toLowerCase()==='musik')return{raw:m[0],args:j.args||{}}}catch(e){}return null};
+const strip=txt=>String(txt||'').replace(/<tool>[\s\S]*?<\/tool>/gi,'').replace(/<tool>[\s\S]*$/i,'').replace(/<(?:t(?:o(?:o(?:l)?)?)?)?$/,'');
+const run=async args=>{try{return await XT.musik(args||{})}catch(e){return{ok:false,galat:String(e&&e.message||e)}}};
+const say=r=>{
+ if(!r)return '';if(r.galat)return '⚠️ '+r.galat;
+ if(r.aviso)return '⚠️ '+r.aviso;
+ if(r.memutar){const n=(r.antrean||[]).length;return '🎵 Memutar **'+r.memutar+'**'+(n>1?' (+'+(n-1)+' lagu di antrean)':'')+'. Kalau belum berbunyi, ketuk ▶ pada pemutar satu kali.'}
+ if(r.ditambah!=null)return '🎵 Ditambahkan ke antrean ('+r.ditambah+' lagu, total '+r.total+').';
+ if(r.judul||r.ada!=null)return r.ada?('🎵 '+(r.memutar?'Memutar':'Dijeda')+': '+(r.judul||'-')+' (lagu '+r.urutan+' dari '+r.total+')'):'Pemutar belum dipakai.';
+ return r.catatan?'🎵 '+r.catatan:'🎵 Siap.';
+};
+const buka=()=>{if(!on())return false;const c=kartu();c.hidden=false;c.classList.add('min');render();if(!S.q.length)catatan('Minta lagu lewat chat, misalnya: putarkan lagu Second Civil.');c.classList.remove('min');render();return true};
+/* ---------- saklar di Pengaturan (sheet Pengaturan API): dibuat ulang setiap sheet dibuka ---------- */
+const pasangM=()=>{
+ const sb=document.getElementById('setBody');
+ if(!sb||sb.querySelector('#xmu-wrap'))return;
+ const w=document.createElement('div');w.id='xmu-wrap';
+ const t=document.createElement('b');t.textContent='Pemutar Musik';
+ const s=document.createElement('span');s.textContent='Bot bisa memutar lagu dari YouTube di dalam aplikasi dengan antrean dan putar otomatis. Musik berhenti saat aplikasi ditutup atau layar terkunci; minta bot "buka di YT Music" untuk melanjutkannya di aplikasi YouTube Music.';
+ w.append(t,s);
+ const mkRow=(judul,ket,get,set,aria)=>{
+  const r=document.createElement('div');r.className='xmu-r';
+  const d=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=judul;sp.textContent=ket;d.append(b,sp);
+  const btn=document.createElement('button');btn.type='button';btn.className='xmu-sw'+(get()?' on':'');btn.setAttribute('aria-label',aria);btn.setAttribute('aria-pressed',get()?'true':'false');
+  btn.onclick=()=>{const v=!get();set(v);btn.classList.toggle('on',v);btn.setAttribute('aria-pressed',v?'true':'false')};
+  r.append(d,btn);return r};
+ w.appendChild(mkRow('Aktifkan alat musik','Mati: bot tidak diberi tahu alat ini.',on,setOn,'Pemutar Musik'));
+ w.appendChild(mkRow('Cari lagu bebas iklan (alternatif)','Nyala: bot bisa memutar lagu tanpa iklan dari Audius, Internet Archive, Jamendo, dan pratinjau iTunes 30 detik; dipakai juga otomatis bila lagu tidak ketemu di YouTube. Lagu populer sering tidak ada. Bawaan mati.',bebasOn,setBebas,'Cari lagu bebas iklan'));
+ const jk=document.createElement('input');jk.type='password';jk.id='xmu-jam';jk.placeholder='Jamendo client ID (opsional)';jk.value=jamKey();jk.autocomplete='off';jk.style.cssText='width:100%;margin-top:6px';
+ jk.onchange=()=>{try{localStorage.setItem(KJ,jk.value.trim())}catch(e){}};w.appendChild(jk);
+ const ref=sb.querySelector('#xdi-wrap');if(ref)ref.after(w);else sb.prepend(w);
+};
+const sb1=document.getElementById('setBody');
+if(sb1){new MutationObserver(pasangM).observe(sb1,{childList:true});setTimeout(pasangM,0)}
+const stm=document.createElement('style');
+stm.textContent='#xmu-wrap{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#161316;border:1px solid var(--line)}#xmu-wrap>b{display:block;font-size:15px;color:#fff;font-weight:600}#xmu-wrap>span{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.35}.xmu-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.xmu-r b{display:block;font-size:14px;color:#fff;font-weight:500}.xmu-r span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}.xmu-sw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a3c;position:relative;cursor:pointer;padding:0}.xmu-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}.xmu-sw.on{background:#30d158}.xmu-sw.on::after{transform:translateX(18px)}#xmu{translate:0 var(--vt,0px)}';
+document.head.appendChild(stm);
+/* ---- tombol "Pemutar Musik" di drawer ---- */
+try{
+ const dr=document.getElementById('drawer'),ref=document.getElementById('dTerm');
+ if(dr&&ref&&!document.getElementById('dMusik')){
+  const b=document.createElement('button');b.className='dbtn';b.id='dMusik';b.type='button';b.textContent='Pemutar Musik';
+  ref.before(b);
+  const sync=()=>{b.hidden=!on()};sync();
+  b.onclick=()=>{const sc=document.getElementById('scrim');if(sc)sc.click();if(!buka())pesan('Pemutar Musik sedang dimatikan. Nyalakan di Pengaturan, bagian Pemutar Musik.')};
+  const mn=document.getElementById('menu');if(mn)mn.addEventListener('click',sync,true);
+ }
+}catch(e){}
+/* iOS: kunci putar audio dibuka sekali lewat sentuhan saat pesan bernuansa musik dikirim (hanya bila saklar bebas iklan menyala) */
+try{
+ const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+ const unlock=()=>{try{
+  if(!bebasOn()||S.unl)return;const tx=document.getElementById('inp');if(!tx||!KW.test(tx.value||''))return;
+  const a=au();if(a.dataset.on==='1')return;S.unl=1;a.src=SIL;const pr=a.play();
+  if(pr&&pr.then)pr.then(()=>{if(a.dataset.on!=='1')a.pause()}).catch(()=>{S.unl=0});
+ }catch(e){S.unl=0}};
+ const sd=document.getElementById('send');if(sd){sd.addEventListener('touchend',unlock,{capture:true,passive:true});sd.addEventListener('click',unlock,{capture:true})}
+ const tx0=document.getElementById('inp');if(tx0)tx0.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()},true);
+}catch(e){}
+window.__MUSIK={hint,extract,strip,run,say,open:buka,S,cari,kumpul,ctl,go,tutup,on,setOn,cariBebas,kumpulBebas,bebasOn,setBebas,tools:['musik']};
+}catch(e){try{console.warn('Pemutar Musik tidak aktif:',e)}catch(_){}}
 })();
 </script>
 </body>
