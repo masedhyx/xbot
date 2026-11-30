@@ -2989,34 +2989,6 @@ if(sb0){new MutationObserver(pasang).observe(sb0,{childList:true});pasang()}
 window.__ISLAND={on,setOn,terap};
 }catch(e){try{console.warn('Pil tidak aktif:',e)}catch(_){}}})();
 </script>
-<!-- ===== HEADER TERKUNCI (cara x111): header & pil selalu menempel di tepi atas layar yang terlihat. Saat keyboard muncul / saat mengetik dan mengirim, iOS menggeser viewport; --vt (visualViewport.offsetTop) dipakai untuk menahan header di tempat, dihitung tiap frame selama viewport bergerak. Hapus blok ini untuk membatalkan ===== -->
-<style>
-.top,#xdi,#xst{translate:0 var(--vt,0px);will-change:translate}
-</style>
-<script>
-(()=>{try{
-const v=window.visualViewport,R=document.documentElement.style;
-const C={};const set=(n,val)=>{if(C[n]===val)return;C[n]=val;R.setProperty(n,val)};
-const pin=()=>{
- const top=v?v.offsetTop:0,h=v?v.height:window.innerHeight;
- set('--vt',top.toFixed(1)+'px');
- set('--app-top',Math.round(top)+'px');
- set('--app-height',Math.max(1,Math.round(h))+'px');
-};
-/* selama viewport bergerak (animasi keyboard ±0,5 dtk), perbarui tiap frame supaya header tidak tertinggal/slide */
-let until=0,raf=0;
-const pump=ms=>{until=performance.now()+(ms||1300);if(raf)return;const L=()=>{pin();raf=performance.now()<until?requestAnimationFrame(L):0};raf=requestAnimationFrame(L)};
-if(v){v.addEventListener('resize',()=>{pin();pump()},{passive:true});v.addEventListener('scroll',()=>{pin();pump(600)},{passive:true})}
-window.addEventListener('scroll',()=>{pin();pump(600)},{passive:true});
-window.addEventListener('resize',()=>{pin();pump()},{passive:true});
-window.addEventListener('orientationchange',()=>setTimeout(()=>{pin();pump()},300));
-/* ketuk kolom ketik, kirim, atau tutup keyboard: awasi sampai viewport tenang */
-const inp=document.getElementById('inp'),snd=document.getElementById('send');
-if(inp){inp.addEventListener('focus',()=>pump());inp.addEventListener('blur',()=>pump());inp.addEventListener('keydown',e=>{if(e.key==='Enter')pump()})}
-if(snd)snd.addEventListener('click',()=>pump(),true);
-pin();
-}catch(e){try{console.warn('Header terkunci tidak aktif:',e)}catch(_){}}})();
-</script>
 <!-- ===== UKURAN FONT SAMA DENGAN x111 + TOMBOL HEADER TRANSPARAN. Teks chat & kolom ketik 16px (line-height 1.55 / 1.35), tabel 16px, kode 13px, status berpikir 15.5px. Tombol menu / suara / obrolan baru tidak terlihat tapi tetap bisa diketuk. Hapus blok ini untuk membatalkan ===== -->
 <style>
 .u div,.a{font-size:16px;line-height:1.55}
@@ -3408,7 +3380,7 @@ const pasangM=()=>{
 const sb1=document.getElementById('setBody');
 if(sb1){new MutationObserver(pasangM).observe(sb1,{childList:true});setTimeout(pasangM,0)}
 const stm=document.createElement('style');
-stm.textContent='#xmu-wrap{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#161316;border:1px solid var(--line)}#xmu-wrap>b{display:block;font-size:15px;color:#fff;font-weight:600}#xmu-wrap>span{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.35}.xmu-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.xmu-r b{display:block;font-size:14px;color:#fff;font-weight:500}.xmu-r span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}.xmu-sw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a3c;position:relative;cursor:pointer;padding:0}.xmu-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}.xmu-sw.on{background:#30d158}.xmu-sw.on::after{transform:translateX(18px)}#xmu{translate:0 var(--vt,0px)}';
+stm.textContent='#xmu-wrap{margin:0 0 6px;padding:14px 16px;border-radius:16px;background:#161316;border:1px solid var(--line)}#xmu-wrap>b{display:block;font-size:15px;color:#fff;font-weight:600}#xmu-wrap>span{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.35}.xmu-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.xmu-r b{display:block;font-size:14px;color:#fff;font-weight:500}.xmu-r span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}.xmu-sw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a3c;position:relative;cursor:pointer;padding:0}.xmu-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .18s}.xmu-sw.on{background:#30d158}.xmu-sw.on::after{transform:translateX(18px)}';
 document.head.appendChild(stm);
 /* ---- tombol "Pemutar Musik" di drawer ---- */
 try{
@@ -3434,6 +3406,83 @@ try{
 }catch(e){}
 window.__MUSIK={hint,extract,strip,run,say,open:buka,S,cari,kumpul,ctl,go,tutup,on,setOn,cariBebas,kumpulBebas,bebasOn,setBebas,tools:['musik']};
 }catch(e){try{console.warn('Pemutar Musik tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== HEADER & KEYBOARD CARA x111: layar tetap penuh (tidak menyusut saat keyboard muncul), header dan pil tidak bergeser. Kolom ketik naik mengikuti kurva keyboard iOS (ukuran keyboard diukur dan diingat, kunci xkbp/xkbl); keyboard dibuka lewat kolom bayangan di atas layar supaya iOS tidak menggeser halaman. Hapus blok ini untuk membatalkan ===== -->
+<style>
+html,body{position:fixed;left:0;top:0;width:100%;height:100%}
+#app{top:0!important;bottom:auto;height:var(--H,100dvh)!important;translate:0 var(--vt,0px);will-change:translate}
+#comp.composer{padding-bottom:calc(max(10px,calc(env(safe-area-inset-bottom) - 34px)) + var(--dh,0px)*(1 - var(--ko,0)));transform:translate3d(0,calc(var(--kb,0px)*-1 - 2px*var(--ko,0)),0);will-change:transform}
+#down{translate:0 calc(var(--kb,0px)*-1 - 2px*var(--ko,0))}
+.empty{translate:0 calc((var(--kb,0px) + 2px*var(--ko,0))*-.5);will-change:translate}
+.has-chat #chat{margin-bottom:var(--kb,0px)}
+</style>
+<script>
+(function(){
+  var sat=0;
+  function atas(){if(!(sat>0)&&document.body){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(d);sat=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove()}return sat}
+  function mandiri(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+  window.__ATAS=atas;window.__MANDIRI=mandiri;
+  window.__FH=function(){var h=window.innerHeight,e=document.documentElement,b=document.body;if(mandiri()&&h>window.innerWidth&&atas()>0&&screen.height>h){h=screen.height;e.style.height=e.style.minHeight=h+'px';if(b)b.style.height=b.style.minHeight=h+'px';e.classList.add('xpenuh');e.style.setProperty('--dh',(h-window.innerHeight)+'px');return h}e.classList.remove('xpenuh');e.style.height=e.style.minHeight='';if(b)b.style.height=b.style.minHeight='';e.style.setProperty('--dh','0px');return h};
+  window.__VH=function(t){var f=window.__FH();return f-t<=60?f:t};
+  window.addEventListener('orientationchange',function(){sat=0});
+})();
+</script>
+<script>
+(()=>{const v=window.visualViewport;if(!v)return;
+const R=document.documentElement.style,mn=document.querySelector('#app'),M=mn.style,ms=document.querySelector('#chat'),tx=document.querySelector('#inp'),card=document.querySelector('.box');
+/* gerak = kurva keyboard iOS (diukur dari rekaman Grok & keyboard iPhone: cubic-bezier(.323,.872,.368,.970), ±404ms). LEAD = keyboard iOS baru mulai ±28ms setelah kolom ditekan */
+const DUR=470,LEAD=60,C={};
+const BZ=(()=>{const x1=.3234,y1=.872,x2=.3683,y2=.9696,P=(a,b,c,t)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t*c;return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const d=P(x1,x2,1,t)-x,dv=3*(1-t)*(1-t)*x1+6*(1-t)*t*(x2-x1)+3*t*t*(1-x2);if(Math.abs(d)<1e-5||!dv)break;t-=d/dv}return P(y1,y2,1,t)}})();
+let sdTap=0,ns=0;let cur=0,tgt=0,from=0,t0=0,raf=0,K=0,open=0,pend=0,pt=0,st=0,sett=0,last=0;
+const land=()=>window.innerWidth>window.innerHeight,ek=()=>'xkb'+(land()?'l':'p');
+const okK=k=>k>150&&k<window.innerHeight*(land()?.8:.44);/* tinggi keyboard masuk akal; angka ngawur diabaikan */
+const getE=()=>{try{const e=+localStorage.getItem(ek())||0;return okK(e)?e:0}catch(e){return 0}};
+const guess=()=>{const e=getE();return e>100?e:Math.round(land()?window.innerHeight*.52:Math.max(screen.width,screen.height)*.386)};
+const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.setProperty(n,val)};
+const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
+/* hanya satu hal yang berubah tiap frame: --kb (dan --ko). Cek "dekat dasar" dihitung sekali di awal gerak, bukan tiap frame */
+const apply=k=>{set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');if(st)ms.scrollTop=1e9};
+const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
+let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
+const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
+const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=mn.classList.contains('has-chat')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
+const store=k=>{if(Math.abs(k-getE())>2){try{localStorage.setItem(ek(),String(Math.round(k)))}catch(e){}}};
+const foc=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+/* baca ukuran keyboard SETELAH iOS tenang (angka sementara saat animasi iOS diabaikan), lalu koreksi halus kalau beda */
+const settle=()=>{const k=__FH()-v.height;
+ if(k>60){if(!okK(k)||!foc())return;
+  /* angka dipakai hanya kalau dua bacaan berturut-turut sama (iOS kadang melapor angka sementara) */
+  if(Math.abs(k-last)>2){last=k;clearTimeout(sett);sett=setTimeout(settle,160);return}
+  open=1;pend=0;store(k);if(Math.abs(k-tgt)>3)go(k)}
+ else{if(foc()){if(tgt<1)go(guess())}else{open=0;if(!pend)go(0)}}};
+const fit=()=>{const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vh',__VH(v.height)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
+v.addEventListener('resize',()=>{pump();fit()});v.addEventListener('scroll',()=>{pin();pump(600)});window.addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
+/* naik langsung saat kolom ketik ditekan; kalau keyboard ternyata tidak muncul (keyboard fisik), turun lagi */
+tx.addEventListener('focus',()=>{pump();clearTimeout(pt);if(open){settle();return}pend=1;go(guess());pt=setTimeout(()=>{pend=0;settle()},900)});
+tx.addEventListener('blur',()=>{if(Date.now()-sdTap<800){rawFocus.call(tx,{preventScroll:true});return}pump();clearTimeout(pt);pend=0;setTimeout(()=>{if(foc())return;open=0;go(0)},40)});
+/* v6: AKAR MASALAH = iOS menggeser (pan) seluruh halaman karena kolom ketik ada di bawah, tertutup keyboard. Solusi: keyboard dibuka lewat kolom bayangan di ATAS layar (iOS tidak perlu menggeser apa pun), lalu fokus dipindah ke kolom ketik asli setelah keyboard terbuka dan kolom itu sudah ada di atas keyboard */
+const kp=document.createElement('input');kp.type='text';kp.setAttribute('aria-hidden','true');kp.tabIndex=-1;kp.autocapitalize=tx.autocapitalize||'sentences';kp.enterKeyHint='enter';
+kp.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;font-size:16px;pointer-events:none;caret-color:transparent;background:none;color:transparent';
+document.body.appendChild(kp);
+const rawFocus=HTMLElement.prototype.focus;let ho=0;
+const handoff=()=>{clearTimeout(ho);ho=0;if(document.activeElement!==kp)return;const typed=kp.value;kp.value='';rawFocus.call(tx,{preventScroll:true});if(typed){tx.value+=typed;tx.dispatchEvent(new Event('input',{bubbles:true}))}try{tx.setSelectionRange(tx.value.length,tx.value.length)}catch(e){}window.scrollTo(0,0)};
+tx.focus=function(o){if(document.activeElement===tx||!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))){rawFocus.call(tx,o);return}
+ clearTimeout(pt);pend=1;go(guess());rawFocus.call(kp,{preventScroll:true});clearTimeout(ho);ho=setTimeout(handoff,560);pt=setTimeout(()=>{pend=0;settle()},900)};
+kp.addEventListener('blur',()=>{setTimeout(()=>{if(foc())return;clearTimeout(ho);ho=0;open=0;pend=0;go(0)},60)});
+const sdb=document.querySelector('#send');let sx=0,sy=0,tp=0;
+sdb.addEventListener('touchstart',e=>{sdTap=Date.now();const t=e.touches[0];sx=t.clientX;sy=t.clientY;tp=1},{passive:true});
+sdb.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)tp=0},{passive:true});
+sdb.addEventListener('touchend',e=>{if(!tp)return;const a=document.activeElement;if(a===tx||a===kp){e.preventDefault();sdTap=Date.now();sdb.click()}},{passive:false});
+sdb.addEventListener('mousedown',e=>e.preventDefault());
+card.addEventListener('touchstart',e=>{if(e.target.closest('button')||document.activeElement===tx)return;e.preventDefault();tx.focus()},{passive:false});
+/* ketuk di mana saja pada kartu ketik = fokus ke kolom ketik */
+card.addEventListener('click',e=>{if(e.target.closest('button'))return;tx.focus()});
+/* tutup keyboard setelah kirim (seperti Grok) */
+window.kbClose=()=>{sdTap=0;ns=Date.now()+900;clearTimeout(ho);ho=0;clearTimeout(pt);pend=0;try{kp.blur()}catch(e){}try{tx.blur()}catch(e){}};
+
+/* tutup keyboard setelah kirim (seperti x111): begitu pesan pengguna baru muncul di chat */
+try{const ch=document.getElementById('chat');if(ch)new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n&&n.nodeType===1&&n.classList.contains('u')){if(window.kbClose)kbClose();return}}).observe(ch,{childList:true})}catch(e){}
 })();
 </script>
 </body>
