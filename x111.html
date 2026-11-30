@@ -14222,4 +14222,101 @@ if(typeof o2==='function')window.send=function(){
 }catch(e){}})();
 </script>
 <!-- ===== AKHIR TAMBAHAN VIDEO CALL ===== -->
+<!-- ===== EDHYX ISLAMIC MODULE (ADDITIVE / ISOLATED) =====
+     Modul tambahan. Tidak mengganti fungsi, elemen, header, atau gaya yang sudah ada.
+     Data Al-Qur'an dan hadis dimuat dari layanan sumber saat pengguna membuka modul.
+-->
+<style id="edhyx-islamic-style">
+#edhyx-islamic-root{--ei-bg:#101827;--ei-card:#172235;--ei-line:#2b3b53;--ei-txt:#edf3fb;--ei-muted:#a9b8ca;--ei-ac:#38bdf8;position:fixed;z-index:99990;right:14px;bottom:92px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ei-txt)}
+#edhyx-islamic-root *{box-sizing:border-box}#edhyx-islamic-root button,#edhyx-islamic-root input,#edhyx-islamic-root select,#edhyx-islamic-root textarea{font:inherit}
+#ei-panel{display:none;position:fixed;inset: max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));width:min(760px,calc(100vw - 20px));height:auto;max-height:calc(100dvh - 24px);margin:auto;background:var(--ei-bg);border:1px solid var(--ei-line);border-radius:18px;box-shadow:0 18px 65px #000b;overflow:hidden;flex-direction:column}
+#ei-panel.ei-open{display:flex}#ei-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#142238;border-bottom:1px solid var(--ei-line)}#ei-head strong{font-size:16px}#ei-close{border:0;background:#26374d;color:white;border-radius:10px;padding:7px 11px;cursor:pointer}
+#ei-tabs{display:flex;gap:6px;padding:9px 10px;border-bottom:1px solid var(--ei-line);overflow-x:auto}#ei-tabs button{white-space:nowrap;border:1px solid var(--ei-line);background:#1b2a40;color:var(--ei-txt);padding:8px 12px;border-radius:10px;cursor:pointer}#ei-tabs button[aria-selected="true"]{background:#075985;border-color:#0ea5e9}
+#ei-body{overflow:auto;padding:13px;overscroll-behavior:contain}#ei-body section[hidden]{display:none!important}.ei-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ei-row>*{flex:1 1 150px}.ei-field{width:100%;min-width:0;background:#0d1726;color:var(--ei-txt);border:1px solid var(--ei-line);border-radius:10px;padding:10px}.ei-btn{border:1px solid #27739a;background:#075985;color:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}.ei-btn:disabled{opacity:.5;cursor:wait}.ei-note{font-size:12px;line-height:1.5;color:var(--ei-muted);margin:9px 0}.ei-status{font-size:13px;color:#b9d9ee;min-height:20px;margin:8px 0}.ei-card{background:var(--ei-card);border:1px solid var(--ei-line);border-radius:13px;padding:13px;margin:10px 0}.ei-arabic{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;font-size:26px;line-height:2;text-align:right;direction:rtl;white-space:normal}.ei-translation{font-size:14px;line-height:1.7;color:#d4dfec;margin-top:8px}.ei-meta{font-size:12px;color:var(--ei-muted);margin-bottom:6px}.ei-audio{width:100%;margin-top:9px}#ei-sermon{min-height:115px;resize:vertical;line-height:1.5}#ei-foot{padding:8px 13px;border-top:1px solid var(--ei-line);font-size:11px;color:var(--ei-muted)}
+@media(max-width:520px){#edhyx-islamic-root{right:10px;bottom:88px}#ei-panel{inset: max(8px,env(safe-area-inset-top)) 6px max(8px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-height:calc(100dvh - 16px);border-radius:14px}.ei-arabic{font-size:24px}}
+</style>
+<div id="edhyx-islamic-root">
+ <div id="ei-panel" role="dialog" aria-modal="true" aria-label="Pusat Islami EdhyX">
+  <div id="ei-head"><strong>☪ Pusat Islami EdhyX</strong><button id="ei-close" type="button" aria-label="Tutup">Tutup ✕</button></div>
+  <nav id="ei-tabs" aria-label="Menu Islami">
+   <button type="button" data-ei-tab="quran" aria-selected="true">Al-Qur’an</button>
+   <button type="button" data-ei-tab="hadith" aria-selected="false">Hadis</button>
+   <button type="button" data-ei-tab="sermon" aria-selected="false">Ceramah</button>
+  </nav>
+  <div id="ei-body">
+   <section data-ei-page="quran">
+    <div class="ei-row"><select class="ei-field" id="ei-surah"><option value="">Memuat daftar surah…</option></select><button class="ei-btn" id="ei-load-surah" type="button">Buka surah</button></div>
+    <div class="ei-row" style="margin-top:8px"><input class="ei-field" id="ei-qsearch" placeholder="Cari kata/tema dalam terjemahan Al-Qur’an"><button class="ei-btn" id="ei-qsearch-btn" type="button">Cari ayat</button></div>
+    <div class="ei-status" id="ei-qstatus" role="status" aria-live="polite"></div>
+    <div id="ei-qresults"></div>
+    <p class="ei-note">Teks Arab, terjemahan Indonesia, dan audio dimuat dari AlQuran Cloud. Periksa kembali konteks ayat dan tafsir saat menggunakannya untuk penjelasan agama.</p>
+   </section>
+   <section data-ei-page="hadith" hidden>
+    <div class="ei-row"><select class="ei-field" id="ei-book"><option value="">Memuat daftar kitab…</option></select><input class="ei-field" id="ei-hnumber" type="number" min="1" step="1" placeholder="Nomor hadis"></div>
+    <div class="ei-row" style="margin-top:8px"><button class="ei-btn" id="ei-hget" type="button">Buka hadis</button><input class="ei-field" id="ei-hrange" placeholder="Rentang, contoh 1-20"></div>
+    <div class="ei-row" style="margin-top:8px"><button class="ei-btn" id="ei-hrange-btn" type="button">Muat rentang</button></div>
+    <div class="ei-status" id="ei-hstatus" role="status" aria-live="polite"></div><div id="ei-hresults"></div>
+    <p class="ei-note">Ketersediaan kitab mengikuti katalog API yang terhubung; ini bukan klaim bahwa seluruh kitab hadis di dunia telah tercakup. Cocokkan nomor, teks, dan penilaian hadis dengan edisi/rujukan ilmiah sebelum menyampaikan hukum atau kesimpulan.</p>
+   </section>
+   <section data-ei-page="sermon" hidden>
+    <label class="ei-note" for="ei-topic">Tema ceramah</label><input class="ei-field" id="ei-topic" placeholder="Contoh: menjaga lisan, berbakti kepada orang tua, kejujuran">
+    <div class="ei-row" style="margin-top:8px"><select class="ei-field" id="ei-duration"><option value="5">Durasi sekitar 5 menit</option><option value="10" selected>Durasi sekitar 10 menit</option><option value="15">Durasi sekitar 15 menit</option><option value="20">Durasi sekitar 20 menit</option></select><select class="ei-field" id="ei-style"><option value="umum">Ceramah umum</option><option value="remaja">Kajian remaja</option><option value="ramadhan">Kultum Ramadan</option><option value="khutbah">Kerangka khutbah</option></select></div>
+    <button class="ei-btn" id="ei-make-sermon" type="button" style="margin-top:9px">Susun ceramah dengan EdhyX</button>
+    <p class="ei-note">Tombol ini mengirim permintaan ke chat EdhyX melalui kolom chat yang sudah ada. EdhyX akan diminta menyertakan rujukan ayat/hadis yang dapat diverifikasi dan tidak membuat nomor atau kutipan palsu.</p>
+   </section>
+  </div>
+  <div id="ei-foot">Akses: ketik /shortcut, /shortcut quran, /shortcut hadis, atau /shortcut ceramah · Membutuhkan internet untuk memuat sumber.</div>
+ </div>
+</div>
+<script id="edhyx-islamic-module">
+(()=>{
+ 'use strict';
+ if(window.__EDHYX_ISLAMIC_MODULE__)return;window.__EDHYX_ISLAMIC_MODULE__=true;
+ const $=id=>document.getElementById(id),apiQ='https://api.alquran.cloud/v1',apiH='https://api.hadith.gading.dev';
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const status=(id,msg)=>{const e=$(id);if(e)e.textContent=msg||''};
+ async function getJSON(url){const r=await fetch(url,{method:'GET',headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('Server sumber menjawab HTTP '+r.status);const j=await r.json();if(j.code&&j.code!==200)throw new Error(j.status||'Sumber tidak mengembalikan data');return j.data??j}
+ function openPanel(tab='quran'){ const panel=$('ei-panel');if(!panel)return;panel.classList.add('ei-open');selectTab(tab); }
+ function closePanel(){ $('ei-panel').classList.remove('ei-open'); }
+ $('ei-close').addEventListener('click',closePanel);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ei-panel').classList.contains('ei-open'))closePanel()});
+ function selectTab(tab){if(!['quran','hadith','sermon'].includes(tab))tab='quran';document.querySelectorAll('[data-ei-tab]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.eiTab===tab)));document.querySelectorAll('[data-ei-page]').forEach(x=>x.hidden=x.dataset.eiPage!==tab)}
+ document.querySelectorAll('[data-ei-tab]').forEach(b=>b.addEventListener('click',()=>selectTab(b.dataset.eiTab)));
+ function renderAyahCard(a,translation){const surah=a.surah||{},n=a.numberInSurah||a.number;const tr=translation?.text||'';const audio=a.audio||'';return `<article class="ei-card"><div class="ei-meta">${safe(surah.englishName||surah.name||'Al-Qur’an')} · Ayat ${safe(n)} · Nomor global ${safe(a.number||'')}</div><div class="ei-arabic" lang="ar" dir="rtl">${safe(a.text||'')}</div>${tr?`<div class="ei-translation">${safe(tr)}</div>`:''}${audio?`<audio class="ei-audio" controls preload="none" src="${safe(audio)}"></audio>`:''}</article>`}
+ async function loadSurahList(){try{const d=await getJSON(apiQ+'/surah');const sel=$('ei-surah');sel.innerHTML=d.map(s=>`<option value="${s.number}">${s.number}. ${safe(s.englishName)} — ${safe(s.name)} (${s.numberOfAyahs} ayat)</option>`).join('');sel.value='1';status('ei-qstatus','Daftar 114 surah siap.')}catch(e){status('ei-qstatus','Daftar surah gagal dimuat: '+e.message)}}
+ async function loadSurah(){const n=Number($('ei-surah').value);if(!(n>=1&&n<=114))return;status('ei-qstatus','Memuat surah…');$('ei-qresults').innerHTML='';try{const d=await getJSON(apiQ+'/surah/'+n+'/editions/quran-uthmani,id.indonesian');const ar=d[0],id=d[1];const trs=new Map((id.ayahs||[]).map(x=>[x.numberInSurah,x]));$('ei-qresults').innerHTML=`<div class="ei-card"><strong>${safe(ar.englishName)} · ${safe(ar.name)}</strong><div class="ei-meta">${ar.numberOfAyahs} ayat · ${safe(ar.revelationType)}</div><audio class="ei-audio" controls preload="none" src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3"></audio></div>`+(ar.ayahs||[]).map(a=>renderAyahCard(a,trs.get(a.numberInSurah))).join('');status('ei-qstatus','Surah berhasil dimuat.');}catch(e){status('ei-qstatus','Gagal memuat surah: '+e.message)}}
+ async function searchQuran(){const q=$('ei-qsearch').value.trim();if(q.length<2){status('ei-qstatus','Masukkan minimal 2 karakter untuk pencarian.');return}status('ei-qstatus','Mencari ayat…');$('ei-qresults').innerHTML='';try{const d=await getJSON(apiQ+'/search/'+encodeURIComponent(q)+'/all/id.indonesian');const matches=d.matches||[];if(!matches.length){status('ei-qstatus','Tidak ditemukan kecocokan.');return}const nums=matches.slice(0,60).map(x=>x.number);const full=await Promise.all(nums.map(async num=>{try{return await getJSON(apiQ+'/ayah/'+num+'/editions/quran-uthmani,id.indonesian')}catch(_){return null}}));$('ei-qresults').innerHTML=full.filter(Boolean).map(x=>renderAyahCard(x[0],x[1])).join('');status('ei-qstatus',`Ditemukan ${matches.length} hasil; ditampilkan maksimal 60.`)}catch(e){status('ei-qstatus','Pencarian gagal: '+e.message)}}
+ $('ei-load-surah').addEventListener('click',loadSurah);$('ei-qsearch-btn').addEventListener('click',searchQuran);$('ei-qsearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchQuran()});
+ const bookSlug=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ async function loadBooks(){try{const d=await getJSON(apiH+'/books');const arr=Array.isArray(d)?d:(d.books||[]);$('ei-book').innerHTML=arr.map(b=>{const id=b.id||b.name||b.slug;const nm=b.name||b.id||id;return `<option value="${safe(bookSlug(id))}">${safe(nm)}${b.available?` (${safe(b.available)} hadis)`:''}</option>`}).join('');if(!arr.length)throw new Error('Katalog kitab kosong');status('ei-hstatus',`Katalog memuat ${arr.length} kitab.`)}catch(e){status('ei-hstatus','Daftar kitab gagal dimuat: '+e.message)}}
+ function hadithHTML(h,book){const c=h.contents||h;const arab=c.arab||c.arabic||'';const no=h.number||h.id||c.number||'';const trans=c.id||c.translation||c.indo||c.text_indonesia||'';return `<article class="ei-card"><div class="ei-meta">${safe(book)} · Hadis nomor ${safe(no)}</div>${arab?`<div class="ei-arabic" lang="ar" dir="rtl">${safe(arab)}</div>`:''}${trans&&trans!==arab?`<div class="ei-translation">${safe(trans)}</div>`:''}</article>`}
+ async function getHadith(path){const book=$('ei-book').value;if(!book){status('ei-hstatus','Pilih kitab terlebih dahulu.');return}status('ei-hstatus','Memuat hadis…');$('ei-hresults').innerHTML='';try{const d=await getJSON(apiH+'/books/'+encodeURIComponent(book)+path);const arr=Array.isArray(d)?d:(d.hadiths||d.data?.hadiths||[d.hadith||d.data||d]);$('ei-hresults').innerHTML=arr.filter(Boolean).map(h=>hadithHTML(h,$('ei-book').selectedOptions[0]?.textContent||book)).join('');if(!$('ei-hresults').innerHTML)throw new Error('Format data hadis tidak dikenali');status('ei-hstatus',`Data diterima (${arr.length} entri).`)}catch(e){status('ei-hstatus','Hadis gagal dimuat: '+e.message)}}
+ $('ei-hget').addEventListener('click',()=>{const n=Number($('ei-hnumber').value);if(!Number.isInteger(n)||n<1){status('ei-hstatus','Masukkan nomor hadis yang valid.');return}getHadith('/'+n)});
+ $('ei-hrange-btn').addEventListener('click',()=>{const m=$('ei-hrange').value.trim().match(/^(\d+)\s*-\s*(\d+)$/);if(!m){status('ei-hstatus','Format rentang harus seperti 1-20.');return}const a=+m[1],b=+m[2];if(a<1||b<a||b-a+1>300){status('ei-hstatus','Rentang maksimal 300 hadis dan harus berurutan.');return}getHadith('?range='+a+'-'+b)});
+ $('ei-make-sermon').addEventListener('click',()=>{const topic=$('ei-topic').value.trim();if(topic.length<3){status('ei-hstatus','');$('ei-topic').focus();return}const duration=$('ei-duration').value,style=$('ei-style').value;const prompt=`Tolong susun ${style==='khutbah'?'kerangka khutbah':style==='ramadhan'?'kultum Ramadan':style==='remaja'?'kajian untuk remaja':'ceramah umum'} sekitar ${duration} menit dengan tema: ${topic}. Gunakan bahasa Indonesia yang santun dan mudah dipahami. Struktur: judul, tujuan, pembukaan, beberapa poin utama, contoh penerapan, kesimpulan, dan penutup/doa singkat. WAJIB gunakan ayat Al-Qur'an dan hadis yang benar-benar dapat diverifikasi; tuliskan nama surah dan nomor ayat, kitab hadis serta nomor hadis bila diketahui. Jangan pernah mengarang kutipan Arab, terjemahan, nomor, sanad, derajat, atau atribusi. Bedakan kutipan sumber dari penjelasan. Jika rujukan tidak dapat dipastikan, tandai perlu verifikasi dan jangan sajikan sebagai fakta. Jangan keluarkan fatwa; jelaskan perbedaan pendapat secara proporsional bila relevan.`;const tx=document.getElementById('tx');if(!tx){status('ei-qstatus','Kolom chat utama tidak ditemukan.');return}tx.value=prompt;tx.dispatchEvent(new Event('input',{bubbles:true}));closePanel();if(typeof window.send==='function'){try{window.send()}catch(e){tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length)}}else{tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length)}});
+ // Tambahkan panduan khusus ke system prompt yang sudah ada, tanpa mengganti wrapper/fungsi lama.
+ try{const prev=window.galeriSysFor;if(typeof prev==='function'&&!window.__EDHYX_ISLAMIC_PROMPT_HOOK__){window.__EDHYX_ISLAMIC_PROMPT_HOOK__=true;window.galeriSysFor=function(b){let base='';try{base=prev.apply(this,arguments)||''}catch(e){}let msgs=Array.isArray(b?.messages)?b.messages:[];let user='';for(let i=msgs.length-1;i>=0;i--){if(msgs[i]?.role==='user'){const c=msgs[i].content;user=typeof c==='string'?c:Array.isArray(c)?c.map(x=>x?.text||'').join(' '):'';break}}if(/alqur.?an|qur.?an|surah|ayat|hadis|hadith|islam|ceramah|dakwah|fiqih|fikih|tafsir|shalat|salat|zakat|puasa|ramadan|ramadhan|doa|wudu|wudhu/i.test(user)){base+='\n\n[PEDOMAN ISLAMI EDHYX — TAMBAHAN]\nJawab dengan adab, tenang, dan tidak menghakimi. Untuk ayat, utamakan teks dan terjemahan dari sumber Al-Qur\'an yang dapat diverifikasi; sertakan surah dan nomor ayat. Untuk hadis, sebutkan kitab, nomor, dan derajat hanya bila terverifikasi; jangan mengarang kutipan, sanad, nomor, atau status sahih/hasan/daif. Bedakan teks sumber, terjemahan, tafsir, dan penjelasanmu. Jika tidak yakin atau sumber tidak tersedia, katakan terus terang dan minta rujukan tambahan. Jangan menyatakan memiliki seluruh kitab hadis bila katalog sumber terbatas. Untuk ceramah, susun pembukaan, isi, dalil terverifikasi, contoh praktis, kesimpulan, dan penutup; hindari fatwa yang tidak berdasar dan sarankan merujuk ulama/ahli yang kompeten untuk persoalan hukum yang rumit.\n[AKHIR PEDOMAN ISLAMI]'}return base}}}catch(e){console.warn('EdhyX Islamic prompt hook:',e)}
+ // Akses tanpa tombol peluncur: perintah chat dan /shortcut.
+ // Perintah pembuka diproses lokal; pesan agama biasa tetap diteruskan ke AI.
+ try{
+  const sendBeforeIslamic=window.send;
+  if(typeof sendBeforeIslamic==='function'&&!window.__EDHYX_ISLAMIC_CHAT_COMMANDS__){
+   window.__EDHYX_ISLAMIC_CHAT_COMMANDS__=true;
+   window.send=function(){
+    const tx=$('tx'),raw=String(tx?.value||'').trim(),cmd=raw.toLowerCase();
+    let tab=null,handled=false;
+    if(/^\/shortcut(?:\s+islami)?\s*$/.test(cmd)){tab='quran';handled=true}
+    else if(/^\/shortcut\s+(?:quran|alquran|al-qur.?an)$/.test(cmd)||/^(?:buka|tampilkan|menu)\s+(?:alqur.?an|qur.?an)$/.test(cmd)){tab='quran';handled=true}
+    else if(/^\/shortcut\s+(?:hadis|hadith)$/.test(cmd)||/^(?:buka|tampilkan|menu)\s+(?:hadis|hadith)$/.test(cmd)){tab='hadith';handled=true}
+    else if(/^\/shortcut\s+ceramah$/.test(cmd)||/^(?:buka|tampilkan|menu)\s+ceramah$/.test(cmd)){tab='sermon';handled=true}
+    if(handled){if(tx){tx.value='';tx.dispatchEvent(new Event('input',{bubbles:true}));tx.style.height='auto'}openPanel(tab);return}
+    return sendBeforeIslamic.apply(this,arguments);
+   };
+  }
+ }catch(e){console.warn('EdhyX Islamic chat commands:',e)}
+ loadSurahList();loadBooks();
+})();
+</script>
+<!-- ===== AKHIR EDHYX ISLAMIC MODULE ===== -->
+
 </body></html>
