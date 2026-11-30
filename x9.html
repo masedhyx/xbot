@@ -94,9 +94,9 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 .md .hl{color:#7fa6ff;font-weight:600}
 .md .cit{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin:0 2px 0 3px;border-radius:10px;background:#2a2729;color:#a9a6ad;font-size:11.5px;text-align:center;vertical-align:middle;position:relative;top:-2px}
 .srcwrap{margin:16px 0 6px}
-.spill{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 7px;border-radius:20px;border:1px solid #3a3639;background:#1e1b1e;color:#d4d2d7;font:inherit;font-size:15px}
+.spill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0;border-radius:0;border:0;background:none;color:#d4d2d7;font:inherit;font-size:15px}
 .stack{display:flex;align-items:center}
-.stack .fav{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid #1e1b1e;margin-left:-8px;background:#2a272b;object-fit:cover}
+.stack .fav{position:relative;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.5px solid #ececf0;margin-left:-6px;background:#2a272b;object-fit:cover}
 .stack .fav:first-child{margin-left:0}
 .srcwrap .slist{display:none;margin-top:10px}
 .srcwrap.open .slist{display:block}
@@ -1096,7 +1096,7 @@ async function freeSearch(q,sig){
 }
 function searchContext(r){
   const today=new Date().toLocaleDateString('id-ID',{dateStyle:'full'});
-  return `Hari ini ${today}. Berikut hasil pencarian web terbaru untuk pertanyaan pengguna (sumber: ${r.name}). ${r.note||''}Gunakan bila relevan, sebutkan rujukan seperti [1], [2], dan jangan mengarang sumber. Format jawaban: ringkas dan rapi, pakai tabel markdown untuk daftar berita atau perbandingan, dan jangan menulis daftar sumber di akhir karena sudah ditampilkan otomatis. Untuk bagian penting boleh diberi warna dengan ==teks penting==.\n\n`+
+  return `Hari ini ${today}. Berikut hasil pencarian web terbaru untuk pertanyaan pengguna (sumber: ${r.name}). ${r.note||''}Gunakan bila relevan, sebutkan rujukan seperti [1], [2], dan jangan mengarang sumber. Format jawaban: ringkas dan rapi, jangan memakai tabel kecuali pengguna memintanya (gunakan paragraf atau daftar poin biasa), dan jangan menulis daftar sumber di akhir karena sudah ditampilkan otomatis. Untuk bagian penting boleh diberi warna dengan ==teks penting==.\n\n`+
     r.res.map((x,i)=>`[${i+1}] ${x.title}\n${x.url}\n${String(x.text).slice(0,700)}`).join('\n\n');
 }
 
@@ -1152,7 +1152,7 @@ const partial=(s,tag)=>{for(let k=Math.min(tag.length-1,s.length);k>0;k--)if(tag
 async function streamAPI(c,ui,sig,t,cfg,ctx){
   const msgs=c.msgs.filter(m=>m.text).map(m=>({role:m.role==='user'?'user':'assistant',content:DOC.wrap(m)})); // [DOC]
   DOC.cap(msgs);
-  const sys=[(store.get('master2','')||'').trim(),nowCtx(),IDENT.trim(),'Tulis rumus matematika dengan LaTeX: $...$ untuk dalam baris dan $$...$$ untuk rumus tersendiri. Untuk tanda dolar mata uang tulis \\$.',ctx,TERM.on()?TERM.prompt():'',(window.__MUSIK&&window.__MUSIK.hint)?window.__MUSIK.hint(msgs):''].filter(Boolean).join('\n\n');
+  const sys=[(store.get('master2','')||'').trim(),nowCtx(),IDENT.trim(),'Tulis rumus matematika dengan LaTeX: $...$ untuk dalam baris dan $$...$$ untuk rumus tersendiri. Untuk tanda dolar mata uang tulis \\$.','Jangan menjawab dengan tabel markdown, kecuali pengguna secara eksplisit meminta tabel. Gunakan paragraf atau daftar poin biasa.',ctx,TERM.on()?TERM.prompt():'',(window.__MUSIK&&window.__MUSIK.hint)?window.__MUSIK.hint(msgs):''].filter(Boolean).join('\n\n');
   if(TERM.follow&&msgs.length&&msgs[msgs.length-1].role==='assistant')msgs.push({role:'user',content:'Lanjutkan berdasarkan hasil terminal di atas. Kalau sudah cukup, jelaskan hasilnya ke pengguna tanpa blok term lagi.'});
   if(sys)msgs.unshift({role:'system',content:sys});
   const ctl=new AbortController(); sig.ctl=ctl;
@@ -1479,14 +1479,16 @@ async function send(){
           TERM.follow=true; await runChain(cur,ui,sig,chain,cfg,ctx);
         }
         TERM.follow=false;
+        var musikOk=false; // true bila lagu berhasil diputar: teks "Memutar..." dan chip sumber web disembunyikan
         if(window.__MUSIK&&!sig.stop){ // pemutar musik: bot menulis <tool>{"name":"musik",...}</tool>
           await idle(); const mk=__MUSIK.extract(ansTxt);
-          if(mk){ toast('Menyiapkan musik…',2500);
+          if(mk){
             const r=await __MUSIK.run(mk.args);
             ansTxt=ansTxt.replace(mk.raw,'').trim(); msg.text=ansTxt; paint();
-            ui.text((ansTxt?'\n\n':'')+__MUSIK.say(r)); await idle(); }
+            if(r&&typeof r.memutar==='string'&&!r.galat&&!r.aviso){musikOk=true}
+            else{ui.text((ansTxt?'\n\n':'')+__MUSIK.say(r)); await idle();} }
         }
-        if(found&&!sig.stop&&ui.got())msg.sources=found.res.map(x=>({title:String(x.title||'').slice(0,120),url:x.url}));
+        if(found&&!sig.stop&&!musikOk&&ui.got())msg.sources=found.res.map(x=>({title:String(x.title||'').slice(0,120),url:x.url}));
       }
     }else if(cfg.mode==='manual'){throw new Error('Mode manual memakai Groq saja. Isi API key Groq di menu → Pengaturan API.')}
     else await streamDemo(q,ui,sig);
@@ -3486,5 +3488,17 @@ window.kbClose=()=>{sdTap=0;ns=Date.now()+900;clearTimeout(ho);ho=0;clearTimeout
 try{const ch=document.getElementById('chat');if(ch)new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n&&n.nodeType===1&&n.classList.contains('u')){if(window.kbClose)kbClose();return}}).observe(ch,{childList:true})}catch(e){}
 })();
 </script>
+<style>
+/* ===== TITIK CHAT (seperti x111): pengguna = titik putih tanpa kotak abu-abu; bot = titik biru, berkedip selama jawaban berjalan (kelas .busy), diam setelah selesai. Hapus blok ini untuk membatalkan ===== */
+.u>div{background:none;padding:2px 0;border-radius:0}
+.u>div::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#fff;margin-right:10px;vertical-align:middle;position:relative;top:-1px}
+.a>.md{position:relative}
+.a>.md::before{content:"";position:absolute;left:-13px;top:calc(.775em - 2.5px);width:5px;height:5px;border-radius:50%;background:#0a84ff;pointer-events:none}
+.a>.md:empty::before{display:none}
+.a>.dots~.md::before{display:none}
+.busy #chat>.a:last-child>.md::before{display:block;animation:xtkedip .9s ease-in-out infinite}
+@keyframes xtkedip{0%,100%{opacity:1}50%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){.busy #chat>.a:last-child>.md::before{animation:none}}
+</style>
 </body>
 </html>
