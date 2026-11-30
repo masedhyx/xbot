@@ -3495,7 +3495,7 @@ try{const ch=document.getElementById('chat');if(ch)new MutationObserver(l=>{for(
 .a>.md{position:relative}
 .a>.md::before{content:"";position:absolute;left:-13px;top:calc(.775em - 2.5px);width:5px;height:5px;border-radius:50%;background:#0a84ff;pointer-events:none}
 .a>.md:empty::before{display:none}
-.a>.dots~.md::before{display:none}
+.dots{display:none!important} /* tiga titik abu-abu 'menunggu' disembunyikan; titik biru berkedip jadi penanda */
 .busy #chat>.a:last-child>.md::before{display:block;animation:xtkedip .9s ease-in-out infinite}
 @keyframes xtkedip{0%,100%{opacity:1}50%{opacity:.12}}
 @media (prefers-reduced-motion:reduce){.busy #chat>.a:last-child>.md::before{animation:none}}
