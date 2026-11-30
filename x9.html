@@ -3500,5 +3500,38 @@ try{const ch=document.getElementById('chat');if(ch)new MutationObserver(l=>{for(
 @keyframes xtkedip{0%,100%{opacity:1}50%{opacity:.12}}
 @media (prefers-reduced-motion:reduce){.busy #chat>.a:last-child>.md::before{animation:none}}
 </style>
+<style>
+/* ===== KOTAK KETIK SEPERTI x111: warna #161618 + garis #2b2b2e, sudut 24px, tinggi ±93,5px (padding dirapatkan), dan saat layar penuh (aplikasi dibuka dari layar utama) jarak ke bawah = area aman + 16px seperti x111. Hanya keadaan diam; saat keyboard naik posisinya tidak diubah. Hapus blok ini untuk membatalkan ===== */
+.box{background:#161618;border-color:#2b2b2e;border-radius:24px;padding:10.5px 16px 6px}
+.row{margin-top:13px}
+html.xpenuh #comp.composer{padding-bottom:calc(10px + (env(safe-area-inset-bottom,0px) + 6px)*(1 - var(--ko,0)))}
+</style>
+<script>
+/* ===== BOT DI TENGAH: logo bot diletakkan tepat di tengah ruang kosong antara bawah pil status (atas) dan bagian atas kotak ketik (bawah). Diukur ulang saat layar berubah, tidak saat keyboard terbuka. Hapus blok ini untuk membatalkan ===== */
+(function(){try{
+  var e=document.querySelector('.empty'),app=document.getElementById('app'),comp=document.getElementById('comp'),box=comp&&comp.querySelector('.box'),inp=document.getElementById('inp');
+  if(!e||!app||!comp||!box)return;
+  function ukur(){try{
+    if(app.classList.contains('has-chat'))return;
+    var ko=parseFloat(app.style.getPropertyValue('--ko'))||0;if(ko>0.001)return; /* keyboard sedang naik/terbuka: jangan diukur */
+    var x=document.getElementById('xdi'),atas=0;
+    if(x&&x.offsetHeight>0)atas=x.offsetTop+x.offsetHeight;
+    else atas=(typeof window.__ATAS==='function'?window.__ATAS():0)+23;
+    var ar=app.getBoundingClientRect();
+    var bawah=ar.top+comp.offsetTop+box.offsetTop; /* posisi diam kotak ketik (tanpa transform keyboard) */
+    if(!(bawah>atas+100))return;
+    var c=(atas+bawah)/2;
+    e.style.top=c.toFixed(1)+'px';
+  }catch(_){}}
+  window.__botTengah=ukur;
+  ukur();[60,300,900,2000].forEach(function(t){setTimeout(ukur,t)});
+  window.addEventListener('resize',function(){setTimeout(ukur,50)});
+  window.addEventListener('orientationchange',function(){setTimeout(ukur,350)});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(ukur,350)});
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){ukur()});try{ro.observe(box,{box:'border-box'});ro.observe(comp,{box:'border-box'})}catch(_){ro.observe(box);ro.observe(comp)}}
+  if(inp)inp.addEventListener('blur',function(){setTimeout(ukur,700)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ukur);
+}catch(_){}})();
+</script>
 </body>
 </html>
