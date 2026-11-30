@@ -268,7 +268,7 @@ function needSearch(q){
 }
 function searchContext(r){
  const today=new Date().toLocaleDateString('id-ID',{dateStyle:'full'});
- return `Hari ini ${today}. Berikut hasil pencarian web terbaru untuk pertanyaan pengguna (sumber: ${r.name}). ${r.note||''}Gunakan bila relevan, sebutkan rujukan seperti [1], [2], dan jangan mengarang sumber. Jangan menulis daftar sumber di akhir karena sudah ditampilkan otomatis.\n\n`+
+ return `Hari ini ${today}. Berikut hasil pencarian web terbaru untuk pertanyaan pengguna (sumber: ${r.name}). ${r.note||''}Gunakan bila relevan, sebutkan rujukan seperti [1], [2], dan jangan mengarang sumber. Format jawaban: ringkas dan rapi, pakai tabel markdown untuk daftar berita atau perbandingan, dan jangan menulis daftar sumber di akhir karena sudah ditampilkan otomatis.\n\n`+
   r.res.map((x,i)=>`[${i+1}] ${x.title}\n${x.url}\n${String(x.text).slice(0,700)}`).join('\n\n');
 }
 
@@ -364,12 +364,16 @@ window.fetch=function(input,init){
    const sysIn=String(body.system||'');
    const toolMode=sysIn.indexOf('[ALAT TERSEDIA]')>=0;       // mode agen: model memanggil alat pencarian sendiri
    const toolReply=/^\s*\[HASIL ALAT/.test(lastUser);        // lanjutan setelah alat jalan: jangan cari web lagi
-   const want=body.mode==='on'?true:(body.mode==='off'?false:(!toolMode&&!toolReply&&needSearch(lastUser)));
+   const SKIPT=/(cuaca|weather|ramalan|\bkurs\b|\brate\b|jam\s+berapa|pukul\s+berapa|tanggal\s+berapa|hari\s+apa|dokumen|docx|\bword\b|laporan|proposal|\bcv\b|surat|foto|gambar|video|youtube|putar|ingatkan|pengingat|remind|\bkode\b|\bcode\b)/i;
+   /* tambalan: di chat x111 (ada [ALAT TERSEDIA]) mesin x9 tetap mencari lebih dulu seperti x9 asli (1x cari + 1x model), kecuali soal cuaca/kurs/dokumen/foto/kode yang diurus alat */
+   const want=body.mode==='on'?true:(body.mode==='off'?false:(!toolReply&&needSearch(lastUser)&&(!toolMode||!SKIPT.test(lastUser))));
    let sr=null;
    if(want){w({s:'search'});try{sr=await webSearch(searchQuery(lastUser),K,sig)}catch(e){if(e&&e.name==='AbortError')throw e;sr=null}}
    w({s:'think'});
-   let sys=sysIn+timeLine(body);
+   const mm=(()=>{if(sysIn.indexOf('[Info perangkat pengguna]')<0)return '';try{const v=JSON.parse(localStorage.getItem('master2'));return typeof v==='string'?v.trim().slice(0,8000):''}catch(e){return ''}})();
+   let sys=(mm?'[PROMPT MASTER x9 - utamakan untuk gaya bicara, sapaan, dan aturan utama; berlaku di atas gaya bawaan di bawah ini]\n'+mm+'\n\n':'')+sysIn+timeLine(body);
    if(sr&&sr.res&&sr.res.length)sys+='\n\n'+searchContext(sr);
+   if(toolMode&&sr&&sr.res&&sr.res.length)sys+='\n\n[PENCARIAN SUDAH DILAKUKAN] Hasil pencarian web sudah ada di atas. Abaikan aturan "wajib pakai alat search" dan jangan memanggil alat search/read/news/wiki lagi; jawab pengguna langsung dengan bahasa biasa memakai hasil itu.';
    const all=[];if(sys.trim())all.push({role:'system',content:sys.trim()});
    const r=await answer(body.model,[...all,...msgs],K,sig);
    if(r.text){
