@@ -1,0 +1,10 @@
+{
+  "name": "EdhyX",
+  "short_name": "EdhyX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "id"
+}
