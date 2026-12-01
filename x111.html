@@ -2001,7 +2001,14 @@ new MutationObserver(()=>{if(rs.hidden)reset();else fit()}).observe(rs,{attribut
 </style>
 <script>
 (function(){
-  const KEY='edhyx_local_llm', MODEL='Qwen2.5-0.5B-Instruct-q4f16_1-MLC', LIB='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
+  const KEY='edhyx_local_llm', LIB='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
+  /* Model besar butuh memori kerja GPU 32 KB. GPU iPhone hanya 16 KB, jadi dicoba model tanpa kuantisasi (q0f16) yang lebih ringan; id yang tidak ada di versi pustaka dilewati otomatis. */
+  const MODEL_BIG='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+  const MODELS_LOW=['Qwen2.5-0.5B-Instruct-q0f16-MLC','SmolLM2-360M-Instruct-q0f16-MLC','SmolLM2-135M-Instruct-q0f16-MLC'];
+  const LSK={m:'edhyx_local_model',n:'edhyx_local_nomodel'};
+  const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const LIMERR=/maxComputeWorkgroupStorageSize|workgroup|exceeds limit|Cannot initialize runtime|requested=/i;
+  const gpuLimit=async()=>{try{const a=await navigator.gpu.requestAdapter();return a&&a.limits?a.limits.maxComputeWorkgroupStorageSize:0}catch(e){return 0}};
   const CDNH=/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com)\//;
   /* Pustaka yang disimpan saat saklar dinyalakan (dipakai alat dokumen, Excel, PDF, QR, SQL, gambar). Yang lain tersimpan otomatis saat pertama dipakai. */
   const WARM=[LIB,
@@ -2020,7 +2027,8 @@ new MutationObserver(()=>{if(rs.hidden)reset();else fit()}).observe(rs,{attribut
   const paint=(t)=>{
     if(!btn)return;const on=isOn();
     btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');
-    if(st)st.textContent=t||(on?(engine?'Aktif · model siap':'Aktif · model dimuat saat dipakai'):'Mati · nyalakan untuk memakai AI di HP tanpa internet');
+    const noM=!navigator.gpu||lget(LSK.n)==='1';
+    if(st)st.textContent=t||(on?(engine?'Aktif · model siap':(noM?'Aktif · alat saja (AI lokal belum bisa jalan di perangkat ini)':'Aktif · model dimuat saat dipakai')):'Mati · nyalakan untuk memakai AI di HP tanpa internet');
     if(st2)st2.textContent=on&&libTxt?libTxt:'';
   };
   /* ---- komunikasi dengan service worker (simpan pustaka CDN) ---- */
@@ -2049,11 +2057,24 @@ new MutationObserver(()=>{if(rs.hidden)reset();else fit()}).observe(rs,{attribut
   /* ---- model lokal ---- */
   const getEngine=()=>{
     if(engine) return Promise.resolve(engine);
+    if(!navigator.gpu||lget(LSK.n)==='1') return Promise.reject(new Error('NOMODEL'));
     if(!loading) loading=(async()=>{
-      if(!navigator.gpu) throw new Error('perangkat/browser ini belum mendukung WebGPU (di iPhone butuh iOS 26 atau lebih baru)');
       const w=await import(LIB);
-      const e=await w.CreateMLCEngine(MODEL,{initProgressCallback:r=>paint('Mengunduh model '+Math.round((r.progress||0)*100)+'%')});
-      engine=e;paint();warmExtra();return e;
+      const have=new Set(((w.prebuiltAppConfig&&w.prebuiltAppConfig.model_list)||[]).map(m=>m.model_id));
+      const ada=id=>!have.size||have.has(id);
+      const lim=await gpuLimit();
+      let list=(lim>=32768||!lim?[MODEL_BIG]:[]).concat(MODELS_LOW).filter(ada);
+      const saved=lget(LSK.m);
+      if(saved&&list.indexOf(saved)>0)list=[saved].concat(list.filter(x=>x!==saved));
+      let last=null;
+      for(const id of list){
+        try{
+          const e=await w.CreateMLCEngine(id,{initProgressCallback:r=>paint('Mengunduh model '+Math.round((r.progress||0)*100)+'%')});
+          engine=e;lset(LSK.m,id);paint();warmExtra();return e;
+        }catch(err){last=err;if(!LIMERR.test(String((err&&err.message)||err)))throw err}
+      }
+      lset(LSK.n,'1');
+      throw new Error('NOMODEL: '+((last&&last.message)||'tidak ada model yang cocok'));
     })().catch(err=>{loading=null;throw err});
     return loading;
   };
@@ -2067,14 +2088,15 @@ new MutationObserver(()=>{if(rs.hidden)reset();else fit()}).observe(rs,{attribut
   };
   const turnOn=async()=>{
     busy=true;try{localStorage.setItem(KEY,'1')}catch(e){}
+    lset(LSK.n,'0');
     paint('Memeriksa perangkat…');
-    if(!navigator.gpu)return fail(new Error('perangkat/browser ini belum mendukung WebGPU, jadi AI lokal belum bisa jalan (di iPhone butuh iOS 26 atau lebih baru)'));
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     paint('Menyimpan pustaka alat…');
     await swMsg({type:'warm',urls:WARM},d=>paint('Menyimpan pustaka alat '+d.done+'/'+d.total+'…'));
     await refreshLibs();
     paint('Memuat model…');
-    try{await getEngine();busy=false;paint();warmExtra()}catch(err){fail(err)}
+    try{await getEngine();busy=false;paint();warmExtra()}
+    catch(err){if(/NOMODEL/.test(String((err&&err.message)||err))){busy=false;paint()}else fail(err)}
   };
   const turnOff=()=>{
     try{localStorage.setItem(KEY,'0')}catch(e){}
@@ -2129,6 +2151,19 @@ new MutationObserver(()=>{if(rs.hidden)reset();else fit()}).observe(rs,{attribut
     if(!bare&&!/hitung|berapa|hasil|kalkulasi|=|\?/i.test(u))return null;
     return {name:'calc',args:{expr:ex}};
   };
+  /* Tanpa model AI (mis. GPU iPhone tidak cocok): alat tetap jalan, jawabannya disusun langsung dari hasil alat. */
+  const noModel=u=>{
+    const m=String(u||'').match(/^\[HASIL ALAT ([a-z_]+)\]:\s*(\{[\s\S]*?\})\s*(?:\n|$)/);
+    if(m){
+      let j=null;try{j=JSON.parse(m[2])}catch(e){}
+      if(!j)return 'Hasil alat '+m[1]+': '+m[2];
+      if(j.error)return 'Alat '+m[1]+' gagal: '+j.error;
+      if(m[1]==='calc'){const v=j.dibulatkan!=null?j.dibulatkan:j.hasil;let f=String(v);try{f=new Intl.NumberFormat('id-ID',{maximumFractionDigits:6}).format(v)}catch(e){}return j.ekspresi+' = '+f}
+      if(m[1]==='time')return 'Sekarang di '+(j.zona||'sana')+': '+j.waktu;
+      return JSON.stringify(j);
+    }
+    return 'Mode offline sedang aktif tanpa model AI, karena perangkat ini belum bisa menjalankan model lokal. Yang bisa dijawab sekarang: hitungan (contoh: "berapa 15*100000+25000") dan jam atau tanggal (contoh: "jam berapa di Tokyo"). Matikan saklar Mode offline di Pengaturan untuk kembali memakai AI online.';
+  };
   const prev=window.fetch;
   window.fetch=async function(input,init){
     init=init||{};
@@ -2145,7 +2180,9 @@ new MutationObserver(()=>{if(rs.hidden)reset();else fit()}).observe(rs,{attribut
         const q=quick(txt(last.content));
         if(q)return out({text:'<tool>'+JSON.stringify(q)+'</tool>'});
       }
-      const e=await getEngine();
+      let e=null;
+      try{e=await getEngine()}catch(er){if(!/NOMODEL/.test(String((er&&er.message)||er)))throw er}
+      if(!e)return out({text:noModel(last&&last.role==='user'?txt(last.content):'')});
       const base=String(body.system||'').split(/\n\n\[ALAT TERSEDIA\]/)[0].slice(0,700)||'Kamu EdhyX, asisten yang ramah.';
       const msgs=[{role:'system',content:base+TOOLS_OFF()}].concat(ms.slice(-6).map(m=>{
         const t=txt(m.content);return {role:m.role==='assistant'?'assistant':'user',content:t.slice(0,t.indexOf('[HASIL ALAT')===0?1200:800)};
