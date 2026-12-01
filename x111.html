@@ -14796,4 +14796,79 @@ window.__MAKE={on,setOn,rencana,tools:['make_kirim']};
 })();
 </script>
 <!-- ===== AKHIR KONEKTOR MAKE ===== -->
+<!-- ===== EDHYX: tombol logo untuk tampilkan/sembunyikan kotak pesan & pesan (ADDITIVE) ===== -->
+<style id="edhyx-toggle-pesan-style">
+body.edhyx-pesan-sembunyi #ms,body.edhyx-pesan-sembunyi #ib{visibility:hidden!important;pointer-events:none!important}
+#edhyx-logo-toggle{position:absolute;z-index:50;left:calc(60px + (62vw - 60px)/2 - 55px);top:calc(env(safe-area-inset-top,0px) + 38.6px);width:110px;height:44px;margin:0;padding:0;border:0;border-radius:22px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+</style>
+<script id="edhyx-toggle-pesan-module">
+(function(){
+ try{
+  if(window.__EDHYX_TOGGLE_PESAN__)return;window.__EDHYX_TOGGLE_PESAN__=true;
+  var pn=document.getElementById('pn');
+  if(!pn||document.getElementById('edhyx-logo-toggle'))return;
+  var b=document.createElement('button');
+  b.type='button';
+  b.id='edhyx-logo-toggle';
+  b.setAttribute('aria-label','Tampilkan atau sembunyikan pesan');
+  b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(e){
+   e.preventDefault();
+   var sembunyi=document.body.classList.toggle('edhyx-pesan-sembunyi');
+   b.setAttribute('aria-pressed',sembunyi?'true':'false');
+  });
+  pn.appendChild(b);
+ }catch(e){try{console.warn('Toggle pesan EdhyX tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== AKHIR TOGGLE PESAN EDHYX ===== -->
+<!-- ===== EDHYX: wallpaper chat utama (file terpisah wallpaper.png) + saklar di Pengaturan (ADDITIVE) ===== -->
+<style id="edhyx-wp-style">
+#edhyx-wp{display:none;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#000 url("wallpaper.png") center/cover no-repeat}
+body.edhyx-wp-on #edhyx-wp{display:block}
+#edhyx-wp::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+body.edhyx-wp-on #mn #ms{background:transparent}
+body.edhyx-wp-on #mn header,body.edhyx-wp-on #mn footer{background:transparent}
+#edhyx-wp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px solid #2b2b2b;border-radius:14px;background:#0b0b0b;color:#fff;font-size:15px}
+#edhyx-wp-sw{width:52px;height:30px;border-radius:15px;border:0;padding:0;background:#3a3a3c;position:relative;flex:none;cursor:pointer}
+#edhyx-wp-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+#edhyx-wp-sw[aria-checked="true"]{background:#34c759}
+#edhyx-wp-sw[aria-checked="true"]::after{transform:translateX(22px)}
+</style>
+<script id="edhyx-wp-module">
+(function(){
+ try{
+  if(window.__EDHYX_WP__)return;window.__EDHYX_WP__=true;
+  var mn=document.getElementById('mn');
+  if(!mn)return;
+  var wp=document.createElement('div');
+  wp.id='edhyx-wp';wp.setAttribute('aria-hidden','true');
+  mn.insertBefore(wp,mn.firstChild);
+  function nyala(){try{return localStorage.getItem('edhyx_wallpaper')!=='0'}catch(e){return true}}
+  function terapkan(){document.body.classList.toggle('edhyx-wp-on',nyala())}
+  terapkan();
+  var sm=document.getElementById('sm');
+  function pasangSaklar(){
+   if(!sm||sm.hidden||document.getElementById('edhyx-wp-row'))return;
+   var row=document.createElement('div');row.id='edhyx-wp-row';
+   var t=document.createElement('span');t.textContent='Wallpaper chat utama';
+   var b=document.createElement('button');
+   b.type='button';b.id='edhyx-wp-sw';b.setAttribute('role','switch');
+   b.setAttribute('aria-label','Wallpaper chat utama');
+   b.setAttribute('aria-checked',nyala()?'true':'false');
+   b.addEventListener('click',function(){
+    var on=!nyala();
+    try{localStorage.setItem('edhyx_wallpaper',on?'1':'0')}catch(e){}
+    b.setAttribute('aria-checked',on?'true':'false');
+    terapkan();
+   });
+   row.appendChild(t);row.appendChild(b);
+   sm.appendChild(row);
+  }
+  if(sm)new MutationObserver(pasangSaklar).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});
+  pasangSaklar();
+ }catch(e){try{console.warn('Wallpaper EdhyX tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== AKHIR WALLPAPER EDHYX ===== -->
 </body></html>
