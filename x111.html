@@ -13894,6 +13894,16 @@ html.xpenuh #mn #ib #tx{min-height:36px!important}
 html:not(.xdi-off) #ms .stt{height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
 #xst{position:fixed;z-index:9402;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;border:1px solid #2b2b2e;background:#000;display:flex;align-items:center;padding:2px 4px 2px 6px;pointer-events:none;animation:xstrgb 12s linear infinite}
 #xst[hidden]{display:none}
+/* v-melar: pil status melar kiri-kanan (pegas halus, tinggi tetap), bot tetap di kiri, ikon tetap di kanan */
+#xst{max-width:calc(100vw - 16px);transition:opacity .35s ease}
+#xst .xst-t,#xst .xst-i{transition:opacity .3s .15s}
+#xst.xnew{opacity:0;transition:none}
+#xst.xnew .xst-t,#xst.xnew .xst-i{opacity:0;transition:none}
+#xst.xcol{opacity:0;transition:opacity .4s ease .12s}
+#xst.xcol .xst-t,#xst.xcol .xst-i{opacity:0;transition:opacity .12s}
+.xst-t{font-variant-numeric:tabular-nums}
+.xst-jl.st{display:flex;width:100%;justify-content:center;animation:none}
+.xst-jl.st>span{padding:0}
 #xst svg{flex:none;display:block;width:20px;height:20px;margin-left:2px}
 .xst-t{flex:1 1 0;width:0;min-width:0;margin:0 3px 0 4px;overflow:hidden;white-space:nowrap;font:600 12.5px/32px -apple-system,system-ui,sans-serif;color:#fff;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
 .xst-jl{display:inline-flex;width:max-content;animation:xstjalan 10s linear infinite}
@@ -13971,8 +13981,11 @@ const xo=document.createElement('div');xo.id='xst';xo.hidden=true;xo.setAttribut
 xo.innerHTML='<svg viewBox="114.4 21.35 411.4 411.4" aria-hidden="true"><clipPath id="xst-k"><circle class="cc" cx="320.1" cy="227.05" r="205.7"/></clipPath><circle class="bd" cx="320.1" cy="227.05" r="205.7" fill="#fff"/><g clip-path="url(#xst-k)"><path class="e"/><path class="e"/></g></svg><div class="xst-t"></div><div class="xst-i" aria-hidden="true"></div>';
 document.body.appendChild(xo);
 const xI=xo.querySelector('.xst-i'),xT=xo.querySelector('.xst-t'),xB=xo.querySelector('.bd'),xC=xo.querySelector('.cc'),xE=xo.querySelectorAll('.e');
-let xs='',act=null,so=null,raf=0;
-const setText=t=>{if(t===xs)return;xs=t;xT.textContent='';const w=document.createElement('span');w.className='xst-jl';w.style.animationDuration=Math.max(6,t.length*.28).toFixed(1)+'s';for(let n=0;n<2;n++){const x=document.createElement('span');x.textContent=t;if(n)x.setAttribute('aria-hidden','true');w.appendChild(x)}xT.appendChild(w)};
+let xs='',xf=null,act=null,so=null,raf=0;
+const setText=(t,fit)=>{if(t===xs&&fit===xf)return;xs=t;xf=fit;xT.textContent='';const w=document.createElement('span');
+ if(fit){w.className='xst-jl st';const x=document.createElement('span');x.textContent=t;w.appendChild(x)}
+ else{w.className='xst-jl';w.style.animationDuration=Math.max(6,t.length*.28).toFixed(1)+'s';for(let n=0;n<2;n++){const x=document.createElement('span');x.textContent=t;if(n)x.setAttribute('aria-hidden','true');w.appendChild(x)}}
+ xT.appendChild(w)};
 /* salin pose bot status (badan + mata) dari bot asli di chat ke bot di pil, tiap frame selama status berlangsung */
 const mir=()=>{raf=0;if(!act||!act.isConnected)return;
  try{const sv=act.querySelector('svg');if(sv){
@@ -14026,7 +14039,7 @@ const cur=()=>{
  if(NT&&NT.until>Date.now())return NT;
  if(window.__eiReading&&window.__eiReading())return{t:'Membaca Al-Qur\u2019an',i:'read'};
  if(window.__cctvLive&&window.__cctvLive())return{t:'sedang melihat lokasi',i:'cctv'};
- if(act){const sp=act.querySelector('span'),t=((sp&&sp.textContent)||'').trim()||'sedang bekerja...';return{t,i:icFor(t)}}
+ if(act){const sp=act.querySelector('span'),t=((sp&&sp.textContent)||'').trim()||'sedang bekerja...';return{t,i:icFor(t),s:1}}
  if(vpl())return{t:'sedang berbicara',i:'talk'};
  const g=document.getElementById('gp');
  if(g&&/mencari lokasi/i.test(g.textContent||''))return{t:'mencari lokasi...',i:'pin'};
@@ -14085,10 +14098,40 @@ const fxGo=t=>{
  clearInterval(fxTm);fxTm=setInterval(()=>{if(xo.hidden){clearInterval(fxTm);fxTm=0;return}fxApply(fxList(fxT))},3200);
 };
 const fxStop=()=>{clearInterval(fxTm);fxTm=0;fxT='';fxCur='';try{pillH&&pillH.set('')}catch(e){}};
+/* pegas lebar pil status: melar sama ke kiri dan kanan (pil di tengah layar), tinggi tidak berubah */
+const SK=140,SD=17,sp={w:150,v:0,t:150,raf:0,last:0,done:null};
+const sput=()=>{xo.style.width=Math.max(110,sp.w).toFixed(2)+'px'};
+const sstep=now=>{const dt=Math.min(.032,(now-sp.last)/1000);sp.last=now;const n=8,h=dt/n;
+ for(let i=0;i<n;i++){sp.v+=(SK*(sp.t-sp.w)-SD*sp.v)*h;sp.w+=sp.v*h}
+ if(Math.abs(sp.v)<.5&&Math.abs(sp.t-sp.w)<.3){sp.w=sp.t;sp.v=0;sput();sp.raf=0;const d=sp.done;sp.done=null;if(d)d();return}
+ sput();sp.raf=requestAnimationFrame(sstep)};
+const sgo=(t,done)=>{sp.t=t;sp.done=done||null;
+ let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+ if(rm){sp.w=t;sp.v=0;sput();const d=sp.done;sp.done=null;if(d)d();return}
+ if(!sp.raf){sp.last=performance.now();sp.raf=requestAnimationFrame(sstep)}};
+const cx=document.createElement('canvas').getContext('2d');cx.font='600 12.5px -apple-system,system-ui,sans-serif';
+const tw=s=>{try{return cx.measureText(s).width}catch(e){return String(s).length*7}};
+const wantW=s=>Math.max(190,Math.min(Math.max(190,Math.min(300,innerWidth-24)),Math.ceil(tw(s))+96));
+const f2=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+let callT0=0,callTi=0;
 const upd=()=>{
  const c=on()?cur():null;
- if(c){initPill();setText(c.t);setIc(c.i);xo.hidden=false;if(pillB)pillB.always=true;fxGo(c.t)}
- else{xo.hidden=true;if(pillB)pillB.always=false;fxStop()}
+ if(c){
+  initPill();
+  let disp=c.t,meas=c.t;
+  if(c.i==='phone'){if(!callT0)callT0=Date.now();disp='menelpon \u00b7 '+f2(Math.floor((Date.now()-callT0)/1000));meas='menelpon \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
+  else{callT0=0;if(callTi){clearInterval(callTi);callTi=0}}
+  const grow=!c.s||/web|halaman|situs|wikipedia|berita|sumber|link|pengingat|^sedang mencari:/i.test(c.t),w=grow?wantW(meas):150,re=sp.t<=150||Math.abs(w-sp.t)>12,tg=re?w:sp.t;
+  setText(disp,tw(meas)+8<=tg-66);setIc(c.i);
+  if(xo.hidden){sp.w=150;sp.v=0;sput();if(grow){xo.classList.add('xnew');xo.hidden=false;void xo.offsetWidth;xo.classList.remove('xnew')}else xo.hidden=false}
+  xo.classList.remove('xcol');
+  if(re)sgo(w);
+  if(pillB)pillB.always=true;fxGo(c.t)}
+ else{
+  callT0=0;if(callTi){clearInterval(callTi);callTi=0}
+  fxStop();
+  if(!xo.hidden&&!xo.classList.contains('xcol')){if(sp.w<=152&&sp.t<=150){sp.w=150;sp.v=0;sput();xo.hidden=true;if(pillB)pillB.always=false}else{xo.classList.add('xcol');sgo(150,()=>{xo.hidden=true;xo.classList.remove('xcol');if(pillB)pillB.always=false})}}
+  else if(xo.hidden&&pillB)pillB.always=false}
 };
 window.__xstUpd=()=>{try{upd()}catch(e){}};
 refresh=()=>{
