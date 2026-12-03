@@ -5374,6 +5374,105 @@ XT.code=async a=>{
  const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
  const PH='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
  const HF='https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/id_ID-news_tts-medium';
+ const FEM_B=1.45,FEM_A=1.12; /* saklar 1 jadi wanita: nada x(B*A)=1.62, warna suara (formant) x A=1.12. Ubah B (1.3-1.6) untuk nada, A (1.05-1.2) untuk warna. B=1 & A=1 = suara asli pria */
+/* ===== xpFem: ubah suara pria -> bernada wanita. TD-PSOLA: nada naik 'beta' kali, durasi tetap, warna suara (formant) ikut spektrum asli. ===== */
+function xpFem(x,sr,beta){
+ const n=x.length;
+ if(!(beta>1.001)||n<sr*0.05)return x;
+ const Lmin=Math.floor(sr/340),Lmax=Math.ceil(sr/65);
+ const hop=Math.round(sr*0.01),win=Math.round(sr*0.046);
+ const nf=Math.floor(n/hop)+1;
+ const per=new Float32Array(nf);          /* periode (sampel) per bingkai; 0 = tak bersuara */
+ const cor=new Float32Array(nf);
+ /* 1) pelacak nada: autokorelasi ternormalisasi, ambil lag terkecil yang hampir sama kuat dengan puncak tertinggi */
+ const r=new Float32Array(Lmax+2);
+ for(let fi=0;fi<nf;fi++){
+  const c=fi*hop,a=Math.max(0,c-(win>>1)),b=Math.min(n,c+(win>>1));
+  if(b-a<Lmax*2)continue;
+  let e=0;for(let i=a;i<b;i++)e+=x[i]*x[i];
+  if(e/(b-a)<2.5e-7)continue;
+  let mx=0;
+  for(let l=Lmin;l<=Lmax;l++){
+   let s=0,e1=0;
+   for(let i=a;i<b-l;i++){s+=x[i]*x[i+l];e1+=x[i+l]*x[i+l]}
+   const v=s/Math.sqrt(e*e1+1e-12);r[l]=v;if(v>mx)mx=v;
+  }
+  if(mx<0.55)continue;
+  let bl=0;
+  for(let l=Lmin+1;l<Lmax;l++){if(r[l]>=r[l-1]&&r[l]>=r[l+1]&&r[l]>=0.88*mx){bl=l;break}}
+  if(!bl)continue;
+  /* interpolasi parabola */
+  const y0=r[bl-1],y1=r[bl],y2=r[bl+1],d=y0-2*y1+y2;
+  per[fi]=bl+(d!==0?0.5*(y0-y2)/d:0);cor[fi]=mx;
+ }
+ /* 2) haluskan: median 5 bingkai, buang bingkai bersuara yang terisolasi */
+ const p2=new Float32Array(nf);
+ for(let i=0;i<nf;i++){
+  if(!per[i])continue;
+  const w=[];for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<nf&&per[j])w.push(per[j])}
+  if(w.length<3)continue;
+  w.sort((u,v)=>u-v);p2[i]=w[w.length>>1];
+ }
+ const T=(t)=>{ /* periode di waktu t (interpolasi antar bingkai) */
+  const f=t/hop,i=Math.floor(f);if(i<0||i>=nf-1)return p2[Math.max(0,Math.min(nf-1,i))]||0;
+  const u=p2[i],v=p2[i+1];if(!u||!v)return u||v||0;const q=f-i;return u*(1-q)+v*q;
+ };
+ /* 3) tanda nada (pitch marks) */
+ const mk=[]; /* {p:posisi, t:periode, v:bersuara} */
+ let i=0;
+ while(i<nf){
+  if(!p2[i]){i++;continue}
+  let j=i;while(j<nf&&p2[j])j++;
+  const s0=i*hop,s1=Math.min(n-1,(j-1)*hop+hop);
+  /* polaritas dominan di bagian ini */
+  let mxv=0,mnv=0;for(let k=s0;k<=s1;k++){if(x[k]>mxv)mxv=x[k];if(x[k]<mnv)mnv=x[k]}
+  const sg=mxv>=-mnv?1:-1;
+  const first=[];let pk=s0,bv=-1e9;const T0=T(s0)||p2[i];
+  for(let k=s0;k<Math.min(n,s0+Math.round(T0));k++){const v=sg*x[k];if(v>bv){bv=v;pk=k}}
+  let m=pk;
+  while(m<=s1){
+   const Tm=T(m)||T0;
+   mk.push({p:m,t:Tm,v:1});
+   const lo=Math.round(m+0.72*Tm),hi=Math.round(m+1.28*Tm);
+   if(lo>=n)break;
+   let bp=-1,bb=-1e9;
+   for(let k=lo;k<=Math.min(hi,n-1);k++){const v=sg*x[k];if(v>bb){bb=v;bp=k}}
+   if(bp<0)break;m=bp;
+  }
+  i=j;
+ }
+ /* 4) isi celah tak bersuara dengan tanda rapat (salinan apa adanya) */
+ const all=[];
+ let cur=0;
+ const pushUn=(from,to)=>{for(let p=from;p<to;p+=hop)all.push({p:p,t:hop,v:0})};
+ for(const q of mk){
+  if(q.p-q.t*0.9>cur+hop)pushUn(cur+Math.round(hop/2),Math.round(q.p-q.t*0.9));
+  all.push(q);cur=q.p;
+ }
+ if(!mk.length)pushUn(Math.round(hop/2),n);else if(cur<n-hop)pushUn(cur+Math.round(mk[mk.length-1].t),n);
+ all.sort((u,v)=>u.p-v.p);
+ /* 5) sintesis: letakkan potongan ber-Hann tiap T/beta (bersuara) atau T (tak bersuara) */
+ const out=new Float32Array(n+Lmax*3);
+ let ts=all.length?all[0].p:0,jj=0;
+ const M=all.length;
+ let guard=0;
+ while(ts<n&&M&&guard++<n){
+  while(jj+1<M&&Math.abs(all[jj+1].p-ts)<=Math.abs(all[jj].p-ts))jj++;
+  const q=all[jj],L=Math.round(q.t),g=q.v?1.17/beta:1;
+  for(let k=-L;k<=L;k++){
+   const si=q.p+k,di=Math.round(ts)+k;
+   if(si<0||si>=n||di<0||di>=out.length)continue;
+   out[di]+=x[si]*(0.5+0.5*Math.cos(Math.PI*k/L))*g;
+  }
+  ts+=q.v?q.t/beta:q.t;
+ }
+ /* bagian sebelum tanda pertama: salin asli */
+ const y=out.subarray(0,n);
+ const head=all.length?Math.max(0,all[0].p-Math.round(all[0].t)):0;
+ for(let k=0;k<head&&k<n;k++)y[k]=x[k];
+ return new Float32Array(y);
+}
+
  const CACHE='xpiper-v1',OWN='https://xpiper.local/own';
  const K={a:'xpiper_id_on',b:'xpiper_own_on',n:'xpiper_own_name'};
  const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -5522,10 +5621,12 @@ XT.code=async a=>{
    const segs=await phonemize(text,voice);
    if(!segs.length)throw new Error('teks tidak bisa difonemisasi');
    const pcms=[];let tot=0;
-   for(const ids of segs){const d=await inferIds(E,ids,speed);pcms.push(d);tot+=d.length}
+   const fa=k==='a'?FEM_A:1;
+   for(const ids of segs){const d=await inferIds(E,ids,(speed||1)/fa);pcms.push(d);tot+=d.length}
    const gap=Math.round(rate*0.12),all=new Float32Array(tot+gap*(pcms.length-1));
    let o=0;pcms.forEach((d,i)=>{all.set(d,o);o+=d.length+(i<pcms.length-1?gap:0)});
-   return URL.createObjectURL(wavBlob(all,rate));
+   const out=k==='a'?xpFem(all,rate,FEM_B):all;
+   return URL.createObjectURL(wavBlob(out,Math.round(rate*fa)));
   });
  }
 
@@ -5635,7 +5736,7 @@ XT.code=async a=>{
  /* ---- UI di Pengaturan ---- */
  function ui(){
   return '<div id="xpp"><h3>Suara balasan (Piper, jalan di browser)</h3>'
-  +'<div class="xpp-row"><div class="xpp-tx"><b>1 · Suara Indonesia natural</b><span>Mesin TTS ringan di browser, tanpa API dan tanpa biaya per pemakaian. Model sekitar puluhan MB diunduh sekali, setelah itu bisa offline. Suaranya suara orang lain (pria), bukan suaramu.</span><span id="xpp-st-a" class="xpp-st"></span></div><button type="button" id="xpp-sw-a" class="xpp-sw" role="switch" aria-label="Suara Indonesia natural"></button></div>'
+  +'<div class="xpp-row"><div class="xpp-tx"><b>1 · Suara Indonesia natural</b><span>Mesin TTS ringan di browser, tanpa API dan tanpa biaya per pemakaian. Model sekitar puluhan MB diunduh sekali, setelah itu bisa offline. Suaranya suara orang lain (diubah jadi nada wanita), bukan suaramu.</span><span id="xpp-st-a" class="xpp-st"></span></div><button type="button" id="xpp-sw-a" class="xpp-sw" role="switch" aria-label="Suara Indonesia natural"></button></div>'
   +'<div class="xpp-act"><button type="button" id="xpp-t-a">▶ Tes suara 1</button></div>'
   +'<div class="xpp-row"><div class="xpp-tx"><b>2 · Suaramu sendiri</b><span>Pakai file model hasil latihan suaramu (.onnx + .onnx.json) dari Google Colab. Dibaca offline, tanpa API. Prioritas lebih tinggi daripada saklar 1.</span><span id="xpp-st-b" class="xpp-st"></span></div><button type="button" id="xpp-sw-b" class="xpp-sw" role="switch" aria-label="Suaramu sendiri"></button></div>'
   +'<div class="xpp-act"><button type="button" id="xpp-up">📂 Pilih file .onnx + .onnx.json</button><button type="button" id="xpp-t-b">▶ Tes suara 2</button><button type="button" id="xpp-del">🗑 Hapus</button><input type="file" id="xpp-file" multiple accept=".onnx,.json,application/json,application/octet-stream"></div></div>';
