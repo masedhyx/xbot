@@ -5977,6 +5977,246 @@ function xpFem(x,sr,beta){
 </script>
 <!-- ===== AKHIR SUARA WANITA PERANGKAT ===== -->
 
+<!-- ===== SAKLAR BARU: SUARA GADIS VERSI EDGE (Microsoft Gadis, id-ID) ===== -->
+<style>
+#xgd{margin:6px 0 4px}
+#xgd .xgd-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xgd .xgd-tx{min-width:0}
+#xgd .xgd-tx b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xgd .xgd-tx span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
+#xgd .xgd-st{color:#6ab0ff!important}
+#xgd .xgd-st.bad{color:#ff8a80!important}
+#xgd .xgd-st.ok{color:#30d158!important}
+#xgd .xgd-sw{position:relative;width:58px;height:32px;border-radius:16px;background:#2c2c2e;border:0;padding:0;flex:none;transition:background .25s;cursor:pointer}
+#xgd .xgd-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#xgd .xgd-sw.on{background:#30d158}
+#xgd .xgd-sw.on::after{transform:translateX(26px)}
+#xgd .xgd-act{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 8px}
+#xgd .xgd-act button{background:#1c1c1e;border:1px solid #2b2b2e;color:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
+#xgd .xgd-url{width:100%;box-sizing:border-box;margin:0 0 8px;background:#1c1c1e;border:1px solid #2b2b2e;color:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const ss=window.speechSynthesis;
+ if(!ss||typeof SpeechSynthesis==='undefined')return;
+ const KEY='xgadis_on', URLKEY='xgadis_url';
+ const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const isOn=()=>lget(KEY)==='1';
+ const srvUrl=()=>((lget(URLKEY)||window.XGADIS_TTS_URL||'')+'').trim().replace(/\/+$/,'');
+
+ /* rantai suara sebelumnya tetap dipakai saat saklar ini mati */
+ const prev={speak:ss.speak.bind(ss),cancel:ss.cancel.bind(ss)};
+ const nat={speak:SpeechSynthesis.prototype.speak,cancel:SpeechSynthesis.prototype.cancel};
+
+ /* ---- suara Gadis bawaan perangkat (hanya ada di Microsoft Edge) ---- */
+ let voices=[];
+ const load=()=>{try{voices=ss.getVoices()||[]}catch(e){voices=[]}};
+ const gadis=()=>{
+  const c=voices.filter(v=>/gadis/i.test((v.name||'')+' '+(v.voiceURI||'')));
+  return c.find(v=>/natural|online|neural/i.test(v.name||''))||c[0]||null;
+ };
+
+ /* ---- toast ---- */
+ let tT=0;
+ const toast=m=>{try{
+  let d=document.getElementById('xgd-toast');
+  if(!d){d=document.createElement('div');d.id='xgd-toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:88vw;background:#222;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:9px 14px;border-radius:10px;z-index:99999;display:none;text-align:center';document.body.appendChild(d)}
+  d.textContent=m;d.style.display='block';clearTimeout(tT);tT=setTimeout(()=>d.style.display='none',5000);
+ }catch(e){}};
+
+ /* ---- bersihkan teks tanpa mengubah panjangnya ---- */
+ const blank=(t,re)=>t.replace(re,m=>' '.repeat(m.length));
+ const clean=t=>{
+  let s=String(t||'');
+  s=blank(s,/\[(?:MODE SUARA AKTIF|PANGGILAN SUARA)\][^\n]*/g);
+  s=blank(s,/https?:\/\/\S+/g);
+  s=blank(s,/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu);
+  s=blank(s,/[*`#_~>|]/g);
+  return s;
+ };
+
+ let token=0;
+
+ /* ---- jalur 1: suara Gadis dari perangkat (Edge) ---- */
+ const viaDevice=(u,v)=>{
+  const my=++token;
+  try{u.text=clean(u.text)}catch(e){}
+  try{u.voice=v;u.lang=v.lang||'id-ID'}catch(e){}
+  try{nat.cancel.call(ss)}catch(e){}
+  setTimeout(()=>{ if(my!==token)return; try{nat.speak.call(ss,u)}catch(e){} },60);
+ };
+
+ /* ---- jalur 2: suara Gadis dari server (endpoint /tts) ---- */
+ let audio=null, aurl=null, curU=null;
+ /* utterance yang sedang menunggu/berbunyi dibatalkan: panggil onerror seperti browser asli */
+ const endCur=()=>{const c=curU;curU=null;if(c){try{c.onerror&&c.onerror({})}catch(e){}}};
+ const stopAudio=()=>{
+  try{if(audio){audio.onended=null;audio.onerror=null;audio.pause();audio.src='';audio=null}}catch(e){}
+  try{if(aurl){URL.revokeObjectURL(aurl);aurl=null}}catch(e){}
+ };
+ const viaServer=(u)=>{
+  const base=srvUrl();
+  const text=clean(u.text).replace(/\s+/g,' ').trim();
+  if(!base||!text)return false;
+  const my=++token;
+  endCur();
+  stopAudio();
+  curU=u;
+  fetch(base+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,3000)})})
+   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()})
+   .then(b=>{
+    if(my!==token)return;
+    aurl=URL.createObjectURL(b);
+    audio=new Audio(aurl);
+    const fin=()=>{if(curU===u)curU=null;try{u.onend&&u.onend({})}catch(e){}};
+    audio.onended=fin;
+    audio.onerror=()=>{if(curU===u)curU=null;try{u.onerror&&u.onerror({})}catch(e){}};
+    try{u.onstart&&u.onstart({})}catch(e){}
+    return audio.play();
+   })
+   .catch(e=>{
+    if(my!==token)return;
+    toast('Suara Gadis dari server gagal: '+e.message);
+    try{u.onerror&&u.onerror({})}catch(_){}
+   });
+  return true;
+ };
+
+ /* pembungkus ini dipasang paling akhir, jadi dicek lebih dulu saat saklar aktif */
+ ss.speak=function(u){
+  try{
+   if(isOn()&&u&&u.volume!==0&&u.text){
+    if(!voices.length)load();
+    const v=gadis();
+    if(v){try{prev.cancel()}catch(e){} viaDevice(u,v);return}
+    if(srvUrl()&&viaServer(u))return;
+   }
+  }catch(e){}
+  return prev.speak(u);
+ };
+ ss.cancel=function(){
+  token++;
+  endCur();
+  stopAudio();
+  try{prev.cancel()}catch(e){}
+  try{nat.cancel.call(ss)}catch(e){}
+ };
+
+ window.XGADIS={test:()=>{
+  load();
+  const v=gadis();
+  const u=new SpeechSynthesisUtterance('Halo, ini tes suara Gadis.');
+  if(v){viaDevice(u,v);return}
+  if(!viaServer(u))toast('Isi alamat server TTS dulu, atau buka halaman ini di Microsoft Edge.');
+ }};
+
+ /* ---- tampilan di Pengaturan ---- */
+ const ui=()=>'<div id="xgd"><h3>Suara Gadis (Microsoft Edge)</h3>'
+  +'<div class="xgd-row"><div class="xgd-tx"><b>Suara Gadis versi Edge</b><span>Memakai suara Microsoft Gadis (Indonesia). Di Microsoft Edge langsung dari perangkat. Di browser lain lewat server TTS (alamat di bawah). Tanpa biaya per pemakaian.</span><span id="xgd-st" class="xgd-st"></span></div><button type="button" id="xgd-sw" class="xgd-sw" role="switch" aria-label="Suara Gadis versi Edge"></button></div>'
+  +'<input type="url" id="xgd-url" class="xgd-url" placeholder="Alamat server TTS, misalnya https://domainmu.com" value="'+(lget(URLKEY)||'').replace(/"/g,'')+'">'
+  +'<div class="xgd-act"><button type="button" id="xgd-t">▶ Tes suara Gadis</button></div></div>';
+
+ const paint=()=>{
+  const b=document.getElementById('xgd-sw');
+  if(b){b.classList.toggle('on',isOn());b.setAttribute('aria-checked',isOn()?'true':'false')}
+  const st=document.getElementById('xgd-st');
+  if(!st)return;
+  const v=gadis();
+  if(v){st.textContent='Suara terpilih di perangkat: '+v.name;st.className='xgd-st ok'}
+  else if(srvUrl()){st.textContent='Memakai server TTS: '+srvUrl();st.className='xgd-st ok'}
+  else{st.textContent='Belum ada sumber. Isi alamat server TTS, atau buka di Microsoft Edge.';st.className='xgd-st bad'}
+ };
+
+ const wire=root=>{
+  const inp=root.querySelector('#xgd-url');
+  inp.onchange=()=>{lset(URLKEY,inp.value.trim());paint()};
+  root.querySelector('#xgd-sw').onclick=()=>{
+   const on=!isOn();
+   if(on){
+    load();
+    if(!gadis()&&!srvUrl()){
+     paint();toast('Isi alamat server TTS dulu, atau buka halaman ini di Microsoft Edge.');return;
+    }
+   }
+   lset(KEY,on?'1':'0');paint();
+   if(on)toast('Suara Gadis AKTIF');
+   else{toast('Suara Gadis mati');try{ss.cancel()}catch(e){}}
+  };
+  root.querySelector('#xgd-t').onclick=()=>{inp.onchange&&inp.onchange();window.XGADIS.test()};
+  load();paint();
+ };
+
+ const inject=sm=>{
+  try{
+   if(!sm||sm.hidden||sm.querySelector('#xgd')||!sm.querySelector('#sv'))return;
+   const h=[...sm.querySelectorAll('h3')].find(x=>/Suara telepon/i.test(x.textContent));
+   const anchor=sm.querySelector('#xpp')||sm.querySelector('#xpd')||h||sm.querySelector('#sv');
+   anchor.insertAdjacentHTML('beforebegin',ui());
+   wire(sm.querySelector('#xgd'));
+  }catch(e){}
+ };
+ const watch=()=>{const sm=document.getElementById('sm');if(!sm)return false;new MutationObserver(()=>inject(sm)).observe(sm,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});inject(sm);return true};
+ if(!watch())document.addEventListener('DOMContentLoaded',watch);
+
+ load();
+ try{ss.addEventListener('voiceschanged',()=>{load();paint()})}catch(e){try{ss.onvoiceschanged=()=>{load();paint()}}catch(_){}}
+ setTimeout(()=>{load();paint()},1500);
+})();
+</script>
+<!-- ===== AKHIR SUARA GADIS VERSI EDGE ===== -->
+
+<!-- ===== SAKLAR BARU: KOMPRES FILE (4 OPSI) ===== -->
+<style>
+#xcp{margin:6px 0 4px}
+#xcp .xcp-box{padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e;margin:8px 0}
+#xcp .xcp-tx b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xcp .xcp-tx span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
+#xcp .xcp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#xcp .xcp-opt{background:#1c1c1e;border:1px solid #2b2b2e;color:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-size:14px;cursor:pointer;text-align:center}
+#xcp .xcp-opt.on{border-color:#30d158;background:#0f2a18;color:#30d158;font-weight:600}
+#xcp .xcp-note{font-size:12.5px;color:#8e8e93;margin-top:10px;line-height:1.35}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const KEY='xcomp_preset';
+ const PRESETS={
+  '4k60':{label:'4K · 60 fps',w:3840,h:2160,fps:60},
+  '4k30':{label:'4K · 30 fps',w:3840,h:2160,fps:30},
+  '1080_60':{label:'1080p · 60 fps',w:1920,h:1080,fps:60},
+  '720_60':{label:'720p · 60 fps',w:1280,h:720,fps:60}
+ };
+ const DEF='1080_60';
+ const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const get=()=>{const v=lget(KEY);return PRESETS[v]?v:DEF};
+ const set=v=>{if(PRESETS[v]){lset(KEY,v);return true}return false};
+ window.XCOMP={presets:PRESETS,DEF,get:()=>Object.assign({id:get()},PRESETS[get()]),set};
+
+ const ui=()=>'<div id="xcp"><h3>Kompres file</h3><div class="xcp-box"><div class="xcp-tx"><b>Kualitas hasil kompresi</b><span>Dipakai saat kamu mengompres foto atau video. Pilih resolusi dan frame rate target.</span></div><div class="xcp-opts">'
+  +Object.keys(PRESETS).map(k=>'<button type="button" class="xcp-opt" data-p="'+k+'">'+PRESETS[k].label+'</button>').join('')
+  +'</div><div class="xcp-note">Ukuran file akhir tergantung durasi dan isi video. Opsi 4K butuh lebih banyak memori dan waktu, terutama di iPhone XR.</div></div></div>';
+
+ const paint=()=>{const cur=get();document.querySelectorAll('#xcp .xcp-opt').forEach(b=>{const on=b.dataset.p===cur;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})};
+ const wire=root=>{root.querySelectorAll('.xcp-opt').forEach(b=>{b.onclick=()=>{set(b.dataset.p);paint()}});paint()};
+ const inject=sm=>{
+  try{
+   if(!sm||sm.hidden||sm.querySelector('#xcp')||!sm.querySelector('#sv'))return;
+   const h=[...sm.querySelectorAll('h3')].find(x=>/Suara telepon/i.test(x.textContent));
+   const anchor=sm.querySelector('#xgd')||sm.querySelector('#xpp')||sm.querySelector('#xpd')||h||sm.querySelector('#sv');
+   anchor.insertAdjacentHTML('beforebegin',ui());
+   wire(sm.querySelector('#xcp'));
+  }catch(e){}
+ };
+ const watch=()=>{const sm=document.getElementById('sm');if(!sm)return false;new MutationObserver(()=>inject(sm)).observe(sm,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});inject(sm);return true};
+ if(!watch())document.addEventListener('DOMContentLoaded',watch);
+})();
+</script>
+<!-- ===== AKHIR SAKLAR KOMPRES FILE ===== -->
+
+
 
 <!-- ===== PATCH: BATAS PENCARIAN WEB 3x/HARI + penanda tugas ===== -->
 <script>
