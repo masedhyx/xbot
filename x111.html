@@ -5814,6 +5814,169 @@ function xpFem(x,sr,beta){
 })();
 </script>
 <!-- ===== AKHIR SUARA PIPER ===== -->
+<!-- ===== SAKLAR BARU: SUARA WANITA PERANGKAT (Damayanti di iPhone / suara Indonesia wanita bawaan) ===== -->
+<style>
+#xpd{margin:6px 0 4px}
+#xpd .xpd-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xpd .xpd-tx{min-width:0}
+#xpd .xpd-tx b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xpd .xpd-tx span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
+#xpd .xpd-st{color:#6ab0ff!important}
+#xpd .xpd-st.bad{color:#ff8a80!important}
+#xpd .xpd-st.ok{color:#30d158!important}
+#xpd .xpd-sw{position:relative;width:58px;height:32px;border-radius:16px;background:#2c2c2e;border:0;padding:0;flex:none;transition:background .25s;cursor:pointer}
+#xpd .xpd-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#xpd .xpd-sw.on{background:#30d158}
+#xpd .xpd-sw.on::after{transform:translateX(26px)}
+#xpd .xpd-act{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 8px}
+#xpd .xpd-act button{background:#1c1c1e;border:1px solid #2b2b2e;color:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const ss=window.speechSynthesis;
+ if(!ss||window.XDEV||typeof SpeechSynthesis==='undefined')return;
+ const KEY='xdev_fem_on';
+ const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const isOn=()=>lget(KEY)==='1';
+
+ /* rantai suara sebelum blok ini (Piper / Aoede / browser) dan fungsi asli browser */
+ const prev={speak:ss.speak.bind(ss),cancel:ss.cancel.bind(ss)};
+ const nat={speak:SpeechSynthesis.prototype.speak,cancel:SpeechSynthesis.prototype.cancel};
+
+ /* ---- daftar suara & pemilihan suara wanita Indonesia terbaik ---- */
+ let voices=[];
+ const load=()=>{try{voices=ss.getVoices()||[]}catch(e){voices=[]}};
+ const score=v=>{
+  const n=(v.name||'')+' '+(v.voiceURI||''),l=(v.lang||'').replace('_','-').toLowerCase();
+  if(!/^id(-|$)/.test(l)&&!/indonesia/i.test(n))return -1;
+  if(/\bardi\b|\bmale\b|\bpria\b|laki/i.test(n))return -1;
+  let s=1;
+  if(/damayanti|gadis|indonesia/i.test(n))s+=2;
+  if(/premium|neural|natural|online/i.test(n))s+=8;
+  if(/enhanced|lanjutan|ditingkatkan/i.test(n))s+=4;
+  if(v.localService)s+=1;
+  return s;
+ };
+ const best=()=>{let b=null,bs=-1;for(const v of voices){const s=score(v);if(s>bs){bs=s;b=v}}return bs>=0?b:null};
+ const tier=v=>{const n=(v&&v.name||'')+' '+(v&&v.voiceURI||'');return /premium|neural|natural|online/i.test(n)?2:/enhanced|lanjutan|ditingkatkan/i.test(n)?1:0};
+
+ /* ---- toast ---- */
+ let tT=0;
+ const toast=m=>{try{
+  let d=document.getElementById('xpd-toast');
+  if(!d){d=document.createElement('div');d.id='xpd-toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:88vw;background:#222;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:9px 14px;border-radius:10px;z-index:99999;display:none;text-align:center';document.body.appendChild(d)}
+  d.textContent=m;d.style.display='block';clearTimeout(tT);tT=setTimeout(()=>d.style.display='none',5000);
+ }catch(e){}};
+
+ /* ---- bersihkan teks tanpa mengubah panjangnya (supaya posisi kata tetap cocok) ---- */
+ const blank=(t,re)=>t.replace(re,m=>' '.repeat(m.length));
+ const clean=t=>{
+  let s=String(t||'');
+  s=blank(s,/\[(?:MODE SUARA AKTIF|PANGGILAN SUARA)\][^\n]*/g);
+  s=blank(s,/https?:\/\/\S+/g);
+  s=blank(s,/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu);
+  s=blank(s,/[*`#_~>|]/g);
+  return s;
+ };
+
+ /* ---- ucapkan lewat suara perangkat ---- */
+ let token=0;
+ const go=(u,v)=>{
+  const my=++token;
+  try{u.text=clean(u.text)}catch(e){}
+  try{u.voice=v;u.lang=v.lang||'id-ID'}catch(e){}
+  try{nat.cancel.call(ss)}catch(e){}
+  setTimeout(()=>{ if(my!==token)return; try{nat.speak.call(ss,u)}catch(e){} },60);
+ };
+
+ ss.speak=function(u){
+  try{
+   if(isOn()&&u&&u.volume!==0&&u.text){
+    const v=best();
+    if(v){try{prev.cancel()}catch(e){} go(u,v);return}
+   }
+  }catch(e){}
+  return prev.speak(u);
+ };
+ ss.cancel=function(){
+  token++;
+  try{prev.cancel()}catch(e){}
+  try{nat.cancel.call(ss)}catch(e){}
+ };
+
+ /* status "sedang bicara": gabungkan suara perangkat dengan penanda lama */
+ try{
+  let inSp=false;
+  const protoD=Object.getOwnPropertyDescriptor(SpeechSynthesis.prototype,'speaking');
+  const oldD=Object.getOwnPropertyDescriptor(ss,'speaking');
+  Object.defineProperty(ss,'speaking',{configurable:true,get:()=>{
+   if(inSp)return false;inSp=true;
+   try{
+    let r=false;
+    try{r=!!(protoD&&protoD.get&&protoD.get.call(ss))}catch(e){}
+    if(!r&&oldD&&oldD.get){try{r=!!oldD.get.call(ss)}catch(e){}}
+    return r;
+   }finally{inSp=false}
+  }});
+ }catch(e){}
+
+ window.XDEV={test:()=>{
+  const v=best();if(!v){toast('Suara wanita Indonesia belum ditemukan di perangkat ini');return}
+  const u=new SpeechSynthesisUtterance('Halo, ini tes suara wanita. Aku sedang membalas chatmu lewat suara.');
+  go(u,v);
+ }};
+
+ /* ---- tampilan di Pengaturan ---- */
+ const ui=()=>'<div id="xpd"><h3>Suara balasan wanita (suara perangkat)</h3>'
+  +'<div class="xpd-row"><div class="xpd-tx"><b>Suara wanita natural (perangkat)</b><span>Memakai suara wanita Indonesia bawaan perangkat (di iPhone: Damayanti). Tanpa unduhan dari internet, tanpa API, tanpa biaya. Prioritas tertinggi, di atas suara Piper.</span><span id="xpd-st" class="xpd-st"></span><span id="xpd-tip"></span></div><button type="button" id="xpd-sw" class="xpd-sw" role="switch" aria-label="Suara wanita perangkat"></button></div>'
+  +'<div class="xpd-act"><button type="button" id="xpd-t">▶ Tes suara wanita</button></div></div>';
+ const paint=()=>{
+  const b=document.getElementById('xpd-sw');
+  if(b){b.classList.toggle('on',isOn());b.setAttribute('aria-checked',isOn()?'true':'false')}
+  const st=document.getElementById('xpd-st'),tip=document.getElementById('xpd-tip');
+  if(!st)return;
+  const v=best();
+  if(v){
+   st.textContent='Suara terpilih: '+v.name+(tier(v)===2?' (kualitas tertinggi)':tier(v)===1?' (kualitas tinggi)':'');
+   st.className='xpd-st ok';
+   tip.textContent=tier(v)===0?'Untuk kualitas paling natural, unduh versi Enhanced/Premium: Pengaturan iPhone → Aksesibilitas → Konten Terucap → Suara → Indonesia → Damayanti. Setelah selesai, buka ulang halaman ini.':'';
+  }else{
+   st.textContent='Suara wanita Indonesia belum ditemukan di perangkat ini.';
+   st.className='xpd-st bad';
+   tip.textContent='Di iPhone: Pengaturan → Aksesibilitas → Konten Terucap → Suara → Indonesia → Damayanti, lalu unduh.';
+  }
+ };
+ const wire=root=>{
+  root.querySelector('#xpd-sw').onclick=()=>{
+   const on=!isOn();
+   if(on&&!best()){load();if(!best()){paint();toast('Suara wanita Indonesia belum ditemukan di perangkat ini');return}}
+   lset(KEY,on?'1':'0');paint();
+   if(on)toast('Suara wanita perangkat AKTIF');else{toast('Suara wanita perangkat mati');try{ss.cancel()}catch(e){}}
+  };
+  root.querySelector('#xpd-t').onclick=()=>{load();window.XDEV.test()};
+  load();paint();
+ };
+ const inject=sm=>{
+  try{
+   if(!sm||sm.hidden||sm.querySelector('#xpd')||!sm.querySelector('#sv'))return;
+   const h=[...sm.querySelectorAll('h3')].find(x=>/Suara telepon/i.test(x.textContent));
+   const anchor=sm.querySelector('#xpp')||h||sm.querySelector('#sv');
+   anchor.insertAdjacentHTML('beforebegin',ui());
+   wire(sm.querySelector('#xpd'));
+  }catch(e){}
+ };
+ const watch=()=>{const sm=document.getElementById('sm');if(!sm)return false;new MutationObserver(()=>inject(sm)).observe(sm,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});inject(sm);return true};
+ if(!watch())document.addEventListener('DOMContentLoaded',watch);
+
+ load();
+ try{ss.addEventListener('voiceschanged',()=>{load();paint()})}catch(e){try{ss.onvoiceschanged=()=>{load();paint()}}catch(_){}}
+ setTimeout(()=>{load();paint()},1500);
+})();
+</script>
+<!-- ===== AKHIR SUARA WANITA PERANGKAT ===== -->
+
 
 <!-- ===== PATCH: BATAS PENCARIAN WEB 3x/HARI + penanda tugas ===== -->
 <script>
