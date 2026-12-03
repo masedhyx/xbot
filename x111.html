@@ -603,7 +603,7 @@ const GREET=['Apa yang ingin kamu kerjakan hari ini?','Ada yang bisa dibantu?','
 let lastG=-1,gt=null;
 const pickG=()=>{let i;do{i=Math.floor(Math.random()*GREET.length)}while(i==lastG);lastG=i;return GREET[i].replace('{n}',cfg.bots[cur].name)};
 let FW=1740;/* awal buka: lewati detik-detik mata lurus, mulai tepat sebelum mata menoleh ke atas */
-function welcome(){clearInterval(gt);const ph=FW;FW=0;$('#ms').innerHTML=`<div id="wl">${bot("#fff")}</div>`;mk($('#wl svg'),true,ph)}
+function welcome(){clearInterval(gt);const ph=FW;FW=0;$('#ms').innerHTML=`<div id="wl">${bot(window.__xBotCol?window.__xBotCol():"#fff")}</div>`;mk($('#wl svg'),true,ph)}
 const setOpen=v=>{open=v;document.body.classList.toggle('o',v)};
 $('#mb').onclick=()=>setOpen(!open);
 $('#mn').addEventListener('click',e=>{if(open){e.preventDefault();e.stopPropagation();setOpen(false)}},true);
@@ -13923,6 +13923,10 @@ html:not(.xdi-off) #ms .stt{height:0!important;margin:0!important;padding:0!impo
 .xst-i[data-k="note"] svg{animation:xi-swing 1s ease-in-out infinite;transform-origin:50% 0}
 .xst-i[data-k="talk"] .w1{animation:xi-wave 1s ease-in-out infinite}
 .xst-i[data-k="talk"] .w2{animation:xi-wave 1s ease-in-out .35s infinite}
+#xst.xcall{animation:none;background-color:var(--cb);border-color:var(--cl);box-shadow:0 0 14px var(--cg)}
+.xst-i[data-k="call"] svg{animation:xi-pop 1.1s ease-in-out infinite}
+.xst-i .mbe{transform-box:fill-box;transform-origin:50% 50%;animation:xmbk 2.1s ease-in-out infinite}
+@keyframes xmbk{0%,84%,100%{transform:scaleY(1)}90%{transform:scaleY(.1)}}
 @keyframes xi-pulse{0%,100%{transform:scale(.8) rotate(0)}50%{transform:scale(1.12) rotate(18deg)}}
 @keyframes xi-orbit{0%,100%{transform:translate(-1.5px,-1.5px)}25%{transform:translate(1.5px,-1.5px)}50%{transform:translate(1.5px,1.5px)}75%{transform:translate(-1.5px,1.5px)}}
 @keyframes xi-flip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
@@ -14011,8 +14015,14 @@ const IC={
  cctv:'<g transform="rotate(14 12 9)"><rect x="3" y="5.5" width="15" height="7" rx="2"/><circle cx="14" cy="9" r="2"/></g><path d="M7 14.5v4M4 20h6"/>'
 };
 let xk='';
-const setIc=k=>{if(!IC[k])k='think';if(k===xk)return;xk=k;xI.dataset.k=k;xI.innerHTML=SV(IC[k])};
+const BCOL=()=>window.__xBotCol?window.__xBotCol():'#ffffff';
+const dk=h=>{const n=parseInt(String(h).slice(1),16)||0;return((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)<70};
+const MB=col=>'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="'+col+'"/><rect class="mbe" x="5.3" y="7.6" width="3.1" height="6.2" rx="1.5" fill="'+(dk(col)?'#fff':'#000')+'"/><rect class="mbe" x="13" y="7.6" width="3.1" height="6.2" rx="1.5" fill="'+(dk(col)?'#fff':'#000')+'"/></svg>';
+const tint=c=>{const calling=/^memanggil/.test(c.t),col=calling?((c.col||'').toLowerCase()==='#ffffff'?BCOL():'#ffffff'):(c.col||BCOL()),psv=xo.querySelector('svg');xB.setAttribute('fill',col);if(dk(col))psv.style.setProperty('--ey','#fff');else psv.style.removeProperty('--ey');xo.classList.remove('xcall')};
+try{const kd=(a,b,t)=>a+(b-a)*t;SFX.panggilR=e=>{const k=e%1.6,f=1-.9*Math.sin(Math.PI*Math.min(1,Math.max(0,(k-1.34)/.22))),h=32.6*f+.5;return{b:[9,0],L:cap(255.1+9+30,227.6,h,0,25),R:cap(383.9+9+30,227.2,h,0,25)}}}catch(e){}
+const setIc=(k,col)=>{if(!IC[k]&&k!=='call')k='think';const kk=k+(k==='call'?(col||''):'');if(kk===xk)return;xk=kk;xI.dataset.k=k;xI.innerHTML=k==='call'?MB(col||'#fff'):SV(IC[k])};
 const icFor=t=>{t=String(t||'').toLowerCase();
+ if(/^memanggil/.test(t))return'call';
  if(/telepon|telpon|menelpon|panggilan/.test(t))return'phone';
  if(/pengingat/.test(t))return'note';
  if(/lokasi|gps|peta|rute|navigasi|posisi/.test(t))return'pin';
@@ -14039,7 +14049,7 @@ const cur=()=>{
  if(NT&&NT.until>Date.now())return NT;
  if(window.__eiReading&&window.__eiReading())return{t:'Membaca Al-Qur\u2019an',i:'read'};
  if(window.__cctvLive&&window.__cctvLive())return{t:'sedang melihat lokasi',i:'cctv'};
- if(act){const sp=act.querySelector('span'),t=((sp&&sp.textContent)||'').trim()||'sedang bekerja...';return{t,i:icFor(t),s:1}}
+ if(act){const sp=act.querySelector('span'),t=((sp&&sp.textContent)||'').trim()||'sedang bekerja...';return{t,i:icFor(t),s:1,col:act.dataset.col||''}}
  if(vpl())return{t:'sedang berbicara',i:'talk'};
  const g=document.getElementById('gp');
  if(g&&/mencari lokasi/i.test(g.textContent||''))return{t:'mencari lokasi...',i:'pin'};
@@ -14063,6 +14073,7 @@ const initPill=()=>{
 };
 /* teks status -> daftar efek mata bot panel (nama efek = kunci SFX) */
 const FXM=[
+ [/^memanggil/,['panggilR']],
  [/^sedang melihat lokasi$/,['look','scan']],
  [/^sedang melihat$|^melihat (?:ke |sekeliling)/,['look','scan']],
  [/menelpon · mendengarkan/,['fokus','penasaran','setuju']],
@@ -14121,8 +14132,8 @@ const upd=()=>{
   let disp=c.t,meas=c.t;
   if(c.i==='phone'){if(!callT0)callT0=Date.now();disp='menelpon \u00b7 '+f2(Math.floor((Date.now()-callT0)/1000));meas='menelpon \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
   else{callT0=0;if(callTi){clearInterval(callTi);callTi=0}}
-  const grow=!c.s||/web|halaman|situs|wikipedia|berita|sumber|link|pengingat|^sedang mencari:/i.test(c.t),w=grow?wantW(meas):150,re=sp.t<=150||Math.abs(w-sp.t)>12,tg=re?w:sp.t;
-  setText(disp,tw(meas)+8<=tg-66);setIc(c.i);
+  const grow=!c.s||/web|halaman|situs|wikipedia|berita|sumber|link|pengingat|^memanggil|^sedang mencari:/i.test(c.t),w=grow?wantW(meas):150,re=sp.t<=150||Math.abs(w-sp.t)>12,tg=re?w:sp.t;
+  setText(disp,tw(meas)+8<=tg-66);setIc(c.i,c.col);tint(c);
   if(xo.hidden){sp.w=150;sp.v=0;sput();if(grow){xo.classList.add('xnew');xo.hidden=false;void xo.offsetWidth;xo.classList.remove('xnew')}else xo.hidden=false}
   xo.classList.remove('xcol');
   if(re)sgo(w);
@@ -14914,4 +14925,59 @@ body.edhyx-wp-on #mn header,body.edhyx-wp-on #mn footer{background:transparent}
 })();
 </script>
 <!-- ===== AKHIR WALLPAPER EDHYX ===== -->
+
+<!-- ===== PANGGIL BOT: ketik "panggil biru" dst. di chat utama; bot panel pindah ke chat utama, bot putih gantian ke panel. Hapus blok ini untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xCallMod)return;window.__xCallMod=1;
+let CALLED=-1,run=0;const WH=10;
+const dark=h=>{const n=parseInt(String(h).slice(1),16)||0;return((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)<70};
+window.__xBotCol=()=>CALLED>=0?COL[CALLED]:'#ffffff';
+const paint=()=>{const s=document.querySelector('#xdi svg');if(!s)return;const c=window.__xBotCol(),k=s.querySelector('circle');if(k)k.setAttribute('fill',c);if(dark(c))s.style.setProperty('--ey','#fff');else s.style.removeProperty('--ey');try{window.__xstUpd&&window.__xstUpd()}catch(e){}};
+const ALIAS={0:['merah','red'],1:['biru','blue'],2:['hijau stabilo','stabilo','hijau muda','lime'],3:['ungu','purple'],4:['kuning','yellow'],5:['hitam','black'],6:['pink','merah muda'],7:['coklat','cokelat','oranye','orange','jingga'],8:['tosca','toska'],9:['hijau','green'],10:['putih','white','edhyx']};
+const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const keys=i=>{const a=(ALIAS[i]||[]).slice(),b=cfg.bots[i];if(b&&b.name){a.push(b.name);a.push(b.name.replace(/^bot\s+/i,''))}return a.map(norm).filter(Boolean)};
+const FILL=/\b(bot|si|yang|warna|dong|donk|deh|ya|yah|aja|saja|dulu|tolong|plis|please|mas|bang|kak|sini|kesini|ke|sekarang|nih)\b/g;
+const resolve=t=>{const m=/^\s*(?:tolong\s+)?(?:panggil(?:kan|in)?|call)\s+(.+?)\s*[.!?]*\s*$/i.exec(t);if(!m)return -1;
+ const x=norm(m[1].toLowerCase().replace(FILL,' '));if(!x)return -1;
+ for(let i=0;i<cfg.bots.length;i++)if(cfg.bots[i]&&keys(i).includes(x))return i;return -1};
+const swap=c=>{if(CALLED>=0){const k=HIDE.indexOf(CALLED);if(k>=0)HIDE.splice(k,1)}
+ if(c===WH)CALLED=-1;else{CALLED=c;if(!HIDE.includes(c))HIDE.push(c)}
+ cur=c;renderBots();paint()};
+const G=['Ada apa mas?','Halo mas!','Ada yang bisa saya bantu mas?'];
+async function call(c,text){
+ if(c===(CALLED>=0?CALLED:WH)){try{$('#tx').value='';$('#tx').style.height='auto';hist.push({role:'user',content:text});anchor(add('<div class="um">'+esc(text)+'</div>'));const g0='Saya sudah di sini mas.',bx=add('<div class="bm"><div class="bt"></div></div>');bx.querySelector('.bt').textContent=g0;hist.push({role:'assistant',content:g0});sb()}catch(e){}return}
+ run=1;const my=new AbortController(),stop=()=>my.signal.aborted;
+ const nm=(cfg.bots[c].name||'').replace(/^bot\s+/i,'')||'bot',col=COL[c];
+ let st=null;
+ try{
+  $('#tx').value='';$('#tx').style.height='auto';if(window.kbClose)kbClose();
+  hist.push({role:'user',content:text});
+  anchor(add('<div class="um">'+esc(text)+'</div>'));
+  busy=true;ctrl=my;$('#sd').textContent='■';$('#sd').dataset.b=1;
+  st=add('<div class="stt">'+bot(col)+'<span></span></div>');st.dataset.col=col;
+  const sp=st.querySelector('span'),eb=mk(st.querySelector('svg'),true,0,undefined,true);
+  eb.set('look');sp.textContent='memanggil '+nm+'...';
+  const wt=async ms=>{const t0=Date.now();while(Date.now()-t0<ms&&!stop())await sleep(60)};
+  await wt(2200);if(stop())return;
+  swap(c);eb.set('write');sp.textContent='sedang menulis...';await wt(900);if(stop())return;
+  const g=G[Math.floor(Math.random()*G.length)],box=add('<div class="bm"><div class="bt"></div></div>'),bt=box.querySelector('.bt');
+  for(let i=1;i<=g.length&&!stop();i++){bt.textContent=g.slice(0,i);sb();await sleep(55+Math.random()*50)}
+  if(!stop()){bt.textContent=g;hist.push({role:'assistant',content:g})}
+ }catch(e){try{console.warn('panggil bot:',e)}catch(_){}}
+ finally{try{if(st)stOut(st,false)}catch(e){}busy=false;$('#sd').textContent='↑';delete $('#sd').dataset.b;try{sb()}catch(e){}run=0}
+}
+const tryCall=()=>{try{if(run||busy||img||docTxt||att)return false;const t=$('#tx').value.trim();if(!t)return false;const c=resolve(t);if(c<0)return false;call(c,t);return true}catch(e){return false}};
+const ib=document.getElementById('ib');
+if(ib)ib.addEventListener('click',e=>{if(e.target.closest('#sd')&&tryCall()){e.stopImmediatePropagation();e.preventDefault()}},true);
+const prev=window.send;if(typeof prev==='function')window.send=function(){if(tryCall())return Promise.resolve();return prev.apply(this,arguments)};
+/* bot putih menempati slot bot yang dipanggil di panel */
+const _rb=renderBots;renderBots=function(){_rb.apply(this,arguments);if(CALLED<0)return;const bl=document.getElementById('bl'),w=bl&&bl.querySelector('.bi[data-i="'+WH+'"]');if(!w)return;const nx=[...bl.querySelectorAll('.bi')].find(b=>+b.dataset.i>CALLED&&+b.dataset.i!==WH);nx?bl.insertBefore(w,nx):bl.appendChild(w)};
+/* ketuk bot di panel = bot yang dipanggil kembali ke panel */
+const bl0=document.getElementById('bl');
+if(bl0)bl0.addEventListener('click',e=>{if(CALLED>=0&&e.target.closest('.bi')){const k=HIDE.indexOf(CALLED);if(k>=0)HIDE.splice(k,1);CALLED=-1;paint()}},true);
+paint();
+}catch(e){try{console.warn('Panggil bot tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR PANGGIL BOT ===== -->
 </body></html>
