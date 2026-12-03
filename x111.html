@@ -6167,16 +6167,24 @@ function xpFem(x,sr,beta){
 </script>
 <!-- ===== AKHIR SUARA GADIS VERSI EDGE ===== -->
 
-<!-- ===== SAKLAR BARU: KOMPRES FILE (4 OPSI) ===== -->
+<!-- ===== KOMPRES FILE: ITEM MENU (+) ===== -->
 <style>
-#xcp{margin:6px 0 4px}
-#xcp .xcp-box{padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e;margin:8px 0}
-#xcp .xcp-tx b{display:block;font-size:15px;color:#fff;font-weight:600}
-#xcp .xcp-tx span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
-#xcp .xcp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-#xcp .xcp-opt{background:#1c1c1e;border:1px solid #2b2b2e;color:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-size:14px;cursor:pointer;text-align:center}
-#xcp .xcp-opt.on{border-color:#30d158;background:#0f2a18;color:#30d158;font-weight:600}
-#xcp .xcp-note{font-size:12.5px;color:#8e8e93;margin-top:10px;line-height:1.35}
+#xkp{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0}
+#xkp[hidden]{display:none}
+#xkp .xkp-card{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#1c1c1e;color:#fff;border-radius:20px 20px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 22px);box-sizing:border-box;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#xkp .xkp-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#xkp .xkp-hd b{font-size:17px}
+#xkp .xkp-x{background:#2c2c2e;border:0;color:#fff;width:32px;height:32px;border-radius:16px;font-size:15px;cursor:pointer}
+#xkp .xkp-hint{color:#8e8e93;font-size:13px;margin:6px 0 10px}
+#xkp .xkp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#xkp .xkp-opt{background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-size:14px;cursor:pointer}
+#xkp .xkp-opt.on{border-color:#30d158;background:#0f2a18;color:#30d158;font-weight:600}
+#xkp .xkp-pick{width:100%;background:#0a84ff;color:#fff;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+#xkp .xkp-info{color:#8e8e93;font-size:13px;margin:12px 0 6px;min-height:18px;white-space:pre-line}
+#xkp .xkp-bar{height:6px;background:#2c2c2e;border-radius:3px;overflow:hidden}
+#xkp .xkp-bar i{display:block;height:100%;width:0;background:#30d158;transition:width .2s}
+#xkp .xkp-dl{display:block;text-align:center;margin-top:12px;background:#30d158;color:#000;text-decoration:none;border-radius:14px;padding:12px;font-weight:600}
+#xkp .xkp-dl[hidden]{display:none}
 </style>
 <script>
 (function(){
@@ -6189,32 +6197,143 @@ function xpFem(x,sr,beta){
   '720_60':{label:'720p · 60 fps',w:1280,h:720,fps:60}
  };
  const DEF='1080_60';
+ const CDN='https://cdn.jsdelivr.net/npm/@ffmpeg/';
  const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
  const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const get=()=>{const v=lget(KEY);return PRESETS[v]?v:DEF};
  const set=v=>{if(PRESETS[v]){lset(KEY,v);return true}return false};
- window.XCOMP={presets:PRESETS,DEF,get:()=>Object.assign({id:get()},PRESETS[get()]),set};
+ const cur=()=>Object.assign({id:get()},PRESETS[get()]);
 
- const ui=()=>'<div id="xcp"><h3>Kompres file</h3><div class="xcp-box"><div class="xcp-tx"><b>Kualitas hasil kompresi</b><span>Dipakai saat kamu mengompres foto atau video. Pilih resolusi dan frame rate target.</span></div><div class="xcp-opts">'
-  +Object.keys(PRESETS).map(k=>'<button type="button" class="xcp-opt" data-p="'+k+'">'+PRESETS[k].label+'</button>').join('')
-  +'</div><div class="xcp-note">Ukuran file akhir tergantung durasi dan isi video. Opsi 4K butuh lebih banyak memori dan waktu, terutama di iPhone XR.</div></div></div>';
-
- const paint=()=>{const cur=get();document.querySelectorAll('#xcp .xcp-opt').forEach(b=>{const on=b.dataset.p===cur;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})};
- const wire=root=>{root.querySelectorAll('.xcp-opt').forEach(b=>{b.onclick=()=>{set(b.dataset.p);paint()}});paint()};
- const inject=sm=>{
-  try{
-   if(!sm||sm.hidden||sm.querySelector('#xcp')||!sm.querySelector('#sv'))return;
-   const h=[...sm.querySelectorAll('h3')].find(x=>/Suara telepon/i.test(x.textContent));
-   const anchor=sm.querySelector('#xgd')||sm.querySelector('#xpp')||sm.querySelector('#xpd')||h||sm.querySelector('#sv');
-   anchor.insertAdjacentHTML('beforebegin',ui());
-   wire(sm.querySelector('#xcp'));
-  }catch(e){}
+ /* argumen ffmpeg dan ukuran foto, dipisah supaya bisa diuji */
+ const videoArgs=(p,inName,outName)=>{
+  const a=['-i',inName,'-vf',"scale=-2:'min(ih,"+p.h+")'"];
+  if(p.fps===30)a.push('-r','30');
+  a.push('-c:v','libx264','-preset','veryfast','-crf','28','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',outName);
+  return a;
  };
- const watch=()=>{const sm=document.getElementById('sm');if(!sm)return false;new MutationObserver(()=>inject(sm)).observe(sm,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});inject(sm);return true};
- if(!watch())document.addEventListener('DOMContentLoaded',watch);
+ const photoSize=(p,w,h)=>{
+  const sc=Math.min(1,p.w/Math.max(w,h));
+  return {w:Math.round(w*sc),h:Math.round(h*sc)};
+ };
+ window.XCOMP={presets:PRESETS,DEF,get:cur,set,videoArgs,photoSize};
+
+ const mb=n=>(n/1048576).toFixed(1)+' MB';
+ const baseName=n=>String(n||'file').replace(/\.[^.]+$/,'');
+ const extOf=n=>{const m=/\.([a-z0-9]{2,5})$/i.exec(n||'');return m?m[1].toLowerCase():'mp4'};
+
+ /* ---- foto: kecilkan lewat canvas, simpan JPEG ---- */
+ const compressImage=async(file,p)=>{
+  const bmp=await createImageBitmap(file);
+  const s=photoSize(p,bmp.width,bmp.height);
+  const cv=document.createElement('canvas');cv.width=s.w;cv.height=s.h;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,s.w,s.h);
+  ctx.drawImage(bmp,0,0,s.w,s.h);
+  if(bmp.close)bmp.close();
+  const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('gagal menyimpan foto')),'image/jpeg',0.88));
+  return {blob,name:baseName(file.name)+'_kompres.jpg',info:s.w+'×'+s.h};
+ };
+
+ /* ---- video: ffmpeg.wasm (dimuat sekali dari CDN) ---- */
+ let ffP=null;
+ const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('gagal memuat ffmpeg'));document.head.appendChild(s)});
+ const loadFF=()=>{
+  if(ffP)return ffP;
+  ffP=(async()=>{
+   if(!window.FFmpegWASM)await loadScript(CDN+'ffmpeg@0.12.10/dist/umd/ffmpeg.js');
+   const ff=new window.FFmpegWASM.FFmpeg();
+   await ff.load({coreURL:CDN+'core@0.12.6/dist/umd/ffmpeg-core.js',wasmURL:CDN+'core@0.12.6/dist/umd/ffmpeg-core.wasm'});
+   return ff;
+  })();
+  ffP.catch(()=>{ffP=null});
+  return ffP;
+ };
+ const compressVideo=async(file,p,onProg)=>{
+  const ff=await loadFF();
+  const inName='in.'+extOf(file.name);
+  await ff.writeFile(inName,new Uint8Array(await file.arrayBuffer()));
+  const h=p=>{};
+  const onP=ev=>{try{onProg(Math.round((ev.progress||0)*100))}catch(e){}};
+  ff.on('progress',onP);
+  try{
+   await ff.exec(videoArgs(p,inName,'out.mp4'));
+   const data=await ff.readFile('out.mp4');
+   return {blob:new Blob([data.buffer],{type:'video/mp4'}),name:baseName(file.name)+'_kompres.mp4',info:p.label};
+  }finally{
+   try{ff.off('progress',onP)}catch(e){}
+   try{await ff.deleteFile(inName)}catch(e){}
+   try{await ff.deleteFile('out.mp4')}catch(e){}
+  }
+ };
+
+ /* ---- panel ---- */
+ let panel=null, dlUrl=null;
+ const build=()=>{
+  panel=document.createElement('div');panel.id='xkp';panel.hidden=true;
+  panel.innerHTML='<div class="xkp-card">'
+   +'<div class="xkp-hd"><b>Kompres file</b><button type="button" class="xkp-x" aria-label="Tutup">✕</button></div>'
+   +'<div class="xkp-hint">Pilih kualitas target, lalu pilih foto atau video.</div>'
+   +'<div class="xkp-opts">'+Object.keys(PRESETS).map(k=>'<button type="button" class="xkp-opt" data-p="'+k+'">'+PRESETS[k].label+'</button>').join('')+'</div>'
+   +'<button type="button" class="xkp-pick">📂 Pilih foto atau video</button>'
+   +'<input type="file" class="xkp-file" accept="image/*,video/*" hidden>'
+   +'<div class="xkp-info"></div>'
+   +'<div class="xkp-bar"><i></i></div>'
+   +'<a class="xkp-dl" hidden>⬇ Unduh hasil</a>'
+   +'</div>';
+  document.body.appendChild(panel);
+  const q=s=>panel.querySelector(s);
+  const paint=()=>{const c=get();panel.querySelectorAll('.xkp-opt').forEach(b=>{const on=b.dataset.p===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})};
+  panel.querySelectorAll('.xkp-opt').forEach(b=>b.onclick=()=>{set(b.dataset.p);paint()});
+  q('.xkp-x').onclick=()=>{panel.hidden=true};
+  panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true});
+  q('.xkp-pick').onclick=()=>q('.xkp-file').click();
+  q('.xkp-file').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)run(f)};
+  paint();
+ };
+ const setInfo=(t)=>{const el=panel.querySelector('.xkp-info');if(el)el.textContent=t};
+ const setBar=(pc)=>{const el=panel.querySelector('.xkp-bar i');if(el)el.style.width=Math.max(0,Math.min(100,pc))+'%'};
+ const run=async(file)=>{
+  const p=cur();
+  const dl=panel.querySelector('.xkp-dl');
+  dl.hidden=true;if(dlUrl){URL.revokeObjectURL(dlUrl);dlUrl=null}
+  setBar(0);
+  const isVid=(file.type||'').startsWith('video/');
+  if(isVid&&location.protocol==='file:'){setBar(0);setInfo('Kompres video butuh halaman dibuka lewat https (alamat bot), bukan dari aplikasi Files. Foto tetap bisa dikompres di sini.');return}
+  setInfo('Memproses '+file.name+' ('+mb(file.size)+')…'+(isVid?'\nVideo bisa butuh beberapa menit. Jangan tutup halaman.':''));
+  try{
+   const out=isVid?await compressVideo(file,p,setBar):await compressImage(file,p);
+   setBar(100);
+   dlUrl=URL.createObjectURL(out.blob);
+   dl.href=dlUrl;dl.download=out.name;dl.hidden=false;
+   setInfo(out.name+'\n'+mb(file.size)+' → '+mb(out.blob.size)+(out.info?'\n'+out.info:''));
+  }catch(e){
+   setBar(0);
+   const insecure=/insecure|SecurityError/i.test((e&&(e.name+' '+e.message))||'');
+   if(isVid&&(insecure||location.protocol==='file:')){
+    setInfo('Kompres video butuh halaman dibuka lewat https (alamat bot), bukan dari aplikasi Files. Foto tetap bisa dikompres di sini.');
+   }else{
+    setInfo('Gagal: '+(e&&e.message?e.message:e)+'\nFile terlalu besar untuk perangkat ini? Coba kualitas 720p atau file yang lebih kecil.');
+   }
+  }
+ };
+
+ /* ---- item di menu (+) ---- */
+ const addItem=()=>{
+  const pm=document.getElementById('pm');
+  if(!pm||document.getElementById('m_kp'))return;
+  const b=document.createElement('button');b.id='m_kp';b.type='button';b.innerHTML='<span>Kompres file</span>';
+  pm.appendChild(b);
+  b.onclick=()=>{
+   pm.hidden=true;
+   if(!panel)build();
+   panel.hidden=false;
+  };
+ };
+ addItem();
+ if(!document.getElementById('m_kp')) document.addEventListener('DOMContentLoaded',addItem);
 })();
 </script>
-<!-- ===== AKHIR SAKLAR KOMPRES FILE ===== -->
+<!-- ===== AKHIR KOMPRES FILE: ITEM MENU (+) ===== -->
 
 
 
