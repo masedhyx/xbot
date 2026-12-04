@@ -14074,6 +14074,10 @@ var CMD=[
 ['bot','Panel bot','prefix','panel bot: '],
 ['musik','Pemutar musik','click','m_mu'],
 ['palet','Palet warna','open'],
+['dengarkan','Mulai merekam percakapan','rec'],
+['berhenti','Berhenti merekam (kartu rekaman muncul di chat)','rec'],
+['jeda','Jeda rekaman','rec'],
+['lanjut','Lanjutkan rekaman','rec'],
 ['bantuan','Daftar semua perintah','help']
 ];
 var tx=document.getElementById('tx'), ib=document.getElementById('ib'), pl=document.getElementById('pl'), pm=document.getElementById('pm');
@@ -14096,6 +14100,7 @@ function sync(){var m=/^\/(\S*)$/.exec(tx.value);
   if(!m){hide();return}
   sel=0;render(m[1]);box.classList.add('on');place()}
 function run(c){if(!c)return;hide();
+  if(c[2]==='rec'){tx.value='/'+c[0];tx.dispatchEvent(new Event('input'));try{if(window.__xrecCmd&&window.__xrecCmd())return}catch(e){}tx.value='';tx.dispatchEvent(new Event('input'));try{tx.focus()}catch(e){}return}
   if(c[2]==='open'){tx.value='';tx.dispatchEvent(new Event('input'));openPal();return}
   if(c[2]==='help'){tx.value='/';sync();tx.focus();return}
   if(c[2]==='prefix'){tx.value=c[3];tx.dispatchEvent(new Event('input'));tx.focus();return}
@@ -18108,7 +18113,7 @@ window.__xstExtra=()=>{try{
  return prev?prev():null}catch(e){return null}};
 /* toast lama disembunyikan lewat CSS; isinya (kalau penting, mis. izin mikrofon) dipindah ke pil sebentar */
 new MutationObserver(()=>{const t=(toast.textContent||'').trim();
- if(!t||/^(Merekam|Rekaman tersimpan|Rekaman dilampirkan)/.test(t))return;
+ if(!t||/^(Merekam|Rekaman tersimpan|Rekaman dilampirkan|Izin mikrofon)/.test(t))return;
  msg={t:t.slice(0,90),until:Date.now()+4200};clearTimeout(mt);mt=setTimeout(upd,4300);upd()}).observe(toast,{childList:true,characterData:true,subtree:true});
 /* ikon kuping kecil di kanan pil, bergerak + warna RGB saat merekam */
 const EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10a5 5 0 0 1 10 0c0 2.6-2.2 3.2-3 4.8-.6 1.3-.5 3.2-2.6 3.2a2.7 2.7 0 0 1-2.5-1.7"/><path d="M10 10a2 2 0 0 1 4 0c0 1.4-1.5 1.7-2 2.7"/></svg>';
@@ -18209,6 +18214,12 @@ const handle=()=>{
  return false};
 document.addEventListener('keydown',e=>{if(e.target!==tx||e.key!=='Enter'||e.shiftKey||e.isComposing)return;if(handle()){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b||b.dataset.b)return;if(handle()){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* HP: saat keyboard terbuka, kode lama mengirim langsung dari sentuhan (tanpa klik). Cegat di jalur itu juga, paling awal (window, capture). */
+let sx=0,sy=0,mv=false;
+window.addEventListener('touchstart',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b)return;const t=e.touches&&e.touches[0];if(t){sx=t.clientX;sy=t.clientY}mv=false},{capture:true,passive:true});
+window.addEventListener('touchmove',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b)return;const t=e.touches&&e.touches[0];if(t&&(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10))mv=true},{capture:true,passive:true});
+window.addEventListener('touchend',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b||mv||b.dataset.b)return;if(handle()){e.preventDefault();e.stopImmediatePropagation()}}catch(_){}},{capture:true,passive:false});
+window.__xrecCmd=handle;
 /* sesi perintah berakhir saat rekaman selesai (atau tak pernah mulai dalam 90 dtk) */
 setInterval(()=>{try{const s=R.status();if(s==='rec'||s==='pause')seen=true;else if(armed&&(seen||Date.now()-t0>90000))armed=false}catch(e){}},500);
 
