@@ -14970,7 +14970,7 @@ const sync=()=>{
  if(c&&c!==co){co=c;new MutationObserver(()=>{jaga();sync()}).observe(c,{attributes:true,attributeFilter:['class','hidden']})}
  if(!c)co=null;
  jaga();
- p.hidden=!on()||!!(c&&!c.hidden);
+ p.hidden=!on();
 };
 let refresh=()=>{};
 const terap=()=>{H.classList.toggle('xdi-off',!on());sync();try{refresh()}catch(e){}};
@@ -18892,4 +18892,5 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
 })();
 
 </script>
+<style>#xmu:not(.min){top:calc(env(safe-area-inset-top,0px) + 110px)!important}</style>
 </body></html>
