@@ -65,6 +65,10 @@ footer{padding:6px 18px calc(env(safe-area-inset-bottom) + 12px);position:relati
 #sm[hidden]{display:none}#sm h3{margin:22px 0 8px;font-size:15px;color:#888;font-weight:600;text-transform:uppercase}
 #sm input,#sm select,#sm textarea{width:100%;background:#111;border:1px solid #2b2b2b;border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:11px;margin:4px 0}
 #sm textarea{min-height:84px}.bo{background:#1c1c1e!important;border-radius:12px;padding:12px 14px!important;margin-top:8px!important}
+
+/* Office + utilitas Super Computer */
+#sc .doc{display:block;width:calc(100% - 12px);height:calc(100% - 94px);margin:6px;resize:none;padding:14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--t);font:14px/1.6 system-ui}
+#sc .sheetwrap{overflow:auto;max-height:calc(100% - 76px)}#sc .sheet{border-collapse:collapse;width:100%;font-size:12px}#sc .sheet th,#sc .sheet td{border:1px solid var(--ln);padding:0;min-width:78px}#sc .sheet th{background:var(--p2);padding:6px}#sc .sheet input{width:100%;min-width:78px;border:0;padding:7px;background:transparent;color:var(--t);outline-color:var(--acc)}#sc .sheetnote{font-size:11px;color:var(--t2);padding:8px}#sc .slidearea{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;height:calc(100% - 42px)}#sc .slideview{aspect-ratio:16/9;align-self:start;background:#fff;color:#182235;white-space:pre-wrap;padding:22px;box-shadow:0 2px 12px #0002;font-size:18px;font-weight:600}#sc .slideedit{width:100%;height:100%;resize:none;background:var(--bg);color:var(--t);border:1px solid var(--ln);padding:10px}#sc .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px}#sc .calgrid>*{min-height:30px;display:grid;place-items:center}#sc .dayhead{font-size:11px;color:var(--t2)}#sc .day{border:1px solid var(--ln);background:var(--bg);color:var(--t);border-radius:7px}#sc .day.selected{background:var(--acc);color:white}#sc .day.hasnote{box-shadow:inset 0 -3px var(--acc)}#sc .chosen{display:block;margin-bottom:6px}#sc .note{width:100%;background:var(--bg);color:var(--t);border:1px solid var(--ln);border-radius:7px;padding:8px}#sc .downlist{overflow:auto;padding:8px;max-height:calc(100% - 75px)}#sc .storegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}#sc .storegrid .cd{min-width:0}#sc .ag .agprompt{min-height:78px}
 </style><style>.vc{margin:8px 0;border:1px solid #2c2c2e;border-radius:18px;background:#141416;overflow:hidden;max-width:340px}.vc .vh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #2c2c2e;font-size:14px;color:#e5e5ea}.vc .vb{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#aeaeb2;font-size:12px}.vc .vp{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#3a3a3c;color:#fff;font-size:16px;line-height:1;padding:0;cursor:pointer}.vc .vr{flex:1;height:6px;border-radius:3px;background:#3a3a3c;position:relative;cursor:pointer;touch-action:manipulation}.vc .vr:before{content:'';position:absolute;left:0;right:0;top:-12px;bottom:-12px}.vc .vr i{display:block;height:100%;width:0;border-radius:3px;background:#fff}.vc .vt,.vc .vd{min-width:34px;font-variant-numeric:tabular-nums}.vc .vd{text-align:right}</style><style>
 #xvoice #xv-spk{position:absolute;left:36px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:68px;height:68px;border-radius:50%;border:0;background:#2c2c2e;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
 #xvoice #xv-close{top:auto;left:auto;right:36px;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:68px;height:68px;border-radius:50%;border:0;background:#ff3b30;color:#fff;font-size:0;display:grid;place-items:center;padding:0;cursor:pointer}
@@ -14882,7 +14886,7 @@ html.xpenuh #mn #ib #tx{min-height:36px!important}
 </style>
 <!-- ===== DYNAMIC ISLAND (ON/OFF): pil hitam berisi bot di atas layar, ukuran sama dengan pil musik (150px). Saklar di Pengaturan, kunci localStorage xbot_island, bawaan ON. ON: pil selalu ada (bot di dalamnya) dan jadi pil musik saat lagu diputar. OFF: pil disembunyikan, pemutar musik tampil sebagai kartu biasa. Kode lama tidak diubah. Hapus blok ini untuk membatalkan ===== -->
 <style>
-#xdi{position:fixed;z-index:9399;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;background:#000;border:1px solid #2b2b2e;box-shadow:0 4px 14px #0008;display:flex;align-items:center;justify-content:flex-start;padding:0 0 0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#xdi{position:fixed;z-index:2147483647;top:max(calc(env(safe-area-inset-top,0px) - 14px),min(calc(env(safe-area-inset-top,0px) + 6px),30px),min(calc((env(safe-area-inset-top,0px) - 54px) * 100),calc(env(safe-area-inset-top,0px) - 10px)));left:50%;transform:translateX(-50%);box-sizing:border-box;width:150px;height:38px;border-radius:20px;background:#000;border:1px solid #2b2b2e;box-shadow:0 4px 14px #0008;display:flex;align-items:center;justify-content:flex-start;padding:0 0 0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #xdi[hidden]{display:none}
 #xdi:active{transform:translateX(-50%) scale(.97)}
 #xdi svg{display:block;width:20px;height:20px}
@@ -15196,6 +15200,24 @@ window.__ISLAND={on,setOn,terap,paint:()=>{pc='';try{upd()}catch(e){}}};
 }catch(e){try{console.warn('Dynamic Island tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR DYNAMIC ISLAND ===== -->
+
+<style id="sc-winboot-style">
+#xst{z-index:2147483002!important}
+#sc .sc-winboot{background:radial-gradient(ellipse at 50% 44%,#111b2b 0%,#080b12 42%,#050608 78%);gap:0;text-shadow:none}
+#sc .sc-boot-logo{width:58px;height:58px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;transform:perspective(100px) rotateY(-8deg);animation:scLogoIn .75s cubic-bezier(.2,.8,.2,1) both}
+#sc .sc-boot-logo i{display:block;background:#60a5fa;border-radius:1px;box-shadow:0 0 18px #1688ff35}
+#sc .sc-boot-logo i:nth-child(2){background:#4b9df5}
+#sc .sc-boot-logo i:nth-child(3){background:#3989e9}
+#sc .sc-boot-logo i:nth-child(4){background:#2875d7}
+#sc .sc-boot-name{margin-top:24px;color:#eaf2ff;font:500 14px/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:.2px;opacity:0;animation:scBootText .7s .22s ease forwards}
+#sc .sc-boot-spinner{width:22px;height:22px;margin-top:44px;border:2px solid #ffffff22;border-top-color:#e8f2ff;border-radius:50%;animation:scBootSpin .9s linear infinite}
+#sc .sc-boot-caption{margin-top:16px;color:#aab5c5;font:12px "Segoe UI",system-ui,sans-serif;letter-spacing:.15px;opacity:0;animation:scBootText .6s .45s ease forwards}
+@keyframes scBootSpin{to{transform:rotate(360deg)}}
+@keyframes scLogoIn{from{opacity:0;transform:perspective(100px) rotateY(-8deg) scale(.82)}to{opacity:1;transform:perspective(100px) rotateY(-8deg) scale(1)}}
+@keyframes scBootText{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#sc .sc-boot-logo,#sc .sc-boot-name,#sc .sc-boot-caption{animation:none;opacity:1}#sc .sc-boot-spinner{animation:none;border:2px solid #ffffff66}}
+</style>
+
 <!-- ===== TITIK BIRU BOT + SEMBUNYI TOMBOL 👍👎: di gaya chat "Titik putih", pesan bot diberi titik biru seukuran titik putih pengguna; berkedip selama bot mengetik jawaban, setelah selesai tetap menyala. Tombol suka/kurang bagus di bawah jawaban disembunyikan. Hapus blok ini untuk membatalkan ===== -->
 <style>
 #ms .bm .ac button[data-a="l"],#ms .bm .ac button[data-a="d"]{display:none!important}
@@ -18496,4 +18518,378 @@ window.galeriSysFor=function(b){
 }catch(e){try{console.warn('Alat grafik tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR ALAT GRAFIK ===== -->
+<script>
+/* ===== SUPER COMPUTER (Windows 11 style) — ditambahkan ke menu (+). Hapus blok ini untuk membatalkan ===== */
+(function(){
+if(window.__SC)return;window.__SC=1;
+const D=document,$=(s,r)=>(r||D).querySelector(s),$$=(s,r)=>[...(r||D).querySelectorAll(s)];
+const H=(t,c,p,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(p)p.appendChild(e);return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({dark:1,acc:'#4cc2ff',wall:0,br:100,vol:60,wifi:1,bt:1,air:0,sav:0,night:0,rec:[]},ls.g('scS',{}));
+const sv=()=>ls.s('scS',S);
+const WALL=['linear-gradient(135deg,#0b3d91,#1a73e8 45%,#7b2ff7)','linear-gradient(160deg,#0f2027,#203a43,#2c5364)','linear-gradient(135deg,#ff512f,#dd2476)','linear-gradient(135deg,#134e5e,#71b280)','linear-gradient(135deg,#232526,#414345)','radial-gradient(circle at 30% 20%,#7f5af0,#16161a 70%)'];
+const ACC=['#4cc2ff','#0078d4','#7b61ff','#e81123','#ff8c00','#10b981','#e91e8c'];
+let R=ls.g('scFS',null)||{t:'d',c:{'Desktop':{t:'d',c:{}},'Documents':{t:'d',c:{'Selamat datang.txt':{t:'f',x:'Selamat datang di Super Computer!\nKomputer Windows mini di dalam aplikasi EdhyX.\n\nFile di sini tersimpan di perangkatmu.'}}},'Pictures':{t:'d',c:{}},'Downloads':{t:'d',c:{}},'Recycle Bin':{t:'d',c:{}}}};
+const fsv=()=>ls.s('scFS',R);
+const dirAt=p=>{let d=R;for(const k of p){d=d&&d.c&&d.c[k]}return d&&d.t==='d'?d:null};
+const uniq=(d,n)=>{if(!d.c[n])return n;const m=n.match(/^(.*?)(\.[^.]*)?$/);let i=2,x;do{x=m[1]+' ('+i++ +')'+(m[2]||'')}while(d.c[x]);return x};
+const CSS=`#sc{position:fixed;inset:0;z-index:2147483000;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--t);--acc:#4cc2ff;--bg:rgba(32,32,38,.86);--bg2:#26262c;--bg3:#34343c;--t:#fff;--t2:#b5b5bd;--ln:rgba(255,255,255,.12);--hov:rgba(255,255,255,.1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;display:flex;flex-direction:column}
+#sc.lt{--bg:rgba(243,243,247,.88);--bg2:#fbfbfd;--bg3:#e8e8ee;--t:#111;--t2:#555;--ln:rgba(0,0,0,.13);--hov:rgba(0,0,0,.07)}
+#sc *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#sc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:6px}#sc button:active{opacity:.7}
+#sc input,#sc textarea,#sc select{font:inherit;color:var(--t);background:var(--bg3);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;outline:0;user-select:text;-webkit-user-select:text;min-width:0}#sc input:focus,#sc textarea:focus{border-color:var(--acc)}
+#sc .wp{position:absolute;inset:0;background-size:cover;transition:background .4s}
+#sc .ds{position:relative;flex:1;min-height:0;overflow:hidden}
+#sc .ic{position:absolute;width:76px;text-align:center;padding:6px 2px;border-radius:6px;font-size:12px;text-shadow:0 1px 3px #000;color:#fff}#sc .ic b{display:block;font-size:34px;font-weight:400;line-height:1.2}#sc .ic.on,#sc .ic:hover{background:rgba(255,255,255,.18)}
+#sc .w{position:absolute;background:var(--bg2);border:1px solid var(--ln);border-radius:9px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:scw .18s ease-out;min-width:240px;min-height:160px}
+@keyframes scw{from{opacity:0;transform:scale(.94)}}#sc .w.mx{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0}#sc .w.sl{left:0!important;top:0!important;width:50%!important;height:100%!important}#sc .w.sr{left:50%!important;top:0!important;width:50%!important;height:100%!important}#sc .w.mn,#sc .w.hd{display:none}
+#sc .tt{display:flex;align-items:center;height:36px;flex:none;background:var(--bg);padding-left:10px;touch-action:none;cursor:default}#sc .tt span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;padding-left:6px}#sc .tt button{width:44px;height:36px;border-radius:0;font-size:15px}#sc .tt button:hover{background:var(--hov)}#sc .tt .x:hover{background:#e81123;color:#fff}
+#sc .wb{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;position:relative}#sc .rz{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;z-index:3}#sc .w.mx .rz{display:none}
+#sc .tk{height:calc(48px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);flex:none;background:var(--bg);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-top:1px solid var(--ln);display:flex;align-items:center;position:relative;z-index:50}
+#sc .tc{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 4px}#sc .tc::-webkit-scrollbar{display:none}
+#sc .tb{flex:none;width:42px;height:40px;font-size:22px;position:relative;display:flex;align-items:center;justify-content:center}#sc .tb:hover{background:var(--hov)}#sc .tb.run:after{content:"";position:absolute;bottom:2px;left:50%;width:6px;height:3px;margin-left:-3px;border-radius:2px;background:var(--t2)}#sc .tb.act:after{width:16px;margin-left:-8px;background:var(--acc)}
+#sc .tc>:first-child{margin-left:auto}#sc .tc>:last-child{margin-right:auto}@media(max-width:520px){#sc .tb.xs{display:none}#sc .ty button{padding:4px 4px;font-size:11px}#sc .tb{width:38px}}#sc .ty{display:flex;align-items:center;flex:none;padding-right:4px}#sc .ty button{padding:4px 8px;height:40px;font-size:12px;text-align:right;line-height:1.25}
+#sc .pn{position:absolute;bottom:56px;background:var(--bg);backdrop-filter:blur(40px) saturate(1.4);-webkit-backdrop-filter:blur(40px) saturate(1.4);border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:60;overflow:auto;max-height:calc(100% - 70px);animation:scp .18s ease-out}
+@keyframes scp{from{opacity:0;transform:translateY(14px)}}#sc .pn[hidden]{display:none}
+#sc #sm{left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 16px));padding:16px;animation:none}#sc #sm h4,#sc .pn h4{margin:12px 4px 6px;font-size:13px;font-weight:600}
+#sc .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#sc .gr button{padding:10px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}#sc .gr button:hover{background:var(--hov)}#sc .gr b{font-size:28px;font-weight:400}
+#sc .sf{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 6px 0;border-top:1px solid var(--ln)}
+#sc #qs{right:8px;width:min(360px,calc(100% - 16px));padding:14px}#sc .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#sc .tl button{height:62px;background:var(--bg3);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:8px}#sc .tl button.on{background:var(--acc);color:#000}#sc .tl b{font-size:20px;font-weight:400}
+#sc .sl2{display:flex;align-items:center;gap:10px;margin:14px 2px 0}#sc input[type=range]{padding:0;flex:1;accent-color:var(--acc);height:22px;background:none;border:0}
+#sc #cp{right:8px;width:min(340px,calc(100% - 16px));padding:14px}#sc .cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;margin-top:6px}#sc .cal i{font-style:normal;padding:7px 0;border-radius:50%;font-size:12px}#sc .cal i.h{color:var(--t2);font-size:11px}#sc .cal i.t{background:var(--acc);color:#000}
+#sc #wd{left:8px;width:min(380px,calc(100% - 16px));padding:14px}#sc .cd{background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:8px}
+#sc #tv{inset:0;bottom:48px;max-height:none;border-radius:0;padding:18px;background:rgba(0,0,0,.55)}#sc .tvw{display:flex;flex-wrap:wrap;gap:12px}#sc .tvw>div{width:150px;background:var(--bg2);border:1px solid var(--ln);border-radius:8px;padding:10px;font-size:12px}
+#sc .cm{position:absolute;z-index:80;background:var(--bg);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--ln);border-radius:8px;padding:4px;min-width:180px;box-shadow:0 8px 30px rgba(0,0,0,.5)}#sc .cm button{display:block;width:100%;text-align:left;padding:8px 12px}#sc .cm button:hover{background:var(--hov)}
+#sc .ov{position:absolute;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4)}#sc .dg{background:var(--bg2);border:1px solid var(--ln);border-radius:10px;padding:16px;width:min(320px,90%)}#sc .dg input{width:100%;margin:10px 0}#sc .dg .r{display:flex;gap:8px;justify-content:flex-end}#sc .dg button,#sc .bt{background:var(--bg3);padding:7px 14px}#sc .bt.p{background:var(--acc);color:#000}
+#sc .lk{position:absolute;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background-size:cover;text-shadow:0 2px 10px #0008;transition:transform .45s,opacity .45s}#sc .lk.up{transform:translateY(-100%);opacity:0}#sc .lk h1{font-size:76px;font-weight:300;margin:0}
+#sc .nt{position:absolute;inset:0;background:#000;pointer-events:none;z-index:400}#sc .nl{position:absolute;inset:0;background:#ff9a2e;mix-blend-mode:multiply;opacity:0;pointer-events:none;z-index:399;transition:opacity .3s}
+#sc .tbr{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--ln);align-items:center;flex-wrap:wrap}#sc .tbr button{padding:6px 10px;background:var(--bg3)}#sc .tbr input{flex:1;min-width:90px}
+#sc .ex{display:flex;flex:1;min-height:0}#sc .sd{width:120px;flex:none;padding:6px;border-right:1px solid var(--ln);overflow:auto}#sc .sd button{display:block;width:100%;text-align:left;padding:8px;font-size:13px}#sc .sd button:hover,#sc .sd button.on{background:var(--hov)}
+#sc .fl{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:4px;align-content:start}#sc .fl button{display:flex;flex-direction:column;align-items:center;padding:8px 2px;font-size:12px;word-break:break-all;text-align:center}#sc .fl button b{font-size:36px;font-weight:400}#sc .fl button.on{background:var(--hov);box-shadow:inset 0 0 0 1px var(--acc)}
+#sc .np{flex:1;width:100%;border:0;border-radius:0;resize:none;background:var(--bg2);font-family:Consolas,monospace;font-size:14px}
+#sc .tm{flex:1;background:#0c0c0c;color:#ddd;font:13px Consolas,monospace;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text}#sc .tm input{background:none;border:0;color:#fff;width:100%;padding:0;font:inherit}
+#sc .ca{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;flex:1}#sc .ca button{background:var(--bg3);font-size:18px;min-height:44px}#sc .ca button.o{background:var(--hov)}#sc .ca button.e{background:var(--acc);color:#000}#sc .cs{padding:14px;text-align:right;font-size:34px;min-height:68px;overflow:hidden}#sc .cs small{display:block;font-size:13px;color:var(--t2);min-height:16px}
+#sc .tmr{padding:10px;overflow:auto}#sc .tmr .cd{display:flex;align-items:center;gap:8px;justify-content:space-between}#sc .bar{height:8px;border-radius:4px;background:var(--bg3);overflow:hidden;margin:4px 0 10px}#sc .bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+#sc .st{padding:14px;overflow:auto}#sc .st h3{margin:14px 0 8px;font-size:15px}#sc .sw{display:inline-block;width:34px;height:34px;border-radius:50%;margin:3px;border:2px solid transparent}#sc .sw.on{border-color:var(--t)}#sc .wt{display:inline-block;width:64px;height:44px;border-radius:6px;margin:3px;border:2px solid transparent}#sc .wt.on{border-color:var(--acc)}
+#sc canvas{touch-action:none;background:#fff;max-width:100%}#sc video,#sc iframe{width:100%;flex:1;border:0;background:#000;min-height:0}`;
+const st=H('style',0,D.head,CSS);
+const agentStyle=H('style',0,D.head,`#sc .ag{display:flex;flex-direction:column;gap:10px;padding:12px;overflow:auto;flex:1;min-height:0}#sc .aghead{display:flex;align-items:center;gap:9px;padding:10px;background:var(--bg3);border-radius:9px}#sc .aghead b{font-size:15px}#sc .ag textarea{width:100%;min-height:86px;resize:vertical;background:var(--bg3);color:var(--t);border:1px solid var(--ln);border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text}#sc .agbtn{display:flex;gap:7px;flex-wrap:wrap}#sc .agbtn button{padding:8px 12px;background:var(--bg3)}#sc .agbtn .run{background:var(--acc);color:#071018;font-weight:650}#sc .aglog{background:#0c1118;color:#dbeafe;border:1px solid var(--ln);border-radius:8px;padding:10px;min-height:100px;max-height:190px;overflow:auto;white-space:pre-wrap;font:12px/1.55 ui-monospace,monospace;user-select:text}#sc .agstep{padding:8px 9px;border-radius:7px;background:var(--bg3);margin:5px 0;font-size:12px}#sc .agmuted{color:var(--t2);font-size:11px;line-height:1.45}#sc .aimouse{position:absolute;z-index:9999;left:0;top:0;pointer-events:none;font-size:25px;line-height:1;filter:drop-shadow(0 1px 3px #000);transform:translate3d(24px,24px,0);transition:transform .55s cubic-bezier(.2,.75,.25,1);opacity:0}#sc .aimouse.on{opacity:1}#sc .aimouse:after{content:"EdhyX AI";position:absolute;left:18px;top:16px;font:10px/1.2 system-ui;background:#111d;color:#fff;border:1px solid #ffffff44;border-radius:10px;padding:3px 6px;white-space:nowrap}`);
+
+const APPS={};let wins=[],zi=10,uid=0,curD=1,sc=null,desk,tcen,pn={},clk;
+const toast=m=>{const t=H('div',0,sc,esc(m));t.style.cssText='position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:var(--bg);padding:9px 16px;border-radius:20px;z-index:500;border:1px solid var(--ln);backdrop-filter:blur(20px)';setTimeout(()=>t.remove(),2200)};
+const ask=(ti,v,cb,noin)=>{const o=H('div','ov',sc),d=H('div','dg',o,'<b>'+esc(ti)+'</b>'+(noin?'':'<input>')+'<div class=r><button class=n>Batal</button><button class="bt p">OK</button></div>'),i=$('input',d);if(i){i.value=v||'';setTimeout(()=>i.focus(),50)}const ok=()=>{o.remove();cb(i?i.value.trim():1)};$('.p',d).onclick=ok;$('.n',d).onclick=()=>o.remove();if(i)i.onkeydown=e=>{if(e.key==='Enter')ok()}};
+const rec=n=>{S.rec=[n].concat(S.rec.filter(x=>x!==n)).slice(0,6);sv()};
+/* ===== jendela ===== */
+function openApp(id,arg){const a=APPS[id];if(!a)return;if(a.one){const w=wins.find(x=>x.app===id);if(w&&!arg){show(w);return}}
+const el=H('div','w',desk),W=desk.clientWidth,Hh=desk.clientHeight,small=W<700,n=wins.length%6;
+const w={id:++uid,app:id,el,d:curD,min:0,t:a.n};wins.push(w);
+el.style.cssText='width:'+Math.min(a.w||560,W-8)+'px;height:'+Math.min(a.h||400,Hh-8)+'px;left:'+Math.max(0,Math.min(40+n*28,W-(a.w||560)))+'px;top:'+(24+n*28)+'px';
+el.innerHTML='<div class=tt><span>'+a.i+' '+esc(a.n)+'</span><button class=m>—</button><button class=z>▢</button><button class=x>✕</button></div><div class=wb></div><div class=rz></div>';
+if(small)el.classList.add('mx');
+w.body=$('.wb',el);w.tt=$('.tt span',el);
+$('.x',el).onclick=()=>close(w);$('.m',el).onclick=()=>{w.min=1;el.classList.add('mn');tb()};$('.z',el).onclick=()=>el.classList.toggle('mx');
+el.addEventListener('pointerdown',()=>focus(w),true);
+const tt=$('.tt',el);tt.ondblclick=()=>el.classList.toggle('mx');
+tt.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;const mx=el.classList.contains('mx'),r=desk.getBoundingClientRect();let ox=e.clientX-el.offsetLeft,oy=e.clientY-el.offsetTop;
+if(mx){el.classList.remove('mx','sl','sr');ox=el.offsetWidth/2;oy=18;el.style.left=e.clientX-r.left-ox+'px';el.style.top='0px'}el.classList.remove('sl','sr');tt.setPointerCapture(e.pointerId);
+const mv=q=>{el.style.left=q.clientX-r.left-(mx?el.offsetWidth/2:ox+0)+(mx?0:r.left)+'px';el.style.top=Math.max(0,q.clientY-r.top-oy+(mx?0:r.top))+'px'};
+const up=q=>{tt.removeEventListener('pointermove',mv);tt.removeEventListener('pointerup',up);const x=q.clientX-r.left,y=q.clientY-r.top;if(y<6)el.classList.add('mx');else if(x<6)el.classList.add('sl');else if(x>desk.clientWidth-6)el.classList.add('sr')};
+tt.addEventListener('pointermove',mv);tt.addEventListener('pointerup',up)});
+$('.rz',el).addEventListener('pointerdown',e=>{e.stopPropagation();const rz=e.target,sx=e.clientX,sy=e.clientY,sw=el.offsetWidth,sh=el.offsetHeight;rz.setPointerCapture(e.pointerId);const mv=q=>{el.style.width=Math.max(240,sw+q.clientX-sx)+'px';el.style.height=Math.max(160,sh+q.clientY-sy)+'px'};const up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up)};rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up)});
+try{w.kill=a.fn(w.body,w,arg)}catch(e){w.body.textContent='Error: '+e.message}
+focus(w);hidePn();return w}
+function focus(w){if(!w)return;w.min=0;w.el.classList.remove('mn');w.el.style.zIndex=++zi;w.top=1;wins.forEach(x=>{if(x!==w)x.top=0});tb()}
+function show(w){if(w.d!==curD)setDesk(w.d);focus(w);hidePn()}
+function close(w){try{w.kill&&w.kill()}catch(e){}w.el.remove();wins=wins.filter(x=>x!==w);tb()}
+function setDesk(n){curD=n;wins.forEach(w=>w.el.classList.toggle('hd',w.d!==n));tb()}
+function tb(){wins.forEach(w=>w.el.classList.toggle('hd',w.d!==curD));if(!tcen)return;const pin=['explorer','browser','notepad','terminal','agent'];tcen.innerHTML='';
+const st=H('button','tb',tcen,'<svg width=20 height=20 viewBox="0 0 20 20"><path fill="#4cc2ff" d="M0 2.8 8.5 1.6v7.6H0zM9.6 1.5 20 0v9.2H9.6zM0 10.2h8.5v7.6L0 16.6zM9.6 10.2H20V20l-10.4-1.5z"/></svg>');st.onclick=e=>{e.stopPropagation();pan('sm')};
+H('button','tb xs',tcen,'🔍').onclick=e=>{e.stopPropagation();pan('sm');setTimeout(()=>{const i=$('#sq');i&&i.focus()},60)};
+H('button','tb',tcen,'🗔').onclick=e=>{e.stopPropagation();pan('tv')};
+H('button','tb xs',tcen,'🧩').onclick=e=>{e.stopPropagation();pan('wd')};
+const ids=pin.concat(wins.map(w=>w.app).filter((x,i,a)=>a.indexOf(x)===i&&!pin.includes(x)));
+ids.forEach(id=>{const a=APPS[id],ws=wins.filter(w=>w.app===id&&w.d===curD),b=H('button','tb'+(ws.length?' run':'')+(ws.some(w=>w.top&&!w.min)?' act':''),tcen,a.i);b.title=a.n;b.onclick=e=>{e.stopPropagation();if(!ws.length)return openApp(id);const w=ws[ws.length-1];if(w.top&&!w.min){w.min=1;w.el.classList.add('mn');w.top=0;tb()}else show(w)}});}
+/* ===== panel ===== */
+function hidePn(){$$('.pn',sc).forEach(p=>p.hidden=true)}
+function pan(id){const p=pn[id],was=!p.hidden;hidePn();if(!was){p.hidden=false;(p.up||(()=>{}))()}}
+function mk(id,html,up){const p=H('div','pn',sc,html);p.id=id;p.hidden=true;p.up=up;p.addEventListener('pointerdown',e=>e.stopPropagation());pn[id]=p;return p}
+/* ===== aplikasi ===== */
+const reg=(id,n,i,w,h,fn,one)=>APPS[id]={n,i,w,h,fn,one};
+const ICO=n=>n.endsWith('/')?'📁':/\.(png|jpe?g|gif|webp)$/i.test(n)?'🖼️':/\.(txt|md|log|json|js|css|html|csv)$/i.test(n)?'📄':'📎';
+reg('explorer','File Explorer','📁',620,420,(b,w,arg)=>{let p=arg?arg.slice():['Documents'],sel=null;b.innerHTML='<div class=tbr><button class=bk>←</button><button class=up>↑</button><input class=ad readonly><button class=nf>📁＋</button><button class=nt2>📄＋</button><button class=rn>Ubah</button><button class=dl>🗑️</button></div><div class=ex><div class=sd></div><div class=fl></div></div>';
+const sd=$('.sd',b),fl=$('.fl',b),ad=$('.ad',b);['Desktop','Documents','Pictures','Downloads','Recycle Bin'].forEach(k=>{const x=H('button',0,sd,({Desktop:'🖥️',Documents:'📄',Pictures:'🖼️',Downloads:'⬇️','Recycle Bin':'🗑️'})[k]+' '+k);x.onclick=()=>{p=[k];r()}});
+function r(){const d=dirAt(p);if(!d){p=['Documents'];return r()}sel=null;ad.value='Komputer ini › '+p.join(' › ');fl.innerHTML='';Object.keys(d.c).sort((a,b)=>(d.c[b].t==='d')-(d.c[a].t==='d')||a.localeCompare(b)).forEach(k=>{const f=d.c[k],x=H('button',0,fl,'<b>'+(f.t==='d'?'📁':ICO(k))+'</b>'+esc(k));x.onclick=()=>{if(sel===k||matchMedia('(pointer:coarse)').matches&&sel===k)return open(k);sel=k;$$('button',fl).forEach(y=>y.classList.remove('on'));x.classList.add('on')};x.ondblclick=()=>open(k)});if(!Object.keys(d.c).length)fl.innerHTML='<div style="grid-column:1/-1;color:var(--t2);padding:20px">Folder ini kosong. Ketuk file dua kali untuk membuka.</div>'}
+function open(k){const d=dirAt(p),f=d.c[k];if(f.t==='d'){p.push(k);r()}else if(/\.(png|jpe?g|gif|webp)$/i.test(k))openApp('photos',f.x);else openApp('notepad',{p:p.slice(),k})}
+$('.bk',b).onclick=$('.up',b).onclick=()=>{if(p.length>1){p.pop();r()}};
+$('.nf',b).onclick=()=>ask('Nama folder baru','Folder baru',v=>{if(!v)return;const d=dirAt(p);d.c[uniq(d,v)]={t:'d',c:{}};fsv();r()});
+$('.nt2',b).onclick=()=>ask('Nama file baru','Dokumen.txt',v=>{if(!v)return;const d=dirAt(p);d.c[uniq(d,v)]={t:'f',x:''};fsv();r()});
+$('.rn',b).onclick=()=>{if(!sel)return toast('Pilih item dulu');ask('Ganti nama',sel,v=>{const d=dirAt(p);if(!v||v===sel||d.c[v])return;d.c[v]=d.c[sel];delete d.c[sel];fsv();r()})};
+$('.dl',b).onclick=()=>{if(!sel)return toast('Pilih item dulu');const d=dirAt(p),bin=R.c['Recycle Bin'];if(p[0]==='Recycle Bin')ask('Hapus permanen "'+sel+'"?',0,()=>{delete d.c[sel];fsv();r()},1);else{bin.c[uniq(bin,sel)]=d.c[sel];delete d.c[sel];fsv();r();toast('Dipindah ke Recycle Bin')}};
+r()});
+reg('notepad','Notepad','📝',520,380,(b,w,arg)=>{let loc=arg&&arg.p?{p:arg.p,k:arg.k}:null;b.innerHTML='<div class=tbr><button class=sv>💾 Simpan</button><button class=sa>Simpan sebagai</button><button class=nw>Baru</button><span style="color:var(--t2);font-size:12px" class=in></span></div><textarea class=np spellcheck=false></textarea>';const t=$('.np',b),inf=$('.in',b);
+const lab=()=>{inf.textContent=loc?loc.k:'Tanpa judul';w.tt.textContent='📝 '+(loc?loc.k:'Tanpa judul')+' - Notepad'};
+if(loc){const f=(dirAt(loc.p)||{c:{}}).c[loc.k];t.value=f?f.x||'':'';rec(loc.k)}lab();
+const save=(p,k)=>{const d=dirAt(p);d.c[k]={t:'f',x:t.value};fsv();loc={p,k};lab();toast('Tersimpan: '+k)};
+$('.sv',b).onclick=()=>loc?save(loc.p,loc.k):$('.sa',b).click();$('.sa',b).onclick=()=>ask('Simpan di Documents sebagai',loc?loc.k:'Catatan.txt',v=>v&&save(['Documents'],v));$('.nw',b).onclick=()=>{loc=null;t.value='';lab()}});
+reg('calc','Calculator','🧮',300,440,b=>{let e='',r='';b.innerHTML='<div class=cs><small></small><span>0</span></div><div class=ca></div>';const sm=$('small',b),sp=$('span',b),g=$('.ca',b);const up=()=>{sm.textContent=r;sp.textContent=e||'0'};
+['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='].forEach(k=>{const x=H('button',/[÷×−+]/.test(k)?'o':k==='='?'e':'',g,k);x.onclick=()=>{if(k==='C'){e='';r=''}else if(k==='⌫')e=e.slice(0,-1);else if(k==='±'){e=e.startsWith('-')?e.slice(1):e?'-'+e:e}else if(k==='='){try{const s=e.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');if(!/^[0-9+\-*/().\s]+$/.test(s))throw 0;const v=Function('"use strict";return ('+s+')')();r=e+' =';e=String(+v.toFixed(10))}catch(x){r='Ekspresi tidak valid'}}else e+=k;up()}});up()});
+reg('terminal','Terminal','⌨️',600,380,(b,w)=>{let cwd=['Documents'];b.innerHTML='<div class=tm></div>';const t=$('.tm',b),log=s=>{t.insertBefore(D.createTextNode(s+'\n'),line)};const line=H('div',0,t,'<span class=pr></span><input autocapitalize=off autocomplete=off spellcheck=false>'),inp=$('input',line),pr=$('.pr',line);line.style.display='flex';
+const P=()=>'C:\\Users\\EdhyX\\'+cwd.join('\\')+'> ';const pp=()=>{pr.textContent=P();pr.style.whiteSpace='pre'};pp();
+log('Super Computer [Versi 11.0.26100]\n(c) EdhyX. Ketik "help" untuk daftar perintah.\n');
+const run=c=>{log(P()+c);const[a,...r]=c.trim().split(/\s+/),q=r.join(' '),d=dirAt(cwd),cm=a.toLowerCase();if(!cm)return;
+if(cm==='help')log('dir cd mkdir type echo del cls date time ver whoami hostname ipconfig ping tasklist taskkill start neofetch exit');
+else if(cm==='dir'||cm==='ls'){Object.keys(d.c).forEach(k=>log((d.c[k].t==='d'?'<DIR>   ':'        ')+k));log(Object.keys(d.c).length+' item')}
+else if(cm==='cd'){if(q==='..'){if(cwd.length>1)cwd.pop()}else if(d.c[q]&&d.c[q].t==='d')cwd.push(q);else if(dirAt([q]))cwd=[q];else if(q)log('Path tidak ditemukan.')}
+else if(cm==='mkdir'||cm==='md'){if(q){d.c[q]={t:'d',c:{}};fsv()}}
+else if(cm==='type'||cm==='cat'){const f=d.c[q];f&&f.t==='f'?log(f.x):log('File tidak ditemukan.')}
+else if(cm==='echo')log(q);else if(cm==='del'||cm==='rm'){if(d.c[q]){delete d.c[q];fsv()}else log('File tidak ditemukan.')}
+else if(cm==='cls'||cm==='clear'){$$('*',t).forEach(()=>0);t.childNodes.forEach(n=>{if(n!==line)n.remove()})}
+else if(cm==='date'||cm==='time')log(new Date().toLocaleString('id-ID'));else if(cm==='ver')log('Super Computer [Versi 11.0.26100]');else if(cm==='whoami')log('supercomputer\\edhyx');else if(cm==='hostname')log('SUPER-PC');
+else if(cm==='ipconfig')log('Adapter Wi-Fi:\n   Status ........ '+(S.wifi&&!S.air?'Terhubung':'Terputus')+'\n   IPv4 .......... '+(S.wifi?'192.168.1.'+(20+uid):'-'));
+else if(cm==='ping'){for(let i=0;i<4;i++)log('Balasan dari '+(q||'127.0.0.1')+': waktu='+(8+Math.random()*30|0)+'ms')}
+else if(cm==='tasklist'){wins.forEach(x=>log(('#'+x.id).padEnd(6)+x.t))}else if(cm==='taskkill'){const x=wins.find(y=>y.t.toLowerCase().includes(q.toLowerCase())||'#'+y.id===q);x?(close(x),log('Proses dihentikan.')):log('Proses tidak ditemukan.')}
+else if(cm==='start'){const k=Object.keys(APPS).find(i=>i===q.toLowerCase()||APPS[i].n.toLowerCase().includes(q.toLowerCase()));k?openApp(k):log('Aplikasi tidak ditemukan.')}
+else if(cm==='neofetch')log('  SUPER-PC\n  OS: Super Computer 11\n  CPU: '+(navigator.hardwareConcurrency||'?')+' core\n  RAM: '+(navigator.deviceMemory||'?')+' GB\n  Resolusi: '+screen.width+'x'+screen.height);
+else if(cm==='exit')close(w);else log("'"+a+"' bukan perintah yang dikenali. Ketik help.");pp();t.scrollTop=1e9};
+inp.onkeydown=e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';run(v)}};b.onclick=()=>inp.focus();setTimeout(()=>inp.focus(),80)});
+reg('taskmgr','Task Manager','📊',460,420,(b,w)=>{b.innerHTML='<div class=st></div>';const c=$('.st',b);let load=0,last=performance.now(),hist=[];const tick=setInterval(()=>{const n=performance.now(),dr=Math.max(0,n-last-1000);last=n;load=Math.min(100,Math.round(dr/10+wins.length*2+Math.random()*6));hist.push(load);if(hist.length>40)hist.shift();draw()},1000);
+const draw=()=>{const m=performance.memory,bat=window.__scB;c.innerHTML='<h3>Kinerja</h3><div class=cd>CPU ('+(navigator.hardwareConcurrency||'?')+' core): <b>'+load+'%</b><div class=bar><i style="width:'+load+'%"></i></div><svg width="100%" height=50 viewBox="0 0 40 50" preserveAspectRatio=none><polyline fill=none stroke="'+S.acc+'" stroke-width=1 points="'+hist.map((v,i)=>i+','+(50-v/2)).join(' ')+'"/></svg></div><div class=cd>Memori: <b>'+(m?(m.usedJSHeapSize/1048576|0)+' MB terpakai dari '+(m.jsHeapSizeLimit/1048576|0)+' MB':(navigator.deviceMemory||'?')+' GB (perkiraan)')+'</b><div class=bar><i style="width:'+(m?Math.min(100,m.usedJSHeapSize/m.jsHeapSizeLimit*100):30)+'%"></i></div></div><div class=cd>Baterai: <b>'+(bat?Math.round(bat.level*100)+'%'+(bat.charging?' ⚡':''):'tidak tersedia')+'</b></div><div class=cd>Jaringan: <b>'+(navigator.onLine?'Online':'Offline')+(navigator.connection?' · '+navigator.connection.effectiveType:'')+'</b></div><h3>Proses ('+wins.length+')</h3>';wins.forEach(x=>{const r=H('div','cd',c,'<span>'+APPS[x.app].i+' '+esc(x.t)+' <small style="color:var(--t2)">#'+x.id+'</small></span><button class=bt>Akhiri</button>');$('button',r).onclick=()=>{close(x);if(x===w)return}})};draw();return()=>clearInterval(tick)},1);
+reg('settings','Pengaturan','⚙️',560,440,b=>{b.innerHTML='<div class=st></div>';const c=$('.st',b);const r=()=>{c.innerHTML='<h3>Personalisasi · Tema</h3><button class="bt'+(S.dark?'':' p')+'" data-m=0>Terang</button> <button class="bt'+(S.dark?' p':'')+'" data-m=1>Gelap</button><h3>Warna aksen</h3>'+ACC.map(a=>'<span class="sw'+(S.acc===a?' on':'')+'" data-a="'+a+'" style="background:'+a+'"></span>').join('')+'<h3>Latar belakang</h3>'+WALL.map((a,i)=>'<span class="wt'+(S.wall===i?' on':'')+'" data-w='+i+' style="background:'+a+'"></span>').join('')+'<h3>Sistem</h3><div class=cd>Kecerahan <input type=range min=30 max=100 value='+S.br+' class=br></div><h3>Tentang</h3><div class=cd>Super Computer 11 · EdhyX<br>CPU: '+(navigator.hardwareConcurrency||'?')+' core · RAM: '+(navigator.deviceMemory||'?')+' GB<br>Layar: '+screen.width+'×'+screen.height+'<br>File tersimpan lokal di perangkat.</div><button class=bt data-r=1>Reset Super Computer</button>'};
+c.onclick=e=>{const t=e.target;if(t.dataset.m!=null)S.dark=+t.dataset.m;else if(t.dataset.a)S.acc=t.dataset.a;else if(t.dataset.w!=null)S.wall=+t.dataset.w;else if(t.dataset.r){ask('Hapus semua file & pengaturan Super Computer?',0,()=>{try{localStorage.removeItem('scFS');localStorage.removeItem('scS')}catch(e){}toast('Direset. Buka ulang Super Computer.');shut()},1);return}else return;sv();theme();r()};c.oninput=e=>{if(e.target.className==='br'){S.br=+e.target.value;sv();theme()}};r()},1);
+reg('paint','Paint','🎨',520,460,b=>{b.innerHTML='<div class=tbr><input type=color value="#e81123"><input type=range min=1 max=40 value=4 style="max-width:90px"><button class=er>Penghapus</button><button class=cl>Bersihkan</button><button class=sv>💾 Simpan</button></div><div style="flex:1;overflow:auto;padding:6px"><canvas width=800 height=560></canvas></div>';const cv=$('canvas',b),x=cv.getContext('2d'),col=$('input[type=color]',b),sz=$('input[type=range]',b);let er=0,dn=0;x.fillStyle='#fff';x.fillRect(0,0,800,560);x.lineCap='round';x.lineJoin='round';
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};cv.onpointerdown=e=>{dn=1;cv.setPointerCapture(e.pointerId);const[a,c]=pt(e);x.beginPath();x.moveTo(a,c);x.strokeStyle=er?'#fff':col.value;x.lineWidth=sz.value;x.lineTo(a+.1,c);x.stroke()};cv.onpointermove=e=>{if(!dn)return;const[a,c]=pt(e);x.lineTo(a,c);x.stroke()};cv.onpointerup=()=>dn=0;
+$('.er',b).onclick=e=>{er=!er;e.target.style.background=er?'var(--acc)':''};$('.cl',b).onclick=()=>{x.fillStyle='#fff';x.fillRect(0,0,800,560)};$('.sv',b).onclick=()=>ask('Simpan ke Pictures sebagai','Gambar.png',v=>{if(!v)return;const d=R.c.Pictures;d.c[uniq(d,v)]={t:'f',x:cv.toDataURL('image/png')};fsv();toast('Tersimpan di Pictures')})});
+reg('photos','Foto','🖼️',480,380,(b,w,src)=>{const pics=Object.entries(R.c.Pictures.c).filter(([k,f])=>f.t==='f'&&String(f.x).startsWith('data:image'));b.innerHTML='<div style="flex:1;display:flex;align-items:center;justify-content:center;background:#000;overflow:auto">'+(src?'<img style="max-width:100%;max-height:100%" src="'+src+'">':'<span style="color:#aaa">Belum ada foto. Gambar dari Paint atau Kamera akan muncul di Pictures.</span>')+'</div>';if(!src&&pics.length){$('div',b).innerHTML='<div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;width:100%">'+pics.map(([k,f])=>'<img style="width:110px;height:80px;object-fit:cover" src="'+f.x+'">').join('')+'</div>'}});
+reg('camera','Kamera','📷',420,420,(b,w)=>{b.innerHTML='<video autoplay playsinline muted></video><div class=tbr style="justify-content:center"><button class="bt p">📸 Ambil foto</button></div>';const v=$('video',b);let s;navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:true}).then(m=>{s=m;v.srcObject=m}).catch(()=>toast('Izin kamera ditolak')):toast('Kamera tidak didukung');$('button',b).onclick=()=>{if(!v.videoWidth)return;const c=H('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const d=R.c.Pictures;d.c[uniq(d,'Foto.jpg')]={t:'f',x:c.toDataURL('image/jpeg',.85)};fsv();toast('Tersimpan di Pictures')};return()=>s&&s.getTracks().forEach(t=>t.stop())},1);
+reg('browser','Browser','🌐',620,440,b=>{b.innerHTML='<div class=tbr><input placeholder="Cari atau ketik alamat web" class=u><button class=go>Buka</button><button class=ex2>↗ Tab baru</button></div><div style="padding:20px;color:var(--t2)" class=nt3>Ketik alamat lalu Buka. Sebagian situs (Google, YouTube, dll) menolak ditampilkan di dalam bingkai — pakai ↗ Tab baru.</div>';const u=$('.u',b),url=()=>{let v=u.value.trim();if(!v)return'';return/^https?:\/\//.test(v)?v:/\.\w{2,}/.test(v)&&!/\s/.test(v)?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v)};
+$('.go',b).onclick=()=>{const v=url();if(!v)return;let f=$('iframe',b);if(!f){$('.nt3',b).remove();f=H('iframe',0,b)}f.src=v};u.onkeydown=e=>{if(e.key==='Enter')$('.go',b).click()};$('.ex2',b).onclick=()=>{const v=url();v&&window.open(v,'_blank')}});
+/* ===== EDHYX AGENT: automasi terbatas di desktop virtual ===== */
+let agentMouseEl=null,agentRunId=0;
+function moveAgentMouse(x,y){
+ if(!desk)return;
+ if(!agentMouseEl||!agentMouseEl.isConnected)agentMouseEl=H('div','aimouse',desk,'🖱️');
+ agentMouseEl.classList.add('on');
+ const r=desk.getBoundingClientRect();
+ const px=Math.max(8,Math.min(r.width-30,x==null?r.width*.55:x));
+ const py=Math.max(8,Math.min(r.height-30,y==null?r.height*.48:y));
+ agentMouseEl.style.transform='translate3d('+px+'px,'+py+'px,0)';
+}
+const agentAliases={word:['word','dokumen word'],sheets:['excel','spreadsheet','lembar kerja'],slides:['powerpoint','presentasi','slide'],calendar:['kalender'],downloads:['unduhan','downloads'],store:['store','toko aplikasi'],browser:['browser','peramban'],explorer:['file explorer','explorer','berkas','file'],notepad:['notepad','catatan'],terminal:['terminal'],calc:['calculator','kalkulator'],paint:['paint'],photos:['foto','photos'],camera:['kamera','camera'],clock:['jam','clock'],taskmgr:['task manager','taskmgr'],settings:['pengaturan','settings'],about:['this pc','tentang pc']};
+reg('agent','EdhyX Agent AI','🤖',640,540,(b,w)=>{
+ b.innerHTML='<div class=ag><div class=aghead><span style="font-size:32px">🤖</span><div><b>EdhyX Autonomous Agent</b><div class=agmuted>Mouse AI · Browser · File · Coding · Terminal · Dokumen · Research</div></div><span style="margin-left:auto;font-size:11px;color:var(--t2)" class=agstate>Siap</span></div><div><b style="font-size:13px">Instruksi pekerjaan</b><textarea class=agprompt placeholder="Contoh: buat dokumen Catatan.txt isi Rencana proyek EdhyX\nContoh: buka browser\nContoh: cari berita AI terbaru"></textarea></div><div class=agbtn><button class="run">▶ Jalankan tugas</button><button class=stop>■ Hentikan</button><button class=clear>Hapus log</button></div><div><b style="font-size:13px">Langkah kerja</b><div class=agsteps><div class=agmuted>Belum ada tugas.</div></div></div><div><b style="font-size:13px">Log aktivitas</b><div class=aglog>EdhyX Agent siap. Berikan instruksi untuk memulai.\n</div></div><div class=agmuted>Mode saat ini menjalankan aksi lokal pada Super Computer virtual. Mouse yang terlihat adalah kursor simulasi. Browser dapat membuka halaman, tetapi tidak dapat membaca atau mengklik isi situs lintas-domain secara otomatis. Terminal hanya menjalankan perintah virtual yang diizinkan. Koneksi model AI/backend Cloudflare belum dikonfigurasi di modul ini.</div></div>';
+ const prompt=$('.agprompt',b),log=$('.aglog',b),steps=$('.agsteps',b),state=$('.agstate',b),run=$('.run',b);let stopped=false,busy=false;
+ const say=t=>{log.textContent+=(t+'\n');log.scrollTop=log.scrollHeight};
+ const setSteps=a=>{steps.innerHTML='';a.forEach((x,i)=>H('div','agstep',steps,(i+1)+'. '+esc(x)))};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const mouse=async()=>{moveAgentMouse(desk.clientWidth*.43,desk.clientHeight*.3);await wait(300);moveAgentMouse(desk.clientWidth*.6,desk.clientHeight*.48);await wait(300)};
+ const appFor=q=>{q=q.toLowerCase();for(const [id,names] of Object.entries(agentAliases))if(names.some(n=>q.includes(n)))return id;return null};
+ const execute=async()=>{
+  if(busy)return;const raw=prompt.value.trim();if(!raw){toast('Tulis instruksi terlebih dahulu');return}
+  busy=true;stopped=false;const runId=++agentRunId;run.disabled=true;state.textContent='Menganalisis';log.textContent='';steps.innerHTML='';
+  const check=()=>{if(stopped||runId!==agentRunId)throw new Error('Tugas dihentikan')};
+  const doStep=async(label,fn)=>{check();H('div','agstep',steps,(steps.children.length+1)+'. '+esc(label));say('▶ '+label);state.textContent=label;await mouse();check();const out=await fn();say('✓ '+(out||label));await wait(250);check()};
+  try{
+   let m;
+   const openId=appFor(raw.replace(/^(buka|jalankan|open)\s+/i,''));
+   if(/^(buka|jalankan|open)\s+/i.test(raw)&&openId){
+    setSteps(['Gerakkan mouse ke desktop','Buka aplikasi '+APPS[openId].n]);
+    await doStep('Menggerakkan mouse ke area aplikasi',async()=> 'Kursor AI bergerak');
+    await doStep('Membuka '+APPS[openId].n,async()=>{openApp(openId);return APPS[openId].n+' terbuka di desktop virtual'});
+   }else if((m=raw.match(/^(?:buat|bikin)\s+(?:folder)\s+(.+)$/i))){
+    const name=m[1].trim().slice(0,80);if(!name)throw new Error('Nama folder kosong');
+    await doStep('Membuat folder '+name,async()=>{const d=R.c.Documents;d.c[uniq(d,name)]={t:'d',c:{}};fsv();return 'Folder tersimpan di Documents/'+name});
+    openApp('explorer',['Documents']);
+   }else if((m=raw.match(/^(?:buat|bikin|tulis)\s+(?:dokumen|file|catatan)\s+(.+?)(?:\s+isi\s+([\s\S]+))?$/i))){
+    let name=m[1].trim().replace(/[\\/:*?"<>|]/g,'_').slice(0,80);if(!/\.[a-z0-9]{1,8}$/i.test(name))name+='.txt';const content=(m[2]||'Dokumen dibuat oleh EdhyX Agent AI.').trim().slice(0,50000);
+    await doStep('Menyimpan dokumen '+name,async()=>{const d=R.c.Documents;d.c[uniq(d,name)]={t:'f',x:content};fsv();return 'Dokumen tersimpan di Documents'});
+    await doStep('Membuka dokumen di Notepad',async()=>{openApp('notepad',{p:['Documents'],k:name});return 'Notepad dibuka'});
+   }else if((m=raw.match(/^(?:baca|bacakan|tampilkan)\s+(?:file|dokumen)\s+(.+)$/i))){
+    const name=m[1].trim();await doStep('Membaca '+name,async()=>{const f=R.c.Documents.c[name]||R.c.Desktop.c[name];if(!f||f.t!=='f')throw new Error('File tidak ditemukan di Documents atau Desktop');say(String(f.x||'').slice(0,4000));return 'Isi file ditampilkan pada log'});
+   }else if((m=raw.match(/^(?:cari|riset|telusuri)\s+([\s\S]+)$/i))){
+    const q=m[1].trim();await doStep('Membuka browser untuk pencarian: '+q,async()=>{const x=openApp('browser');if(!x)throw new Error('Browser gagal dibuka');const u=$('.u',x.body);u.value='https://duckduckgo.com/?q='+encodeURIComponent(q);$('.go',x.body).click();return 'Halaman pencarian dibuka. Baca hasilnya di jendela Browser'});
+   }else if((m=raw.match(/^(?:jalankan perintah|terminal)\s+(.+)$/i))){
+    const cmd=m[1].trim();const first=cmd.split(/\s+/)[0].toLowerCase();const allowed=['help','dir','ls','date','time','ver','whoami','hostname','ipconfig','neofetch','cls','clear'];if(!allowed.includes(first))throw new Error('Perintah ini belum diizinkan oleh Agent AI. Gunakan: '+allowed.join(', '));
+    await doStep('Menjalankan perintah virtual: '+cmd,async()=>{const x=openApp('terminal');const inp=$('input',x.body);inp.value=cmd;inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));return 'Perintah diproses di Terminal virtual'});
+   }else if((m=raw.match(/^(?:buat kode|simpan kode)\s+([\w.-]+)\s+isi\s+([\s\S]+)$/i))){
+    let name=m[1];if(!/\.(html|css|js|json|py|txt)$/i.test(name))name+='.js';const code=m[2].slice(0,50000);
+    await doStep('Menyimpan file kode '+name,async()=>{R.c.Documents.c[uniq(R.c.Documents,name)]={t:'f',x:code};fsv();return 'Kode tersimpan di Documents'});
+    await doStep('Membuka kode di Notepad',async()=>{openApp('notepad',{p:['Documents'],k:name});return 'File kode dibuka'});
+   }else{
+    throw new Error('Instruksi belum dikenali. Contoh: “buka browser”, “cari berita AI terbaru”, “buat dokumen Catatan.txt isi Halo EdhyX”, “buat folder Proyek”, atau “terminal help”.');
+   }
+   state.textContent='Selesai';say('✓ Tugas selesai.');
+  }catch(e){state.textContent=stopped?'Dihentikan':'Perlu perhatian';say('⚠ '+(e.message||e));}
+  finally{busy=false;run.disabled=false;}
+ };
+ run.onclick=execute;
+ $('.stop',b).onclick=()=>{stopped=true;agentRunId++;busy=false;run.disabled=false;state.textContent='Menghentikan…';say('■ Permintaan berhenti diterima')};
+ $('.clear',b).onclick=()=>{log.textContent='Log dibersihkan.\n';steps.innerHTML='<div class=agmuted>Belum ada tugas.</div>';state.textContent='Siap'};
+ prompt.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')execute()};
+});
+reg('clock','Jam','⏰',340,420,(b,w)=>{b.innerHTML='<div class=tmr><div class=cd><span>⏱️ Stopwatch</span><b class=sw>00:00.0</b></div><div style="display:flex;gap:6px;margin-bottom:14px"><button class="bt p a">Mulai</button><button class="bt b">Reset</button></div><div class=cd><span>⏳ Timer (menit)</span><input type=number value=1 min=1 style="width:70px" class=m><b class=tm2>00:00</b></div><button class="bt p c">Mulai timer</button></div>';let t0=0,el=0,on=0,sw=$('.sw',b),tm=0,tid;const f=ms=>{const s=ms/1000;return String(s/60|0).padStart(2,'0')+':'+(s%60).toFixed(1).padStart(4,'0')};const i1=setInterval(()=>{if(on)el=Date.now()-t0;sw.textContent=f(el);if(tm){const r=tm-Date.now();if(r<=0){tm=0;toast('⏰ Timer selesai!');try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}}$('.tm2',b).textContent=tm?f(r).slice(0,5):'00:00'}},100);
+$('.a',b).onclick=e=>{on=!on;if(on)t0=Date.now()-el;e.target.textContent=on?'Jeda':'Lanjut'};$('.b',b).onclick=()=>{on=0;el=0;$('.a',b).textContent='Mulai'};$('.c',b).onclick=()=>{tm=Date.now()+(+$('.m',b).value||1)*60000};return()=>clearInterval(i1)});
+reg('about','Tentang PC','💻',380,320,b=>{b.innerHTML='<div class=st style="text-align:center"><div style="font-size:60px">💻</div><h3>Super Computer</h3><div class=cd style="text-align:left">Edisi: Super Computer 11 Pro<br>Prosesor: '+(navigator.hardwareConcurrency||'?')+' core<br>RAM: '+(navigator.deviceMemory||'?')+' GB<br>Sistem: '+esc(navigator.platform||'Web')+'<br>Layar: '+screen.width+'×'+screen.height+'</div></div>'});
+
+/* ===== APLIKASI TAMBAHAN: Office, kalender, unduhan, media, dan katalog ===== */
+reg('word','Word','📘',680,520,(b,w,arg)=>{
+ let loc=arg&&arg.p?{p:arg.p,k:arg.k}:null;
+ b.innerHTML='<div class=tbr><button class=sv>💾 Simpan</button><button class=sa>Simpan sebagai</button><button class=nw>Baru</button><button class=bold><b>B</b></button><button class=italic><i>I</i></button><button class=ul><u>U</u></button><span class=in style="margin-left:auto"></span></div><input class=title placeholder="Judul dokumen" style="margin:6px;width:calc(100% - 12px)"><textarea class=doc spellcheck=true placeholder="Mulai menulis dokumen..."></textarea>';
+ const t=$('.doc',b),title=$('.title',b),inf=$('.in',b);
+ const lab=()=>{inf.textContent=loc?loc.k:'Dokumen baru';w.tt.textContent='📘 '+(loc?loc.k:'Word')};
+ if(loc){const f=(dirAt(loc.p)||{c:{}}).c[loc.k];if(f){t.value=f.x||'';title.value=loc.k.replace(/\.[^.]+$/,'')}rec(loc.k)}
+ const save=(p,k)=>{const d=dirAt(p);d.c[k]={t:'f',x:t.value};fsv();loc={p,k};lab();toast('Dokumen disimpan: '+k)};
+ $('.sv',b).onclick=()=>loc?save(loc.p,loc.k):$('.sa',b).click();
+ $('.sa',b).onclick=()=>ask('Simpan dokumen di Documents',title.value||'Dokumen.doc',v=>{if(v)save(['Documents'],/\.[a-z0-9]+$/i.test(v)?v:v+'.doc')});
+ $('.nw',b).onclick=()=>{loc=null;t.value='';title.value='';lab()};
+ $('.bold',b).onclick=()=>{const a=t.selectionStart,z=t.selectionEnd;if(a!==z){t.setRangeText('**'+t.value.slice(a,z)+'**',a,z,'select')}t.focus()};
+ $('.italic',b).onclick=()=>{const a=t.selectionStart,z=t.selectionEnd;if(a!==z)t.setRangeText('*'+t.value.slice(a,z)+'*',a,z,'select');t.focus()};
+ $('.ul',b).onclick=()=>{const a=t.selectionStart,z=t.selectionEnd;if(a!==z)t.setRangeText('<u>'+t.value.slice(a,z)+'</u>',a,z,'select');t.focus()};
+ lab();
+});
+reg('sheets','Excel','📊',700,500,(b,w)=>{
+ b.innerHTML='<div class=tbr><button class=sv>💾 Simpan</button><button class=add>＋ Baris</button><button class=calc>Σ Hitung</button><span class=msg style="margin-left:auto"></span></div><div class=sheetwrap><table class=sheet><thead><tr><th></th>'+['A','B','C','D','E','F'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class=sheetnote>Masukkan angka atau teks. Rumus sederhana: =SUM(A1:A5), =A1+B1, =AVERAGE(B1:B5)</div>';
+ const body=$('tbody',b);let rows=12,vals={};
+ const cell=(r,c)=>vals[r+','+c]||'';
+ const render=()=>{body.innerHTML='';for(let r=1;r<=rows;r++){const tr=H('tr',0,body);H('th',0,tr,String(r));for(let c=0;c<6;c++){const td=H('td',0,tr),inp=H('input',0,td);inp.value=cell(r,c);inp.dataset.r=r;inp.dataset.c=c;inp.setAttribute('aria-label','Sel '+String.fromCharCode(65+c)+r);inp.oninput=()=>{vals[r+','+c]=inp.value};}}};
+ const value=(r,c)=>{let v=cell(r,c);if(!v.startsWith('='))return isFinite(+v)&&v.trim()!==''?+v:v;let ex=v.slice(1).trim();let m=ex.match(/^SUM\(([A-F])(\d+):([A-F])(\d+)\)$/i);if(m){let c1=m[1].toUpperCase().charCodeAt(0)-65,c2=m[3].toUpperCase().charCodeAt(0)-65,total=0;for(let rr=+m[2];rr<=+m[4];rr++)for(let cc=c1;cc<=c2;cc++)total+=+cell(rr,cc)||0;return total}m=ex.match(/^AVERAGE\(([A-F])(\d+):([A-F])(\d+)\)$/i);if(m){let c1=m[1].toUpperCase().charCodeAt(0)-65,c2=m[3].toUpperCase().charCodeAt(0)-65,a=[];for(let rr=+m[2];rr<=+m[4];rr++)for(let cc=c1;cc<=c2;cc++)a.push(+cell(rr,cc)||0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}m=ex.match(/^([A-F])(\d+)\s*([+\-*/])\s*([A-F])(\d+)$/i);if(m){let x=+cell(+m[2],m[1].toUpperCase().charCodeAt(0)-65)||0,y=+cell(+m[5],m[4].toUpperCase().charCodeAt(0)-65)||0;return m[3]==='+'?x+y:m[3]==='-'?x-y:m[3]==='*'?x*y:y?x/y:'Error'}return 'Rumus tidak dikenal'};
+ $('.add',b).onclick=()=>{rows=Math.min(100,rows+1);render()};
+ $('.calc',b).onclick=()=>{let results=[];$$('input',body).forEach(i=>{const r=+i.dataset.r,c=+i.dataset.c,v=cell(r,c);if(v.startsWith('=')){const out=value(r,c);i.title='Hasil: '+out;results.push(String.fromCharCode(65+c)+r+' = '+out)}});$('.msg',b).textContent=results.length?results.join(' · '):'Tidak ada rumus';};
+ $('.sv',b).onclick=()=>{const data={rows,values:vals};ask('Nama spreadsheet','Lembar-kerja.json',name=>{if(!name)return;R.c.Documents.c[uniq(R.c.Documents,name)]={t:'f',x:JSON.stringify(data,null,2)};fsv();toast('Spreadsheet tersimpan di Documents')})};
+ render();
+});
+reg('slides','PowerPoint','🟠',680,500,(b,w)=>{
+ let pages=['Judul presentasi\nSubjudul','Agenda\n- Poin pertama\n- Poin kedua'];let idx=0;
+ b.innerHTML='<div class=tbr><button class=prev>←</button><span class=counter></span><button class=next>→</button><button class=add>＋ Slide</button><button class=del>Hapus</button><button class=save>💾 Simpan</button></div><div class=slidearea><div class=slideview></div><textarea class=slideedit></textarea></div>';
+ const view=$('.slideview',b),edit=$('.slideedit',b),counter=$('.counter',b);
+ const draw=()=>{edit.value=pages[idx]||'';counter.textContent='Slide '+(idx+1)+' / '+pages.length;view.textContent=pages[idx];};
+ const sync=()=>{pages[idx]=edit.value;view.textContent=edit.value};
+ edit.oninput=sync;$('.prev',b).onclick=()=>{sync();idx=Math.max(0,idx-1);draw()};$('.next',b).onclick=()=>{sync();idx=Math.min(pages.length-1,idx+1);draw()};$('.add',b).onclick=()=>{sync();pages.push('Slide baru\nTambahkan isi di sini');idx=pages.length-1;draw()};$('.del',b).onclick=()=>{if(pages.length===1){pages[0]='';draw();return}pages.splice(idx,1);idx=Math.min(idx,pages.length-1);draw()};$('.save',b).onclick=()=>{sync();ask('Simpan presentasi','Presentasi.json',n=>{if(!n)return;R.c.Documents.c[uniq(R.c.Documents,n)]={t:'f',x:JSON.stringify({slides:pages},null,2)};fsv();toast('Presentasi tersimpan')})};draw();
+});
+reg('calendar','Kalender','📅',420,460,(b)=>{
+ const key='scCalendarNotes';let notes={};try{notes=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+ let d=new Date(),y=d.getFullYear(),m=d.getMonth(),sel=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ b.innerHTML='<div class=tbr><button class=prev>‹</button><b class=month></b><button class=next>›</button></div><div class=calgrid></div><div class=cd><b class=chosen></b><textarea class=note rows=3 placeholder="Catatan untuk tanggal ini"></textarea><button class=save>💾 Simpan catatan</button></div>';
+ const grid=$('.calgrid',b),month=$('.month',b),note=$('.note',b);
+ const draw=()=>{month.textContent=new Date(y,m,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});grid.innerHTML='';['Min','Sen','Sel','Rab','Kam','Jum','Sab'].forEach(x=>H('span','dayhead',grid,x));let first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++)H('span','',grid,'');for(let i=1;i<=n;i++){let k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(i).padStart(2,'0'),x=H('button','day'+(k===sel?' selected':''),grid,String(i));if(notes[k])x.classList.add('hasnote');x.onclick=()=>{sel=k;showNote();draw()}}};
+ const showNote=()=>{$('.chosen',b).textContent=new Date(sel+'T12:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});note.value=notes[sel]||''};
+ $('.prev',b).onclick=()=>{m--;if(m<0){m=11;y--}draw()};$('.next',b).onclick=()=>{m++;if(m>11){m=0;y++}draw()};$('.save',b).onclick=()=>{notes[sel]=note.value;localStorage.setItem(key,JSON.stringify(notes));toast('Catatan kalender disimpan')};draw();showNote();
+});
+reg('downloads','Unduhan','⬇️',520,420,(b)=>{
+ b.innerHTML='<div class=tbr><button class=refresh>↻ Segarkan</button><span>File unduhan lokal</span></div><div class=downlist></div><div class=sheetnote>Unduhan yang dibuat di Super Computer tersimpan pada folder Downloads virtual.</div>';
+ const list=$('.downlist',b),draw=()=>{list.innerHTML='';const d=R.c.Downloads;if(!d||!Object.keys(d.c).length){list.textContent='Belum ada file di Downloads.';return}Object.entries(d.c).forEach(([n,f])=>{const row=H('div','cd',list,'<b>'+ICO(n)+' '+esc(n)+'</b><div></div>');const act=row.lastElementChild;H('button','bt',act,'Buka').onclick=()=>f.t==='d'?openApp('explorer',['Downloads',n]):openApp('notepad',{p:['Downloads'],k:n});H('button','bt',act,'Hapus').onclick=()=>{delete d.c[n];fsv();draw()}})};
+ $('.refresh',b).onclick=draw;draw();
+});
+reg('store','Microsoft Store','🛍️',520,460,(b)=>{
+ const items=[['word','📘','Word','Editor dokumen teks'],['sheets','📊','Excel','Lembar kerja dan rumus dasar'],['slides','🟠','PowerPoint','Membuat slide presentasi'],['calendar','📅','Kalender','Kalender dan catatan tanggal'],['downloads','⬇️','Unduhan','Kelola unduhan virtual'],['agent','🤖','EdhyX Agent AI','Otomasi tugas di desktop virtual']];
+ b.innerHTML='<div class=st><h3>Aplikasi EdhyX</h3><p class=sheetnote>Semua aplikasi tersedia secara lokal di Super Computer.</p><div class=storegrid></div></div>';
+ const g=$('.storegrid',b);items.forEach(([id,ic,n,desc])=>{const card=H('div','cd',g,'<div style="font-size:28px">'+ic+'</div><b>'+n+'</b><p>'+desc+'</p><button class=bt>Buka</button>');$('button',card).onclick=()=>openApp(id)});
+});
+
+const LIST=['explorer','browser','notepad','word','sheets','slides','downloads','calendar','store','terminal','agent','calc','paint','photos','camera','clock','taskmgr','settings','about'];
+/* ===== panel isi ===== */
+function theme(){sc.classList.toggle('lt',!S.dark);sc.style.setProperty('--acc',S.acc);$('.wp',sc).style.background=WALL[S.wall];$('.nt',sc).style.opacity=1-S.br/100;$('.nl',sc).style.opacity=S.night?.35:0;const l=$('.lk',sc);if(l)l.style.background=WALL[S.wall]}
+function clockTxt(){const d=new Date();clk.innerHTML=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'<br>'+d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});const l=$('.lk h1',sc);if(l){l.textContent=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});$('.lk p',sc).textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}}
+function build(){sc=H('div',0,D.body);sc.id='sc';sc.innerHTML='<div class=wp></div><div class=ds></div><div class=tk><div class=tc></div><div class=ty><button class=ts>📶 🔊 🔋</button><button class=tclk></button></div></div><div class=nl></div><div class=nt></div>';desk=$('.ds',sc);tcen=$('.tc',sc);clk=$('.tclk',sc);
+const ic=[['This PC','💻','about'],['Recycle Bin','🗑️','bin'],['Notepad','📝','notepad'],['Browser','🌐','browser'],['Terminal','⌨️','terminal'],['EdhyX Agent','🤖','agent'],['Paint','🎨','paint']];ic.forEach((a,i)=>{const e=H('div','ic',desk,'<b>'+a[1]+'</b>'+a[0]);e.style.left='6px';e.style.top=6+i*82+'px';let tm=0;e.onclick=ev=>{ev.stopPropagation();hidePn();$$('.ic',desk).forEach(x=>x.classList.remove('on'));e.classList.add('on');const n=Date.now();if(n-tm<450||matchMedia('(pointer:coarse)').matches){a[2]==='bin'?openApp('explorer',['Recycle Bin']):openApp(a[2])}tm=n}});
+desk.addEventListener('pointerdown',e=>{if(e.target===desk||e.target.classList.contains('ic')){hidePn();$$('.cm',sc).forEach(x=>x.remove())}});
+desk.addEventListener('contextmenu',e=>{if(e.target!==desk)return;e.preventDefault();const m=H('div','cm',sc);const r=sc.getBoundingClientRect();m.style.left=Math.min(e.clientX,r.width-190)+'px';m.style.top=Math.min(e.clientY,r.height-200)+'px';[['🔄 Segarkan',()=>tb()],['📁 Folder baru',()=>{const d=R.c.Desktop;d.c[uniq(d,'Folder baru')]={t:'d',c:{}};fsv();toast('Dibuat di Desktop')}],['🎨 Personalisasi',()=>openApp('settings')],['📊 Task Manager',()=>openApp('taskmgr')]].forEach(a=>{const b=H('button',0,m,a[0]);b.onclick=()=>{m.remove();a[1]()}})});
+let lp;desk.addEventListener('pointerdown',e=>{if(e.target!==desk)return;lp=setTimeout(()=>desk.dispatchEvent(new MouseEvent('contextmenu',{clientX:e.clientX,clientY:e.clientY,bubbles:true,cancelable:true})),650)});['pointerup','pointermove'].forEach(v=>desk.addEventListener(v,()=>clearTimeout(lp)));
+/* start */
+mk('sm','<input id=sq placeholder="Ketik untuk mencari aplikasi, web, atau perintah" style="width:100%"><h4>Disematkan</h4><div class=gr id=sg></div><h4>Direkomendasikan</h4><div id=sr style="font-size:13px"></div><div class=sf><span>👤 EdhyX</span><span><button class=bt id=lkb>🔒</button> <button class=bt id=rsb>🔄</button> <button class=bt id=pwb>⏻</button></span></div>',()=>{const q=$('#sq');q.value='';fil('');$('#sr').innerHTML=S.rec.length?S.rec.map(x=>'<div style="padding:6px">📄 '+esc(x)+'</div>').join(''):'<div style="color:var(--t2);padding:6px">Belum ada file terbaru.</div>'});
+const fil=q=>{const g=$('#sg');g.innerHTML='';LIST.filter(i=>APPS[i].n.toLowerCase().includes(q.toLowerCase())).forEach(i=>{const b=H('button',0,g,'<b>'+APPS[i].i+'</b>'+esc(APPS[i].n));b.onclick=()=>openApp(i)})};
+$('#sq').oninput=e=>fil(e.target.value);$('#sq').onkeydown=e=>{if(e.key!=='Enter')return;const q=e.target.value.trim(),k=LIST.find(i=>APPS[i].n.toLowerCase().includes(q.toLowerCase()));if(k)openApp(k);else if(q){const w=openApp('browser');if(w){$('.u',w.body).value=q;$('.go',w.body).click()}}};
+$('#lkb').onclick=lock;$('#rsb').onclick=()=>{shut(1)};$('#pwb').onclick=()=>shut();
+/* quick settings */
+mk('qs','<div class=tl></div><div class=sl2>☀️<input type=range min=30 max=100 id=qb></div><div class=sl2>🔊<input type=range min=0 max=100 id=qv></div><div class=sl2 id=qbat>🔋 …</div>',()=>{const t=$('#qs .tl');t.innerHTML='';[['wifi','📶','Wi-Fi'],['bt','🔵','Bluetooth'],['air','✈️','Mode pesawat'],['sav','🔋','Hemat baterai'],['night','🌙','Cahaya malam'],['dark','🌓','Mode gelap']].forEach(a=>{const b=H('button',S[a[0]]?'on':'',t,'<b>'+a[1]+'</b>'+a[2]);b.onclick=()=>{S[a[0]]=S[a[0]]?0:1;if(a[0]==='air'&&S.air){S.wifi=0;S.bt=0}sv();theme();$('#qs').up()}});$('#qb').value=S.br;$('#qv').value=S.vol});
+$('#qb').oninput=e=>{S.br=+e.target.value;sv();theme()};$('#qv').oninput=e=>{S.vol=+e.target.value;sv()};
+/* calendar */
+mk('cp','',()=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();$('#cp').innerHTML='<div class=cd style="font-size:26px">'+d.toLocaleTimeString('id-ID')+'<br><small style="font-size:13px;color:var(--t2)">'+d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</small></div><h4>'+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</h4><div class=cal>'+['M','S','S','R','K','J','S'].map(x=>'<i class=h>'+x+'</i>').join('')+'<i></i>'.repeat(f)+Array.from({length:n},(_,i)=>'<i'+(i+1===d.getDate()?' class=t':'')+'>'+(i+1)+'</i>').join('')+'</div><h4>Notifikasi</h4><div class=cd style="font-size:13px">🖥️ Selamat datang di Super Computer</div>'});
+/* widgets */
+mk('wd','',()=>{const d=new Date();$('#wd').innerHTML='<div class=cd><div style="font-size:30px">🕒 '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</div>'+d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+'</div><div class=cd>🔋 Baterai: '+(window.__scB?Math.round(window.__scB.level*100)+'%':'n/a')+'<br>🧠 Core CPU: '+(navigator.hardwareConcurrency||'?')+' · RAM '+(navigator.deviceMemory||'?')+' GB<br>📶 '+(navigator.onLine?'Online':'Offline')+'</div><div class=cd>📝 Catatan cepat<textarea id=wq rows=3 style="width:100%;margin-top:6px" placeholder="Tulis sesuatu...">'+esc(ls.g('scQ',''))+'</textarea></div>';$('#wq').oninput=e=>ls.s('scQ',e.target.value)});
+/* task view */
+mk('tv','',()=>{const p=$('#tv');p.innerHTML='<h4>Desktop</h4><div style="display:flex;gap:8px;margin-bottom:12px"></div><h4>Jendela</h4><div class=tvw></div>';const r=p.firstElementChild.nextElementSibling;const n=Math.max(3,...wins.map(w=>w.d),curD);for(let i=1;i<=n;i++){const b=H('button','bt'+(i===curD?' p':''),r,'Desktop '+i);b.onclick=()=>{setDesk(i);hidePn()}}H('button','bt',r,'＋').onclick=()=>{setDesk(n+1);hidePn()};const v=$('.tvw',p);wins.filter(w=>w.d===curD).forEach(w=>{const c=H('div',0,v,'<div style="font-size:30px">'+APPS[w.app].i+'</div><b>'+esc(w.t)+'</b><br><button class=bt>Buka</button> <button class=bt>Tutup</button>');const bs=$$('button',c);bs[0].onclick=()=>show(w);bs[1].onclick=()=>{close(w);$('#tv').up()}});if(!v.children.length)v.innerHTML='<span style="color:var(--t2)">Tidak ada jendela di desktop ini.</span>'});
+$('.ts',sc).onclick=e=>{e.stopPropagation();pan('qs')};clk.onclick=e=>{e.stopPropagation();pan('cp')};
+sc.addEventListener('pointerdown',e=>{if(!e.target.closest('.pn,.tk'))hidePn()});
+/* kunci layar */
+tb();theme();clockTxt();setInterval(()=>{if(sc)clockTxt()},15000);
+try{navigator.getBattery&&navigator.getBattery().then(b=>{window.__scB=b;const u=()=>{const q=$('#qbat');if(q)q.textContent='🔋 Baterai '+Math.round(b.level*100)+'%'+(b.charging?' · mengisi daya':'')};b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u);u()})}catch(e){}
+}
+function lock(){hidePn();const l=H('div','lk',sc,'<h1></h1><p style="font-size:20px;margin:6px 0 40px"></p><div style="opacity:.85">Ketuk untuk masuk</div>');l.style.background=WALL[S.wall];l.style.backgroundSize='cover';clockTxt();l.onclick=()=>{l.classList.add('up');setTimeout(()=>l.remove(),500)}}
+function shut(re){if(!sc)return;const b=H('div','lk',sc,'<div style="font-size:50px">💻</div><p>'+(re?'Memulai ulang…':'Mematikan…')+'</p>');b.style.background='#000';wins.slice().forEach(close);setTimeout(()=>{sc.remove();sc=null;if(re)setTimeout(start,300)},1100)}
+/* Windows 11-inspired boot: replaces the old emoji/loading screen. The desktop remains the existing local simulation. */
+function scStatus(message,hold=2400){
+  try{
+    const ms=D.getElementById('ms');if(!ms)return;
+    let n=D.getElementById('sc-island-status');
+    if(!n){n=D.createElement('div');n.id='sc-island-status';n.className='stt';n.style.cssText='position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important';n.innerHTML='<span></span>';ms.appendChild(n)}
+    const sp=n.querySelector('span');if(sp)sp.textContent=message;
+    clearTimeout(n._hide);n._hide=setTimeout(()=>{if(n.isConnected)n.remove()},hold);
+  }catch(e){}
+}
+function scBootChime(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    const ac=new AC(),t=ac.currentTime;
+    const notes=[{f:523.25,d:.22,g:.055},{f:659.25,d:.24,g:.05},{f:783.99,d:.38,g:.045}];
+    let at=t+.035;
+    notes.forEach((n,i)=>{
+      const o=ac.createOscillator(),gain=ac.createGain();
+      o.type='sine';o.frequency.setValueAtTime(n.f,at);
+      gain.gain.setValueAtTime(.0001,at);
+      gain.gain.exponentialRampToValueAtTime(n.g,at+.035);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+n.d);
+      o.connect(gain);gain.connect(ac.destination);o.start(at);o.stop(at+n.d+.02);
+      at+=n.d*.72;
+    });
+    setTimeout(()=>{try{ac.close()}catch(e){}},1500);
+    if(ac.state==='suspended')ac.resume().catch(()=>{});
+  }catch(e){}
+}
+function scTrackActions(){
+  if(!sc||sc.__tracking)return;sc.__tracking=true;
+  let last=0;
+  const report=(label)=>{
+    const now=Date.now();if(now-last<450)return;last=now;
+    scStatus('Mengoperasikan komputer · '+String(label||'menjalankan aplikasi').slice(0,55),2100);
+  };
+  sc.addEventListener('click',e=>{
+    const el=e.target&&e.target.closest&&e.target.closest('button,.ic,.tb,.tt,.pn,.w');
+    if(!el||el.id==='m_sc')return;
+    let label=(el.getAttribute('aria-label')||el.title||el.innerText||el.textContent||'').trim().replace(/\s+/g,' ');
+    if(!label)label='menggunakan panel Windows';
+    report(label);
+  },true);
+  sc.addEventListener('input',e=>{
+    const el=e.target;if(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName))report('mengetik atau mengubah data');
+  },true);
+  sc.addEventListener('keydown',e=>{
+    if(e.key==='Enter')report('menjalankan perintah');
+    else if(e.key==='Escape')report('menutup panel');
+  },true);
+}
+function start(){
+  if(sc)return;
+  build();scTrackActions();
+  scStatus('Buka komputer',3600);
+  const b=H('div','lk sc-winboot',sc,
+    '<div class=\"sc-boot-logo\" aria-label=\"Windows\"><i></i><i></i><i></i><i></i></div>'+
+    '<div class=\"sc-boot-name\">EdhyX · Super Computer</div>'+
+    '<div class=\"sc-boot-spinner\"></div>'+
+    '<div class=\"sc-boot-caption\">Memulai Windows</div>');
+  b.style.background='#050608';
+  scBootChime();
+  setTimeout(()=>{
+    if(!b.isConnected)return;
+    b.classList.add('up');
+    setTimeout(()=>{if(b.isConnected)b.remove();scStatus('Mengoperasikan komputer',1800)},520);
+  },1850);
+}
+window.SuperComputer={open:start};
+/* tombol di menu (+) */
+function addBtn(){const m=$('#pm');if(!m||$('#m_sc'))return;const x=H('button');x.id='m_sc';x.innerHTML='<span>💻 Super Computer</span>';const v=$('#m_v');v?m.insertBefore(x,v):m.appendChild(x);x.onclick=()=>{m.hidden=true;start()}}
+addBtn();new MutationObserver(addBtn).observe(D.getElementById('pm')||D.body,{childList:true});
+D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefault();pan('sm')}else if(e.altKey&&e.key==='F4'){const w=wins.find(x=>x.top);w&&(e.preventDefault(),close(w))}else if(e.ctrlKey&&e.shiftKey&&e.key==='Escape')openApp('taskmgr')});
+})();
+
+</script>
 </body></html>
