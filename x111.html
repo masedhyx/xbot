@@ -18088,6 +18088,8 @@ window.XREC={mulai:start,berhenti:stop,status:()=>S.st,blob:()=>S.blob,dur:()=>S
 <!-- ===== TAMBAHAN: PEREKAM CERDAS TANPA NOTIFIKASI (blok mandiri di akhir; kode lama tidak diubah; semua kabar hanya lewat pil status "sedang mendengarkan"; hapus dari sini sampai AKHIR untuk membatalkan) ===== -->
 <style>
 #xrtoast{display:none!important}
+#xst .xrt-p{flex:none;margin:0 3px 0 0;font:600 12.5px/32px -apple-system,system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#xst .xrt-p[hidden]{display:none}
 .xst-i[data-k="ear"] svg{animation:xi-swing 1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.xst-i[data-k="ear"] svg{animation:none}}
 </style>
@@ -18107,9 +18109,8 @@ const prev=window.__xstExtra;
 window.__xstExtra=()=>{try{
  if(msgOn())return{t:msg.t,i:'check'};
  const s=R.status();
- const tm=()=>{const x=Math.floor((R.waktu?R.waktu():0)/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60,z=n=>String(n).padStart(2,'0');return (h?h+':':'')+z(m)+':'+z(q)};
- if(s==='rec')return{t:'mendengarkan',i:'think',tm};
- if(s==='pause')return{t:'jeda',i:'think',tm};
+ if(s==='rec')return{t:ST[ri%ST.length][0],i:'think'};
+ if(s==='pause')return{t:'jeda mendengarkan',i:'think'};
  return prev?prev():null}catch(e){return null}};
 /* toast lama disembunyikan lewat CSS; isinya (kalau penting, mis. izin mikrofon) dipindah ke pil sebentar */
 new MutationObserver(()=>{const t=(toast.textContent||'').trim();
@@ -18140,20 +18141,24 @@ const fxTick=()=>{wrapBot();const want=(R.status()==='rec'&&!msgOn())?ST[ri%ST.l
 /* teks status di pil berjalan (marquee yang sama dengan status panjang di aplikasi) selama merekam, juga untuk teks pendek */
 let mo=0;
 const jalan=()=>{try{const xT=document.querySelector('#xst .xst-t');if(!xT)return;
- const act=msgOn();
+ const act=R.status()==='rec'||R.status()==='pause'||msgOn();
  const w=xT.firstElementChild;if(!act||!w||!w.classList.contains('st'))return;
  const x=w.firstElementChild;if(!x)return;
  const c=x.cloneNode(true);c.setAttribute('aria-hidden','true');w.appendChild(c);w.classList.remove('st');
  w.style.animationDuration=Math.max(6,(x.textContent||'').length*.28).toFixed(1)+'s'}catch(e){}};
 const wrapTxt=()=>{if(mo)return;try{const xT=document.querySelector('#xst .xst-t');if(!xT)return;new MutationObserver(jalan).observe(xT,{childList:true});mo=1;jalan()}catch(e){}};
 /* selesai merekam: file langsung dilampirkan ke chat tanpa penjelasan; bot baru menjelaskan isinya kalau Anda bertanya */
+/* durasi rekaman: elemen sendiri di pil (di luar teks yang bergulir) supaya angkanya tidak ikut bergulir */
+const fmtD=ms=>{const x=Math.floor(ms/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60,z=n=>String(n).padStart(2,'0');return (h?h+':':'')+z(m)+':'+z(q)};
+const durEl=()=>{const xs=document.getElementById('xst');if(!xs)return null;let e=xs.querySelector('.xrt-p');if(!e){const t=xs.querySelector('.xst-t');if(!t)return null;e=document.createElement('span');e.className='xrt-p';e.hidden=true;t.insertAdjacentElement('afterend',e)}return e};
+const durTick=()=>{const e=durEl();if(!e)return;const s=R.status(),on=(s==='rec'||s==='pause')&&!msgOn();if(e.hidden===on)e.hidden=!on;if(on){const t=fmtD(R.waktu?R.waktu():0);if(e.textContent!==t)e.textContent=t}};
 let last='idle';
 setInterval(()=>{try{const s=R.status();
  if(s!==last){const p=last;last=s;
   if(s==='rec'&&p!=='pause'){ri=0;ra=0}
   upd()}
  if(s==='rec'&&!msgOn()){ra+=300;if(ra>=4500){ra=0;ri++;upd()}}
- fxTick();wrapTxt();
+ fxTick();wrapTxt();durTick();
  sync()}catch(e){}},300);
 }catch(e){try{console.warn('Perekam cerdas tidak aktif:',e)}catch(_){}}})();
 </script>
