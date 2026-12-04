@@ -15124,6 +15124,7 @@ const upd=()=>{
   initPill();
   let disp=c.t,meas=c.t;
   if(c.i==='phone'){if(!callT0)callT0=Date.now();disp='menelpon \u00b7 '+f2(Math.floor((Date.now()-callT0)/1000));meas='menelpon \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
+  else if(c.tm){callT0=0;disp=c.t+' \u00b7 '+c.tm();meas=c.t+' \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
   else{callT0=0;if(callTi){clearInterval(callTi);callTi=0}}
   const grow=!c.s||/web|halaman|situs|wikipedia|berita|sumber|link|pengingat|^sedang mencari:/i.test(c.t),w=grow?wantW(meas):150,re=sp.t<=150||Math.abs(w-sp.t)>12,tg=re?w:sp.t;
   setText(disp,tw(meas)+8<=tg-66);setIc(c.i,c.col);
@@ -15161,7 +15162,7 @@ try{
  new MutationObserver(()=>{const u=document.getElementById('vcu');if(u&&!u.__xo){u.__xo=1;new MutationObserver(()=>upd()).observe(u,{attributes:true,attributeFilter:['class']})}upd()}).observe(document.body,{childList:true});
  const g=document.getElementById('gp');if(g)new MutationObserver(()=>upd()).observe(g,{childList:true,characterData:true,subtree:true});
  if(msEl)new MutationObserver(ml=>{for(const m of ml)for(const n of m.addedNodes){
-  if(n.nodeType===1&&n.classList.contains('bm')&&n.classList.contains('xr')){
+  if(n.nodeType===1&&n.classList.contains('bm')&&n.classList.contains('xr')&&!n.classList.contains('xrk')){
    const t=((n.querySelector('.bt')||n).textContent||'').replace(/^\s*⏰?\s*Pengingat\s*/i,'').trim();
    notify('pengingat: '+(t||'waktunya!'),'note',7000)}}}).observe(msEl,{childList:true});
  if(window.XT&&typeof XT.remind==='function'){const r0=XT.remind;XT.remind=async function(){const r=await r0.apply(this,arguments);try{notify('pengingat dibuat','note',3500)}catch(e){}return r}}
@@ -18074,7 +18075,7 @@ if(mc)mc.addEventListener('click',e=>{
     if(S.st==='recover')say('Ada rekaman yang terputus. Sudah dipulihkan, silakan putar atau unduh.');
   }catch(e){}
 })();
-window.XREC={mulai:start,berhenti:stop,status:()=>S.st};
+window.XREC={mulai:start,berhenti:stop,status:()=>S.st,blob:()=>S.blob,dur:()=>S.dur,buang:()=>discard(),waktu:()=>elapsed()};
 }catch(e){try{console.warn('Perekam suara tidak aktif:',e)}catch(_){}}
 })();
 </script>
@@ -18101,8 +18102,9 @@ const prev=window.__xstExtra;
 window.__xstExtra=()=>{try{
  if(msgOn())return{t:msg.t,i:'check'};
  const s=R.status();
- if(s==='rec')return{t:ST[ri%ST.length][0],i:'think'};
- if(s==='pause')return{t:'jeda mendengarkan',i:'think'};
+ const tm=()=>{const x=Math.floor((R.waktu?R.waktu():0)/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60,z=n=>String(n).padStart(2,'0');return (h?h+':':'')+z(m)+':'+z(q)};
+ if(s==='rec')return{t:'mendengarkan',i:'think',tm};
+ if(s==='pause')return{t:'jeda',i:'think',tm};
  return prev?prev():null}catch(e){return null}};
 /* toast lama disembunyikan lewat CSS; isinya (kalau penting, mis. izin mikrofon) dipindah ke pil sebentar */
 new MutationObserver(()=>{const t=(toast.textContent||'').trim();
@@ -18133,7 +18135,7 @@ const fxTick=()=>{wrapBot();const want=(R.status()==='rec'&&!msgOn())?ST[ri%ST.l
 /* teks status di pil berjalan (marquee yang sama dengan status panjang di aplikasi) selama merekam, juga untuk teks pendek */
 let mo=0;
 const jalan=()=>{try{const xT=document.querySelector('#xst .xst-t');if(!xT)return;
- const act=R.status()==='rec'||R.status()==='pause'||msgOn();
+ const act=msgOn();
  const w=xT.firstElementChild;if(!act||!w||!w.classList.contains('st'))return;
  const x=w.firstElementChild;if(!x)return;
  const c=x.cloneNode(true);c.setAttribute('aria-hidden','true');w.appendChild(c);w.classList.remove('st');
@@ -18144,7 +18146,6 @@ let last='idle';
 setInterval(()=>{try{const s=R.status();
  if(s!==last){const p=last;last=s;
   if(s==='rec'&&p!=='pause'){ri=0;ra=0}
-  if((p==='rec'||p==='pause')&&s==='done')setTimeout(()=>{const g=bar.querySelector('.xrr button.go');if(g)g.click()},300);
   upd()}
  if(s==='rec'&&!msgOn()){ra+=300;if(ra>=4500){ra=0;ri++;upd()}}
  fxTick();wrapTxt();
@@ -18153,31 +18154,56 @@ setInterval(()=>{try{const s=R.status();
 </script>
 <!-- ===== AKHIR PEREKAM CERDAS TANPA NOTIFIKASI ===== -->
 <!-- ===== TAMBAHAN: PERINTAH KETIK UNTUK PEREKAM (blok mandiri di akhir; kode lama tidak diubah; hapus dari sini sampai AKHIR untuk membatalkan) =====
-     "tolong dengarkan percakapan saya" -> mulai merekam. Setelah itu (hanya selama sesi ini): "jeda", "lanjutkan", "berhenti".
-     Perintah-perintah itu tidak dikirim ke bot dan tidak muncul sebagai pesan. Di luar sesi, kata-kata itu dikirim seperti pesan biasa. -->
+     Tombol rekam merah disembunyikan. Rekaman dikendalikan lewat perintah ketik:
+       "/dengarkan" (atau "tolong dengarkan percakapan saya") -> mulai merekam.
+       Selama merekam: "berhenti mendengarkan" atau "/berhenti" -> selesai; kartu rekaman (putar, Kirim ke bot, Unduh, Buang) muncul di chat seperti balasan bot.
+       Selama merekam juga: "jeda" / "/jeda", "lanjutkan" / "/lanjut".
+     Di luar sesi rekam, kata-kata biasa (mis. "berhenti") dikirim seperti pesan biasa. -->
+<style>
+#xrbtn{display:none!important}
+#xrbar,#xrbar.dn{display:none!important}
+.bm.xrk .bt{margin:6px 0}
+.xrk-c{display:flex;flex-direction:column;gap:9px;max-width:420px;padding:12px;border-radius:18px;background:#16181c;border:1px solid #2f3336;color:#eee;font-size:14px}
+.xrk-h{display:flex;align-items:center;gap:10px}
+.xrk-d{flex:none;width:10px;height:10px;border-radius:50%;background:#25e870}
+.xrk-t{flex:none;font-variant-numeric:tabular-nums;font-weight:600;font-size:17px}
+.xrk-s{flex:1;min-width:0;color:#9a9aa0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrk-c audio{width:100%;height:36px}
+.xrk-r{display:flex;gap:8px;flex-wrap:wrap}
+.xrk-r button{flex:1 1 auto;padding:9px 12px;border:0;border-radius:12px;background:#2c2c2e;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.xrk-r button:active{opacity:.7}
+.xrk-r button.go{background:#fff;color:#000}
+.xrk-n{color:#9a9aa0;font-size:12.5px;line-height:1.4}
+.xrk-n:empty{display:none}
+.xrk-c.off{opacity:.55}
+.xrk-c.off .xrk-r{display:none}
+</style>
 <script>
 (()=>{try{
 if(window._xRecCmd)return;window._xRecCmd=1;
-const R=window.XREC,tx=document.getElementById('tx'),bar=document.getElementById('xrbar');
+const R=window.XREC,tx=document.getElementById('tx'),bar=document.getElementById('xrbar'),ms=document.getElementById('ms'),fi=document.getElementById('fi');
 if(!R||!tx||!bar)return;
 let armed=false,seen=false,t0=0;
 const norm=s=>String(s||'').toLowerCase().replace(/[.,!?;:"'()]/g,' ').replace(/\s+/g,' ').trim();
 const RE={
- start:/^(tolong |coba |bisa )?(kamu )?(dengarkan|dengar|rekam)( dong| ya)? (semua |seluruh )?(percakapan|obrolan|pembicaraan|omongan)( saya| kami| kita| ini)*( dong| ya| sekarang)*$/,
- stop:/^(tolong )?(berhenti|stop|selesai|sudah|cukup)( mendengarkan| dengar| merekam| rekam| dulu| ya| dong| sekarang)*$/,
- pause:/^(tolong )?(jeda|pause|tahan)( dulu| sebentar| ya| dong| mendengarkan| merekam)*$/,
- resume:/^(tolong )?(lanjut|lanjutkan|teruskan|resume)( dengar| mendengarkan| merekam| lagi| ya| dong| dulu)*$/
+ start:/^(?:\/(?:dengarkan|dengar|rekam)|(?:tolong |coba |bisa )?(?:kamu )?(?:dengarkan|dengar|rekam)(?: dong| ya)? (?:semua |seluruh )?(?:percakapan|obrolan|pembicaraan|omongan)(?: saya| kami| kita| ini)*(?: dong| ya| sekarang)*)$/,
+ stop:/^(?:\/(?:berhenti|stop|selesai)|(?:tolong )?(?:berhenti|stop|selesai|sudah|cukup)(?: mendengarkan| dengar| merekam| rekam| dulu| ya| dong| sekarang)*)$/,
+ pause:/^(?:\/jeda|(?:tolong )?(?:jeda|pause|tahan)(?: dulu| sebentar| ya| dong| mendengarkan| merekam)*)$/,
+ resume:/^(?:\/(?:lanjut|lanjutkan)|(?:tolong )?(?:lanjut|lanjutkan|teruskan|resume)(?: dengar| mendengarkan| merekam| lagi| ya| dong| dulu)*)$/
 };
 const clear=()=>{tx.value='';tx.style.height='auto';tx.dispatchEvent(new Event('input',{bubbles:true}))};
 const toggle=()=>{const b=bar.querySelector('.xrr button');if(b)b.click()};
-/* rekaman lama yang belum dibuang (selesai/terpulihkan) dibuang dulu; file yang sudah terlampir di chat tetap aman */
+const down=()=>{if(ms)ms.scrollTop=ms.scrollHeight};
+/* perintah Anda tampil di chat sebagai gelembung pengguna (seperti pesan biasa) */
+const echo=raw=>{if(!ms)return;const w=document.getElementById('wl');if(w)w.remove();const u=document.createElement('div');u.className='um';u.textContent=raw;ms.appendChild(u);down()};
+/* rekaman lama yang belum dibuang (selesai/terpulihkan) dibuang dulu; kartu lama di chat tetap aman karena punya salinan sendiri */
 const begin=async st=>{if(st==='done'||st==='recover'){const b=[...bar.querySelectorAll('.xrr button')].find(x=>x.textContent==='Buang');if(b)b.click();for(let i=0;i<30&&R.status()!=='idle';i++)await new Promise(r=>setTimeout(r,25))}R.mulai()};
 const handle=()=>{
- const t=norm(tx.value);if(!t||t.length>70)return false;
- const s=R.status(),act=s==='rec'||s==='pause';
- if(RE.start.test(t)){clear();armed=true;seen=act;t0=Date.now();if(!act)begin(s);return true}
- if(!armed||!act)return false;
- if(RE.stop.test(t)){clear();armed=false;R.berhenti();return true}
+ const raw=tx.value.trim(),t=norm(tx.value);if(!t||t.length>70)return false;
+ const s=R.status(),act=s==='rec'||s==='pause',slash=t.charAt(0)==='/';
+ if(RE.start.test(t)){echo(raw);clear();armed=true;seen=act;t0=Date.now();if(!act)begin(s);return true}
+ if(!act||!(armed||slash))return false;
+ if(RE.stop.test(t)){echo(raw);clear();armed=false;R.berhenti();return true}
  if(RE.pause.test(t)){clear();if(s==='rec')toggle();return true}
  if(RE.resume.test(t)){clear();if(s==='pause')toggle();return true}
  return false};
@@ -18185,6 +18211,55 @@ document.addEventListener('keydown',e=>{if(e.target!==tx||e.key!=='Enter'||e.shi
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sd');if(!b||b.dataset.b)return;if(handle()){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* sesi perintah berakhir saat rekaman selesai (atau tak pernah mulai dalam 90 dtk) */
 setInterval(()=>{try{const s=R.status();if(s==='rec'||s==='pause')seen=true;else if(armed&&(seen||Date.now()-t0>90000))armed=false}catch(e){}},500);
+
+/* ---------- kartu rekaman di chat (muncul seperti balasan bot setelah rekaman berhenti) ---------- */
+const fmtT=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(x)};
+const fmtB=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+const extOf=t=>/webm/.test(t)?'webm':/ogg/.test(t)?'ogg':/mp4|m4a|aac/.test(t)?'m4a':'webm';
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
+const mkB=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn(b)});return b};
+const cardFor=(blob,dur,recovered)=>{
+ if(!ms||!blob)return;
+ const w=document.getElementById('wl');if(w)w.remove();
+ const type=blob.type||'audio/webm',name='rekaman-'+stamp()+'.'+extOf(type);
+ const file=new File([blob],name,{type});
+ const url=URL.createObjectURL(file);
+ const box=document.createElement('div');box.className='bm xr xrk';
+ const bt=document.createElement('div');bt.className='bt';box.appendChild(bt);
+ const c=document.createElement('div');c.className='xrk-c';bt.appendChild(c);
+ const h=document.createElement('div');h.className='xrk-h';
+ const d=document.createElement('span');d.className='xrk-d';
+ const t=document.createElement('span');t.className='xrk-t';t.textContent=fmtT(dur||0);
+ const sz=document.createElement('span');sz.className='xrk-s';sz.textContent=(recovered?'Rekaman terputus dipulihkan · ':'Rekaman siap · ')+fmtB(blob.size);
+ h.append(d,t,sz);c.appendChild(h);
+ const au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=url;c.appendChild(au);
+ const note=document.createElement('div');note.className='xrk-n';
+ const r=document.createElement('div');r.className='xrk-r';
+ const kirim=()=>{
+  if((dur||0)>300000){note.textContent='Pesan suara ke bot maksimal 5 menit. Rekaman ini '+fmtT(dur)+', jadi unduh saja dulu.';return}
+  if(!fi){note.textContent='Kolom lampiran tidak ditemukan.';return}
+  try{const dt=new DataTransfer();dt.items.add(file);fi.files=dt.files;fi.dispatchEvent(new Event('change',{bubbles:true}));
+   note.textContent='Rekaman dilampirkan. Tulis pesan (opsional) lalu tekan kirim.';try{tx.focus()}catch(e){}}
+  catch(e){note.textContent='Rekaman tidak bisa dilampirkan: '+((e&&e.message)||e)}};
+ const unduh=()=>{const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},8000)};
+ const buang=()=>{
+  try{au.pause()}catch(e){}
+  /* kalau rekaman ini masih tersimpan di perekam utama, hapus juga cadangannya */
+  try{const s=R.status();if(R.blob()===blob&&(s==='done'||s==='recover'))R.buang()}catch(e){}
+  try{URL.revokeObjectURL(url)}catch(e){}
+  box.remove()};
+ r.append(mkB('Kirim ke bot','go',kirim),mkB('Unduh','',unduh),mkB('Buang','',buang));
+ c.append(r,note);
+ ms.appendChild(box);down();
+};
+let last=R.status(),shown=null;
+const watch=()=>{try{const s=R.status();
+ if(s!==last){const p=last;last=s;
+  if((s==='done'||s==='recover')&&R.blob()&&R.blob()!==shown){shown=R.blob();cardFor(shown,R.dur(),s==='recover')}}
+}catch(e){}};
+setInterval(watch,300);
+/* rekaman yang dipulihkan saat halaman dibuka: tampilkan kartunya juga */
+setTimeout(()=>{try{const s=R.status();if((s==='done'||s==='recover')&&R.blob()&&R.blob()!==shown){shown=R.blob();last=s;cardFor(shown,R.dur(),s==='recover')}}catch(e){}},1500);
 }catch(e){try{console.warn('Perintah perekam tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR PERINTAH KETIK UNTUK PEREKAM ===== -->
