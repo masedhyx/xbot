@@ -18279,4 +18279,221 @@ setTimeout(()=>{try{const s=R.status();if((s==='done'||s==='recover')&&R.blob()&
 }catch(e){try{console.warn('Perintah perekam tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR PERINTAH KETIK UNTUK PEREKAM ===== -->
+<!-- ===== FITUR TAMBAHAN: GETAR & BUNYI HALUS (saklar di Pengaturan). Hapus blok ini untuk membatalkan ===== -->
+<style>
+.xf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+.xf-row .xf-tx b{display:block;font-size:15px;color:#fff;font-weight:600}
+.xf-row .xf-tx span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
+.xf-sw{position:relative;width:58px;height:32px;border-radius:16px;background:#2c2c2e;border:0;padding:0;flex:none;transition:background .25s}
+.xf-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.xf-sw.on{background:#30d158}
+.xf-sw.on::after{transform:translateX(26px)}
+.xf-sw:active{opacity:.8}
+</style>
+<script>
+(()=>{try{
+const LS=k=>({get:()=>{try{return localStorage.getItem(k)!=='0'}catch(e){return true}},set:v=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}}});
+const HAP=LS('xbot_xf_getar');
+const $=s=>document.querySelector(s);
+
+/* ---- getar & bunyi halus ---- */
+let xac=null;
+const xUnlock=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!xac)xac=new A();if(xac.state==='suspended')xac.resume();return xac}catch(e){return null}};
+const xPop=()=>{if(!HAP.get())return;
+ try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
+ try{const c=xUnlock();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type='sine';o.frequency.setValueAtTime(740,t);o.frequency.exponentialRampToValueAtTime(980,t+.09);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.17)}catch(e){}};
+/* pesan terkirim: klik tombol kirim saat ada teks (capture, tidak mengganggu send() lama) */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sd');if(!b||b.textContent!=='↑')return;const tx=$('#tx');if(!tx||!tx.value.trim())return;xPop()},true);
+/* rekaman selesai: hanya kartu rekaman (kelas xrk) yang memicu bunyi, bukan audio lain di chat */
+const ms=$('#ms');
+if(ms){let lastR=0;new MutationObserver(muts=>{for(const m of muts)for(const n of m.addedNodes){
+ if(n.nodeType===1&&n.classList&&n.classList.contains('xrk')&&Date.now()-lastR>1500){lastR=Date.now();xPop()}}}).observe(ms,{childList:true,subtree:true})}
+
+/* ---- saklar di Pengaturan (pola sama dengan saklar Hemat API) ---- */
+const row=(id,t,s,on)=>`<div class="xf-row"><div class="xf-tx"><b>${t}</b><span>${s}</span></div><button class="xf-sw${on?' on':''}" id="${id}" aria-pressed="${on?'true':'false'}" aria-label="${t}"></button></div>`;
+function pasang(){
+ const sm=document.getElementById('sm');
+ if(!sm||sm.hidden||sm.querySelector('#xf-wrap'))return;
+ const d=document.createElement('div');d.id='xf-wrap';
+ d.innerHTML=row('xf-getar','Getar & bunyi halus','Getar ringan dan bunyi lembut saat pesan terkirim atau rekaman selesai.',HAP.get());
+ sm.insertBefore(d,sm.firstChild);
+ const b=d.querySelector('#xf-getar');
+ b.onclick=()=>{const v=!HAP.get();HAP.set(v);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')};
+}
+const sm=document.getElementById('sm');
+if(sm){new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true})}
+setTimeout(pasang,900);
+}catch(e){try{console.warn('Fitur tambahan tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR FITUR TAMBAHAN ===== -->
+<!-- ===== FITUR TAMBAHAN: CHART.JS & D3 (saklar di Pengaturan, paling bawah). Dimuat hanya saat dipakai. Hapus blok ini untuk membatalkan ===== -->
+<style>
+.xg-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+.xg-row .xg-tx b{display:block;font-size:15px;color:#fff;font-weight:600}
+.xg-row .xg-tx span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
+.xg-sw{position:relative;width:58px;height:32px;border-radius:16px;background:#2c2c2e;border:0;padding:0;flex:none;transition:background .25s}
+.xg-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.xg-sw.on{background:#30d158}
+.xg-sw.on::after{transform:translateX(26px)}
+</style>
+<script>
+(()=>{try{
+const K='xbot_xf_grafiklib';
+const get=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
+const set=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
+/* versi dipin; cdnjs dulu, lalu jsdelivr sebagai cadangan */
+const CDN={
+ chart:['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js','https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'],
+ d3:['https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js','https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js']
+};
+const cache={};
+function muat(urls){return new Promise((ok,no)=>{let i=0;const coba=()=>{
+ if(i>=urls.length)return no(new Error('gagal memuat library dari CDN (perlu internet)'));
+ const s=document.createElement('script');s.src=urls[i++];s.async=true;
+ s.onload=()=>ok();s.onerror=()=>{s.remove();coba()};document.head.appendChild(s)};coba()})}
+function lib(nama,global){
+ if(!get())return Promise.reject(new Error('Saklar Chart.js & D3 sedang mati di Pengaturan'));
+ if(window[global])return Promise.resolve(window[global]);
+ if(!cache[nama])cache[nama]=muat(CDN[nama]).then(()=>window[global]).catch(e=>{cache[nama]=null;throw e});
+ return cache[nama];
+}
+/* API untuk pemakaian: await XLIB.chart() atau await XLIB.d3() */
+window.XLIB={aktif:get,chart:()=>lib('chart','Chart'),d3:()=>lib('d3','d3')};
+
+/* ---- saklar di paling bawah Pengaturan ---- */
+const row=(on)=>`<div class="xg-row"><div class="xg-tx"><b>Chart.js & D3</b><span>Library grafik dimuat hanya saat dipakai. Perlu internet pada pemakaian pertama.</span></div><button class="xg-sw${on?' on':''}" id="xg-sw" aria-pressed="${on?'true':'false'}" aria-label="Chart.js dan D3"></button></div>`;
+function pasang(){
+ const sm=document.getElementById('sm');
+ if(!sm||sm.hidden)return;
+ let d=sm.querySelector('#xg-wrap');
+ if(!d){
+  d=document.createElement('div');d.id='xg-wrap';d.innerHTML=row(get());
+  const b=d.querySelector('#xg-sw');
+  b.onclick=()=>{const v=!get();set(v);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')};
+ }
+ /* selalu di urutan paling bawah, meski bagian lain menambah elemen setelahnya */
+ if(sm.lastElementChild!==d)sm.appendChild(d);
+}
+const sm=document.getElementById('sm');
+if(sm){new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true})}
+setTimeout(pasang,1000);
+}catch(e){try{console.warn('Chart.js & D3 tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR CHART.JS & D3 ===== -->
+<!-- ===== FITUR TAMBAHAN: ALAT GRAFIK (grafik_buat) memakai Chart.js & D3. Ikut saklar Chart.js & D3 di Pengaturan. Hapus blok ini untuk membatalkan ===== -->
+<script>
+(()=>{try{
+if(window._xGrafik)return;window._xGrafik=1;
+const aktif=()=>!!(window.XLIB&&XLIB.aktif&&XLIB.aktif());
+const W=900,H=540,MAKS_LABEL=60,MAKS_SERI=8;
+const JENIS=['bar','line','pie','doughnut'];
+const WARNA=['#0a84ff','#30d158','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ffd60a','#ac8e68'];
+const kirim=(nama,blob)=>{const F=window.XF;if(!F||!F.q)throw new Error('Penampung berkas tidak tersedia');if(F.q.length>=5)throw new Error('Maksimal 5 berkas per jawaban');F.q.push({name:nama,blob,t:Date.now()})};
+const fname=n=>{let s=String(n||'grafik.png').trim().replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,'_').replace(/^\.+/,'');if(!/\.png$/i.test(s))s=s.replace(/\.[^.]*$/,'')+'.png';return s||'grafik.png'};
+
+function cek(a){
+ if(!aktif())throw new Error('Saklar Chart.js & D3 sedang mati di Pengaturan');
+ if(!JENIS.includes(a.jenis))throw new Error('jenis harus salah satu: bar, line, pie, doughnut');
+ if(!Array.isArray(a.label)||!a.label.length)throw new Error('label harus daftar yang tidak kosong');
+ if(a.label.length>MAKS_LABEL)throw new Error('maksimal '+MAKS_LABEL+' label');
+ if(!Array.isArray(a.seri)||!a.seri.length)throw new Error('seri harus daftar yang tidak kosong');
+ if(a.seri.length>MAKS_SERI)throw new Error('maksimal '+MAKS_SERI+' seri');
+ a.seri.forEach((s,k)=>{
+  if(!s||!Array.isArray(s.data)||s.data.length!==a.label.length)throw new Error('seri '+(k+1)+': jumlah data harus sama dengan jumlah label');
+  s.data=s.data.map(v=>{const n=Number(v);if(v===null||v===''||!isFinite(n))throw new Error('seri '+(k+1)+': data harus angka');return n});
+ });
+ if(a.jenis==='pie'||a.jenis==='doughnut')a.seri=[a.seri[0]];
+}
+
+async function grafikChart(a){
+ const C=await XLIB.chart();
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const pie=a.jenis==='pie'||a.jenis==='doughnut';
+ const datasets=pie
+  ?[{label:a.seri[0].nama||'',data:a.seri[0].data,backgroundColor:a.label.map((_,i)=>WARNA[i%WARNA.length])}]
+  :a.seri.map((s,i)=>({label:s.nama||('Seri '+(i+1)),data:s.data,backgroundColor:WARNA[i%WARNA.length],borderColor:WARNA[i%WARNA.length],fill:false,tension:.2}));
+ const ch=new C(c.getContext('2d'),{
+  type:a.jenis,
+  data:{labels:a.label,datasets},
+  options:{responsive:false,animation:false,
+   plugins:{title:{display:!!a.judul,text:a.judul||'',color:'#111',font:{size:20}},legend:{labels:{color:'#111'}}},
+   scales:pie?{}:{x:{ticks:{color:'#333'}},y:{ticks:{color:'#333'}}}},
+  plugins:[{id:'xputih',beforeDraw(k){const x=k.ctx;x.save();x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height);x.restore()}}]
+ });
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+ ch.destroy();
+ return blob;
+}
+
+async function grafikD3(a){
+ if(a.jenis!=='bar'&&a.jenis!=='line')throw new Error('mesin d3 hanya mendukung bar dan line');
+ const d3=await XLIB.d3();
+ const m={t:70,r:30,b:60,l:70},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const svg=d3.create('svg').attr('xmlns','http://www.w3.org/2000/svg').attr('width',W).attr('height',H).attr('viewBox','0 0 '+W+' '+H);
+ svg.append('rect').attr('width',W).attr('height',H).attr('fill','#fff');
+ if(a.judul)svg.append('text').attr('x',W/2).attr('y',42).attr('text-anchor','middle').attr('font-size',20).attr('font-family','sans-serif').attr('fill','#111').text(a.judul);
+ const g=svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+ const xs=a.jenis==='bar'
+  ?d3.scaleBand().domain(a.label).range([0,iw]).padding(.2)
+  :d3.scalePoint().domain(a.label).range([0,iw]);
+ const maks=Math.max(0,...a.seri.flatMap(s=>s.data));
+ const y=d3.scaleLinear().domain([0,maks*1.1||1]).nice().range([ih,0]);
+ g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(xs)).selectAll('text').attr('font-size',13).attr('fill','#333');
+ g.append('g').call(d3.axisLeft(y)).selectAll('text').attr('font-size',13).attr('fill','#333');
+ a.seri.forEach((s,si)=>{
+  const col=WARNA[si%WARNA.length];
+  if(a.jenis==='bar'){
+   const bw=xs.bandwidth()/a.seri.length;
+   g.append('g').selectAll('rect').data(s.data).join('rect')
+    .attr('x',(d,i)=>xs(a.label[i])+si*bw).attr('y',d=>y(d)).attr('width',bw*.9).attr('height',d=>ih-y(d)).attr('fill',col);
+  }else{
+   const ln=d3.line().x((d,i)=>xs(a.label[i])).y(d=>y(d));
+   g.append('path').datum(s.data).attr('fill','none').attr('stroke',col).attr('stroke-width',3).attr('d',ln);
+   g.append('g').selectAll('circle').data(s.data).join('circle')
+    .attr('cx',(d,i)=>xs(a.label[i])).attr('cy',d=>y(d)).attr('r',4).attr('fill',col);
+  }
+ });
+ a.seri.forEach((s,si)=>{
+  svg.append('rect').attr('x',m.l+si*160).attr('y',H-22).attr('width',12).attr('height',12).attr('fill',WARNA[si%WARNA.length]);
+  svg.append('text').attr('x',m.l+si*160+18).attr('y',H-11).attr('font-size',13).attr('font-family','sans-serif').attr('fill','#333').text(s.nama||('Seri '+(si+1)));
+ });
+ const xml=new XMLSerializer().serializeToString(svg.node());
+ const img=new Image();
+ await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('gagal merender SVG'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)});
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ c.getContext('2d').drawImage(img,0,0);
+ return await new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+
+const XT=window.XT;
+if(XT&&typeof XT.run==='function'){
+ XT.grafik_buat=async a=>{
+  a=a||{};
+  a.jenis=String(a.jenis||'bar').toLowerCase();
+  const mesin=String(a.mesin||'chart').toLowerCase();
+  cek(a);
+  const nama=fname(a.nama);
+  const blob=mesin==='d3'?await grafikD3(a):await grafikChart(a);
+  if(!blob)throw new Error('gagal membuat gambar grafik');
+  kirim(nama,blob);
+  return{ok:true,nama,mesin,jenis:a.jenis,ukuran:Math.round(blob.size/1024)+' KB'};
+ };
+}
+
+const MK='[Alat grafik]';
+const DOCG='- grafik_buat {"nama":"grafik.png","mesin":"chart|d3","jenis":"bar|line|pie|doughnut","judul":"..","label":["..",".."],"seri":[{"nama":"..","data":[1,2]}]} : buat gambar grafik PNG yang muncul sebagai file. Mesin d3 hanya untuk bar dan line.';
+const prevG=window.galeriSysFor;
+window.galeriSysFor=function(b){
+ let s='';
+ try{s=typeof prevG==='function'?(prevG.apply(this,arguments)||''):''}catch(e){s=''}
+ try{if(aktif()&&b&&!b.image_gen&&typeof b.system==='string'&&b.system.includes('[Info perangkat pengguna]')&&!String(s).includes(MK))
+  s=String(s)+'\n\n'+MK+' Alat berikut hanya dipakai bila pengguna memintanya secara jelas; jangan dipanggil atas inisiatif sendiri. Panggil dengan satu baris <tool>{"name":"...","args":{...}}</tool> tanpa teks lain. Setelah berhasil, jelaskan singkat.\n'+DOCG}catch(e){}
+ return s;
+};
+}catch(e){try{console.warn('Alat grafik tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR ALAT GRAFIK ===== -->
 </body></html>
