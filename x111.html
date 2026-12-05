@@ -18538,12 +18538,12 @@ let R=ls.g('scFS',null)||{t:'d',c:{'Desktop':{t:'d',c:{}},'Documents':{t:'d',c:{
 const fsv=()=>ls.s('scFS',R);
 const dirAt=p=>{let d=R;for(const k of p){d=d&&d.c&&d.c[k]}return d&&d.t==='d'?d:null};
 const uniq=(d,n)=>{if(!d.c[n])return n;const m=n.match(/^(.*?)(\.[^.]*)?$/);let i=2,x;do{x=m[1]+' ('+i++ +')'+(m[2]||'')}while(d.c[x]);return x};
-const CSS=`#sc{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 46px);height:359px;bottom:auto;z-index:2147483000;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--t);--acc:#4cc2ff;--bg:rgba(32,32,38,.86);--bg2:#26262c;--bg3:#34343c;--t:#fff;--t2:#b5b5bd;--ln:rgba(255,255,255,.12);--hov:rgba(255,255,255,.1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;display:flex;flex-direction:column}
+const CSS=`#sc{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 46px);height:400px;bottom:auto;z-index:2147483000;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--t);--acc:#4cc2ff;--bg:rgba(32,32,38,.86);--bg2:#26262c;--bg3:#34343c;--t:#fff;--t2:#b5b5bd;--ln:rgba(255,255,255,.12);--hov:rgba(255,255,255,.1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;display:flex;flex-direction:column}
 #sc .scm{position:absolute;left:150px;top:150px;width:12px;height:12px;z-index:300;touch-action:none;cursor:default;filter:drop-shadow(0 1px 2px #000);transition:none}#sc .scm svg{width:12px;height:12px;display:block}
 #sc .tb{width:42px;height:40px;font-size:10px !important;line-height:1}
 #sc .ts{font-size:10px !important}
 #sc .scw{position:absolute;inset:6px;background:#e6e6e6;border-radius:8px;display:none;flex-direction:column;z-index:120;box-shadow:0 10px 30px #0008;overflow:hidden;user-select:text;-webkit-user-select:text}#sc .scw.on{display:flex}#sc .scwt{background:#2b579a;color:#fff;padding:6px 8px;font-size:12px;display:flex;align-items:center;gap:8px;flex:none}#sc .scwt span{flex:1}#sc .scwt button{color:#fff;background:#ffffff26;padding:3px 8px;border-radius:4px;font-size:11px}#sc .scwr{flex:1;min-height:0;overflow-y:auto;padding:12px;background:#d9d9d9}#sc .scwp{background:#fff;color:#111;min-height:100%;padding:22px 26px;font:13px/1.55 Calibri,Arial,sans-serif;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 4px #0003;max-width:560px;margin:0 auto}#sc .scws{font-size:11px;padding:4px 8px;background:#2b579a;color:#fff;flex:none}
-#scjalan-luar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 420px);z-index:2147483640;padding:8px 14px;border-radius:10px;background:#4cc2ff;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 10px #0006;display:none;white-space:nowrap}
+#scjalan-luar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 461px);z-index:2147483640;padding:8px 14px;border-radius:10px;background:#4cc2ff;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 10px #0006;display:none;white-space:nowrap}
 #sc.sc-max{height:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 151px)}
 #sc .scsz{position:absolute;top:4px;right:6px;z-index:5;width:26px;height:22px;font-size:14px;line-height:1;color:var(--t);background:var(--bg3);border-radius:5px}
 #sc.lt{--bg:rgba(243,243,247,.88);--bg2:#fbfbfd;--bg3:#e8e8ee;--t:#111;--t2:#555;--ln:rgba(0,0,0,.13);--hov:rgba(0,0,0,.07)}
@@ -18719,7 +18719,7 @@ function moveAgentMouse(x,y){
 }
 const agentAliases={word:['word','dokumen word'],sheets:['excel','spreadsheet','lembar kerja'],slides:['powerpoint','presentasi','slide'],calendar:['kalender'],downloads:['unduhan','downloads'],store:['store','toko aplikasi'],browser:['browser','peramban'],explorer:['file explorer','explorer','berkas','file'],notepad:['notepad','catatan'],terminal:['terminal'],calc:['calculator','kalkulator'],paint:['paint'],photos:['foto','photos'],camera:['kamera','camera'],clock:['jam','clock'],taskmgr:['task manager','taskmgr'],settings:['pengaturan','settings'],about:['this pc','tentang pc'],artefak:['artefak','artifact','artifacts']};
 reg('agent','EdhyX Agent AI','🤖',640,540,(b,w)=>{
- b.innerHTML='<div class=ag><div class=aghead><span style="font-size:32px">🤖</span><div><b>EdhyX Autonomous Agent</b><div class=agmuted>Mouse AI · Browser · File · Coding · Terminal · Dokumen · Research</div></div><span style="margin-left:auto;font-size:11px;color:var(--t2)" class=agstate>Siap</span></div><div><b style="font-size:13px">Instruksi pekerjaan</b><textarea class=agprompt placeholder="Contoh: buat dokumen Catatan.txt isi Rencana proyek EdhyX\nContoh: buka browser\nContoh: cari berita AI terbaru"></textarea></div><div class=agbtn><button class="run">▶ Jalankan tugas</button><button class=stop>■ Hentikan</button><button class=clear>Hapus log</button></div><div><b style="font-size:13px">Langkah kerja</b><div class=agsteps><div class=agmuted>Belum ada tugas.</div></div></div><div><b style="font-size:13px">Log aktivitas</b><div class=aglog>EdhyX Agent siap. Berikan instruksi untuk memulai.\n</div></div><div class=agmuted>Mode saat ini menjalankan aksi lokal pada Super Computer virtual. Mouse yang terlihat adalah kursor simulasi. Browser dapat membuka halaman, tetapi tidak dapat membaca atau mengklik isi situs lintas-domain secara otomatis. Terminal hanya menjalankan perintah virtual yang diizinkan. Koneksi model AI/backend Cloudflare belum dikonfigurasi di modul ini.</div></div>';
+ b.innerHTML='<div class=ag><div class=aghead><span style="font-size:32px">🤖</span><div><b>EdhyX Autonomous Agent</b><div class=agmuted>Mouse AI · Browser · File · Coding · Terminal · Dokumen · Research</div></div><span style="margin-left:auto;font-size:11px;color:var(--t2)" class=agstate>Siap</span></div><div><b style="font-size:13px">Instruksi pekerjaan</b><textarea class=agprompt placeholder="Contoh: buat dokumen Catatan.txt isi Rencana proyek EdhyX\nContoh: buka browser\nContoh: buka folder Documents\nContoh: gambar pemandangan\nContoh: tabel excel Nama,Nilai | Budi,80 | Sari,90\nContoh: buat folder Proyek\nContoh: cari berita AI terbaru"></textarea></div><div class=agbtn><button class="run">▶ Jalankan tugas</button><button class=stop>■ Hentikan</button><button class=clear>Hapus log</button></div><div><b style="font-size:13px">Langkah kerja</b><div class=agsteps><div class=agmuted>Belum ada tugas.</div></div></div><div><b style="font-size:13px">Log aktivitas</b><div class=aglog>EdhyX Agent siap. Berikan instruksi untuk memulai.\n</div></div><div class=agmuted>Mode saat ini menjalankan aksi lokal pada Super Computer virtual. Mouse yang terlihat adalah kursor simulasi. Browser dapat membuka halaman, tetapi tidak dapat membaca atau mengklik isi situs lintas-domain secara otomatis. Terminal hanya menjalankan perintah virtual yang diizinkan. Koneksi model AI/backend Cloudflare belum dikonfigurasi di modul ini.</div></div>';
  const prompt=$('.agprompt',b),log=$('.aglog',b),steps=$('.agsteps',b),state=$('.agstate',b),run=$('.run',b);let stopped=false,busy=false;
  const say=t=>{log.textContent+=(t+'\n');log.scrollTop=log.scrollHeight};
  const setSteps=a=>{steps.innerHTML='';a.forEach((x,i)=>H('div','agstep',steps,(i+1)+'. '+esc(x)))};
@@ -18730,41 +18730,142 @@ reg('agent','EdhyX Agent AI','🤖',640,540,(b,w)=>{
   if(busy)return;const raw=prompt.value.trim();if(!raw){toast('Tulis instruksi terlebih dahulu');return}
   busy=true;stopped=false;const runId=++agentRunId;run.disabled=true;state.textContent='Menganalisis';log.textContent='';steps.innerHTML='';
   const check=()=>{if(stopped||runId!==agentRunId)throw new Error('Tugas dihentikan')};
-  const doStep=async(label,fn)=>{check();H('div','agstep',steps,(steps.children.length+1)+'. '+esc(label));say('▶ '+label);state.textContent=label;await mouse();check();const out=await fn();say('✓ '+(out||label));await wait(250);check()};
+  const doStep=async(label,fn,hum)=>{check();H('div','agstep',steps,(steps.children.length+1)+'. '+esc(label));say('▶ '+label);state.textContent=label;if(!hum)await mouse();check();const out=await fn();say('✓ '+(out||label));await wait(250);check()};
   try{
+   window.scHuman&&(window.scHuman.chk=check);
    let m;
+   const HM=window.scHuman;
+   const artBuka=async()=>{let w;await doStep('Klik ikon Artefak di desktop',async()=>{w=await HM.bukaApp('artefak');if(!w)throw new Error('Aplikasi Artefak gagal dibuka');return 'Aplikasi Artefak terbuka'},1);return w};
+   const artForm=async(w,judul,jenis,kode)=>{let d;
+    await doStep('Klik tombol ＋ Baru',async()=>{await HM.click($('.nw',w.body));await wait(300);const o=[...sc.querySelectorAll('.ov')].pop();d=o&&o.querySelector('.akd');if(!d)throw new Error('Formulir artefak tidak muncul');return 'Formulir terbuka'},1);
+    await doStep('Mengetik judul '+judul,async()=>{await HM.click($('.aj',d));await HM.type($('.aj',d),judul,{budget:6000});return judul},1);
+    if(jenis)await doStep('Memilih jenis '+jenis,async()=>{await HM.pilih($('.at',d),jenis);return jenis},1);
+    await doStep('Klik kolom kode lalu mengetik kodenya',async()=>{const ta=$('.ak',d);await HM.click(ta);await HM.type(ta,kode,{budget:30000});return kode.length+' huruf'},1);
+    await doStep('Klik Simpan & buka',async()=>{await HM.click($('.p',d));await wait(600);const r=window.scArtefakCari(judul);if(!r)throw new Error('Artefak belum tersimpan');return 'Artefak "'+r.judul+'" tersimpan (v'+r.n+') dan dibuka'},1)};
+   const artBersih=()=>{[...sc.querySelectorAll('.ov')].forEach(x=>{if(x.querySelector('.akd'))x.remove()})};
    const openId=appFor(raw.replace(/^(buka|jalankan|open)\s+/i,''));
-   if((m=raw.match(/^(?:buat|bikin|buatkan)\s+artefak\s+(?:(html|react|markdown|svg|mermaid)\s+)?(.+?)\s+(?:isi|kode)\s+([\s\S]+)$/i))){
-    let rec=null;
+   let fp=null,fh=null;
+   if((m=raw.match(/^(?:buka|open|masuk(?:\s+ke)?|lihat|tampilkan isi)\s+(?:folder|map|direktori)\s+([\s\S]+)$/i))&&HM&&(fp=HM.resolve(m[1],'d'))){
+    let w;
+    await doStep('Membuka File Explorer (klik ikon)',async()=>{w=await HM.bukaApp('explorer');if(!w)throw new Error('File Explorer gagal dibuka');return 'File Explorer terbuka'},1);
+    await doStep('Klik '+fp[0]+' di panel kiri',async()=>{await HM.klikRoot(w,fp[0]);return fp[0]+' terbuka'},1);
+    for(const part of fp.slice(1))await doStep('Klik dua kali folder '+part,async()=>{await HM.bukaItem(w,part);return 'Folder '+part+' terbuka'},1);
+    say('📂 Sekarang di: '+fp.join(' › '));
+   }else if(!openId&&HM&&(m=raw.match(/^(?:buka|open)\s+([\s\S]+)$/i))&&!/^(?:file|berkas|artefak)\s/i.test(m[1])&&(fp=HM.resolve(m[1],'d'))){
+    let w;
+    await doStep('Membuka File Explorer (klik ikon)',async()=>{w=await HM.bukaApp('explorer');if(!w)throw new Error('File Explorer gagal dibuka');return 'File Explorer terbuka'},1);
+    await doStep('Klik '+fp[0]+' di panel kiri',async()=>{await HM.klikRoot(w,fp[0]);return fp[0]+' terbuka'},1);
+    for(const part of fp.slice(1))await doStep('Klik dua kali folder '+part,async()=>{await HM.bukaItem(w,part);return 'Folder '+part+' terbuka'},1);
+    say('📂 Sekarang di: '+fp.join(' › '));
+   }else if(HM&&(m=raw.match(/^(?:buka|open)\s+(?:file|berkas|dokumen)\s+([\s\S]+)$/i))&&(fh=HM.resolve(m[1],'f'))){
+    let w;
+    await doStep('Membuka File Explorer (klik ikon)',async()=>{w=await HM.bukaApp('explorer');if(!w)throw new Error('File Explorer gagal dibuka');return 'File Explorer terbuka'},1);
+    await doStep('Klik '+fh.path[0]+' di panel kiri',async()=>{await HM.klikRoot(w,fh.path[0]);return fh.path[0]+' terbuka'},1);
+    for(const part of fh.path.slice(1))await doStep('Klik dua kali folder '+part,async()=>{await HM.bukaItem(w,part);return 'Folder '+part+' terbuka'},1);
+    await doStep('Klik dua kali file '+fh.key,async()=>{await HM.bukaItem(w,fh.key);return fh.key+' dibuka'},1);
+   }else if(HM&&(m=raw.match(/^(?:tolong\s+)?(?:gambar|gambarkan|lukis|lukiskan|menggambar)\s+([\s\S]+)$/i))){
+    let spec=m[1],svn=null;{const ms=spec.match(/^([\s\S]+?)\s+(?:lalu\s+)?simpan(?:\s+sebagai)?\s+(\S+)$/i);if(ms){spec=ms[1];svn=ms[2]}}
+    const nb=HM.namaBentuk(spec.replace(/\s+di\s+paint\b/i,'').replace(/\b(?:baru|bersih)\b/ig,''));if(nb.err)throw new Error(nb.err);
+    let w;
+    await doStep('Klik ikon Paint di desktop',async()=>{w=await HM.bukaApp('paint');if(!w)throw new Error('Paint gagal dibuka');return 'Paint terbuka'},1);
+    await doStep('Menyiapkan kanvas',async()=>{if(/\b(baru|bersih)/i.test(raw))await HM.click($('.cl',w.body));await wait(250);return 'Kanvas siap'},1);
+    const rc=HM.rancang(nb.list,HM.kanvas(w.body));
+    for(const r of rc)await doStep('Menggambar '+r.nama+' dengan kursor',async()=>{await HM.paint(w.body,r.strokes);return r.nama+' selesai'},1);
+    if(svn){let nm=svn.replace(/[\\/:*?"<>|]/g,'_');if(!/\.[a-z0-9]{1,5}$/i.test(nm))nm+='.png';const before=Object.keys(R.c.Pictures.c);
+     await doStep('Klik tombol Simpan',async()=>{await HM.click($('.sv',w.body));return 'kotak nama muncul'},1);
+     await doStep('Mengetik nama file '+nm,async()=>{await HM.dialog(nm);const nk=Object.keys(R.c.Pictures.c).find(k=>!before.includes(k));if(!nk)throw new Error('Gambar belum tersimpan');return 'Tersimpan di Pictures/'+nk},1)}
+   }else if(HM&&(m=raw.match(/^(?:tolong\s+)?(?:(?:isi|buat|tulis|bikin)\s+(?:tabel\s+)?|tabel\s+)(?:excel|spreadsheet|lembar kerja)\s+([\s\S]+)$/i))){
+    let spec=m[1],svn=null;{const ms=spec.match(/^([\s\S]+?)\s+(?:lalu\s+)?simpan(?:\s+sebagai)?\s+(\S+)$/i);if(ms){spec=ms[1];svn=ms[2]}}
+    const colL='ABCDEF',cells=[];
+    if(/(^|[;\n])\s*[A-Fa-f]\d{1,3}\s*=/.test(spec)){spec.split(/[;\n]/).forEach(x=>{const mc=x.match(/^\s*([A-Fa-f])(\d{1,3})\s*=([\s\S]*)$/);if(mc&&mc[3].trim()!=='')cells.push({r:+mc[2],c:colL.indexOf(mc[1].toUpperCase()),t:mc[3].trim()})})}
+    else spec.split(/\s*[|;\n]\s*/).forEach((row,i)=>row.split(',').forEach((v,j)=>{if(v.trim()!==''&&j<6)cells.push({r:i+1,c:j,t:v.trim()})}));
+    if(!cells.length)throw new Error('Isi tabel kosong. Contoh: isi excel A1=Nama; B1=Nilai; A2=Budi; B2=80 atau tabel excel Nama,Nilai | Budi,80 | Sari,90');
+    if(cells.some(x=>x.r<1||x.r>100))throw new Error('Baris maksimal 100');if(cells.length>60)throw new Error('Maksimal 60 sel per perintah');
+    let w;
+    await doStep('Klik ikon Excel',async()=>{w=await HM.bukaApp('sheets');if(!w)throw new Error('Excel gagal dibuka');return 'Excel terbuka'},1);
+    for(const ce of cells)await doStep('Klik sel '+colL[ce.c]+ce.r+' lalu ketik "'+ce.t.slice(0,30)+'"',async()=>{
+     for(let g=0;g<100&&w.body.querySelectorAll('tbody tr').length<ce.r;g++)await HM.click($('.add',w.body));
+     const inp=w.body.querySelector('input[data-r="'+ce.r+'"][data-c="'+ce.c+'"]');if(!inp)throw new Error('Sel tidak ditemukan');
+     await HM.click(inp);inp.value='';await HM.type(inp,ce.t,{budget:4000});return 'terisi'},1);
+    if(cells.some(x=>x.t.startsWith('=')))await doStep('Klik tombol Σ Hitung',async()=>{await HM.click($('.calc',w.body));await wait(200);const t=$('.msg',w.body).textContent;say('🧮 '+t);return t||'selesai'},1);
+    if(svn){let nm=svn.replace(/[\\/:*?"<>|]/g,'_');if(!/\.[a-z0-9]{1,5}$/i.test(nm))nm+='.json';const before=Object.keys(R.c.Documents.c);
+     await doStep('Klik tombol Simpan',async()=>{await HM.click($('.sv',w.body));return 'kotak nama muncul'},1);
+     await doStep('Mengetik nama file '+nm,async()=>{await HM.dialog(nm);const nk=Object.keys(R.c.Documents.c).find(k=>!before.includes(k));if(!nk)throw new Error('Spreadsheet belum tersimpan');return 'Tersimpan di Documents/'+nk},1)}
+   }else if((m=raw.match(/^(?:buat|bikin|buatkan)\s+artefak\s+(?:(html|react|markdown|svg|mermaid)\s+)?(.+?)\s+(?:isi|kode)\s+([\s\S]+)$/i))){
+    let rec=null,okA=false;
+    if(HM){try{const w=await artBuka();await artForm(w,m[2].trim(),m[1]||'',m[3]);okA=true}catch(e){artBersih();if(/dihentikan/.test(e.message))throw e;say('⚠ Jalur mouse gagal ('+e.message+'), memakai cara langsung')}}
+    if(!okA){
     await doStep('Menyimpan artefak '+m[2].trim(),async()=>{rec=window.scArtefakSimpan(m[2],m[1]||'',m[3]);return 'Artefak "'+rec.judul+'" tersimpan (v'+rec.n+')'});
-    await doStep('Membuka artefak',async()=>{openApp('artefak');window.scArtefakBuka(rec);return 'Tampilan artefak dibuka'});
+    await doStep('Membuka artefak',async()=>{openApp('artefak');window.scArtefakBuka(rec);return 'Tampilan artefak dibuka'});}
    }else if((m=raw.match(/^(?:ubah|edit|revisi)\s+artefak\s+(.+?)\s+cari\s+([\s\S]+?)\s+ganti\s+([\s\S]*)$/i))){
-    let rec=null;
+    let rec=null,okA=false;
+    const r0=HM&&window.scArtefakCari(m[1]);
+    if(HM){if(!r0)throw new Error('Artefak tidak ditemukan');const k0=r0.v[r0.v.length-1].k,c0=String(m[2]),n0=c0?k0.split(c0).length-1:0;if(!c0)throw new Error('Teks yang dicari kosong');if(n0===0)throw new Error('Teks "'+c0.slice(0,40)+'" tidak ada di artefak');if(n0>1)throw new Error('Teks "'+c0.slice(0,40)+'" muncul '+n0+' kali; perpanjang agar unik');
+     try{const w=await artBuka();await artForm(w,r0.judul,r0.jenis,k0.replace(c0,()=>String(m[3])));okA=true}catch(e){artBersih();if(/dihentikan/.test(e.message))throw e;say('⚠ Jalur mouse gagal ('+e.message+'), memakai cara langsung')}}
+    if(!okA){
     await doStep('Mengubah artefak '+m[1].trim(),async()=>{rec=window.scArtefakUbah(m[1],m[2],m[3]);return 'Artefak diperbarui (v'+rec.n+')'});
-    await doStep('Membuka artefak',async()=>{window.scArtefakBuka(rec);return 'Tampilan artefak dibuka'});
+    await doStep('Membuka artefak',async()=>{window.scArtefakBuka(rec);return 'Tampilan artefak dibuka'});}
    }else if(/^(?:daftar|lihat|tampilkan)\s+artefak\s*$/i.test(raw)){
+    if(HM)await artBuka();
     await doStep('Membaca daftar artefak',async()=>{const X=window.XA2;const l=X?X.REG.slice().sort((a,c)=>c.t-a.t):[];say(l.length?l.map(r=>r.id+' · '+r.judul+' ('+X.LBL[r.jenis]+', v'+r.n+')').join('\n'):'Belum ada artefak.');openApp('artefak');return l.length+' artefak'});
    }else if((m=raw.match(/^(?:buka|jalankan|open)\s+artefak\s+(.+)$/i))){
-    await doStep('Membuka artefak '+m[1].trim(),async()=>{const r=window.scArtefakCari(m[1]);if(!r)throw new Error('Artefak tidak ditemukan');openApp('artefak');window.scArtefakBuka(r);return 'Artefak dibuka'});
+    const rA=window.scArtefakCari(m[1]);if(!rA)throw new Error('Artefak tidak ditemukan');
+    let okB=false;
+    if(HM){try{const w=await artBuka();await doStep('Klik artefak '+rA.judul+' di daftar',async()=>{await wait(1300);const c=$$('.akc',w.body).find(x=>{const b=$('b',x);return b&&b.textContent===rA.judul});if(!c)throw new Error('Kartu artefak tidak terlihat');await HM.click(c);return 'Artefak dibuka'},1);okB=true}catch(e){if(/dihentikan/.test(e.message))throw e;say('⚠ Jalur mouse gagal ('+e.message+'), memakai cara langsung')}}
+    if(!okB)await doStep('Membuka artefak '+m[1].trim(),async()=>{openApp('artefak');window.scArtefakBuka(rA);return 'Artefak dibuka'});
    }else if(/^(buka|jalankan|open)\s+/i.test(raw)&&openId){
+    if(HM){
+     await doStep('Menggerakkan kursor ke '+APPS[openId].n+' lalu klik',async()=>{const w=await HM.bukaApp(openId);if(!w)throw new Error(APPS[openId].n+' gagal dibuka');return APPS[openId].n+' terbuka di desktop virtual'},1);
+    }else{
     setSteps(['Gerakkan mouse ke desktop','Buka aplikasi '+APPS[openId].n]);
     await doStep('Menggerakkan mouse ke area aplikasi',async()=> 'Kursor AI bergerak');
-    await doStep('Membuka '+APPS[openId].n,async()=>{openApp(openId);return APPS[openId].n+' terbuka di desktop virtual'});
+    await doStep('Membuka '+APPS[openId].n,async()=>{openApp(openId);return APPS[openId].n+' terbuka di desktop virtual'});}
    }else if((m=raw.match(/^(?:buat|bikin)\s+(?:folder)\s+(.+)$/i))){
-    const name=m[1].trim().slice(0,80);if(!name)throw new Error('Nama folder kosong');
-    await doStep('Membuat folder '+name,async()=>{const d=R.c.Documents;d.c[uniq(d,name)]={t:'d',c:{}};fsv();return 'Folder tersimpan di Documents/'+name});
-    openApp('explorer',['Documents']);
+    let name=m[1].trim().slice(0,80),fpath=['Documents'];if(!name)throw new Error('Nama folder kosong');
+    {const mm2=name.match(/^(.+?)\s+(?:di|dalam|pada)\s+(.+)$/i);if(mm2&&HM){const q=HM.resolve(mm2[2],'d');if(q){name=mm2[1].trim();fpath=q}}}
+    let okH=false;
+    if(HM){try{
+     let w;
+     await doStep('Membuka File Explorer (klik ikon)',async()=>{w=await HM.bukaApp('explorer');if(!w)throw new Error('File Explorer gagal dibuka');return 'File Explorer terbuka'},1);
+     await doStep('Klik '+fpath[0]+' di panel kiri',async()=>{await HM.klikRoot(w,fpath[0]);return fpath[0]+' terbuka'},1);
+     for(const part of fpath.slice(1))await doStep('Klik dua kali folder '+part,async()=>{await HM.bukaItem(w,part);return 'Folder '+part+' terbuka'},1);
+     const before=Object.keys((dirAt(fpath)||{c:{}}).c);
+     await doStep('Klik tombol Folder baru',async()=>{await HM.click($('.nf',w.body));return 'Kotak nama folder muncul'},1);
+     await doStep('Mengetik nama folder '+name,async()=>{await HM.dialog(name);return 'Nama diketik dan OK ditekan'},1);
+     const nk=Object.keys(dirAt(fpath).c).filter(k=>!before.includes(k))[0];if(!nk)throw new Error('Folder belum terbentuk');
+     say('📁 Folder dibuat: '+fpath.join('/')+'/'+nk);okH=true;
+    }catch(e){if(/dihentikan/.test(e.message))throw e;say('⚠ Jalur mouse gagal ('+e.message+'), memakai cara langsung')}}
+    if(!okH){
+    await doStep('Membuat folder '+name,async()=>{const d=dirAt(fpath)||R.c.Documents;d.c[uniq(d,name)]={t:'d',c:{}};fsv();return 'Folder tersimpan di '+fpath.join('/')+'/'+name});
+    openApp('explorer',fpath);}
    }else if((m=raw.match(/^(?:buat|bikin|tulis)\s+(?:dokumen|file|catatan)\s+(.+?)(?:\s+isi\s+([\s\S]+))?$/i))){
     let name=m[1].trim().replace(/[\\/:*?"<>|]/g,'_').slice(0,80);if(!/\.[a-z0-9]{1,8}$/i.test(name))name+='.txt';const content=(m[2]||'Dokumen dibuat oleh EdhyX Agent AI.').trim().slice(0,50000);
+    let okD=false;
+    if(HM){try{
+     let w,nw,nk;
+     await doStep('Membuka File Explorer (klik ikon)',async()=>{w=await HM.bukaApp('explorer');if(!w)throw new Error('File Explorer gagal dibuka');return 'File Explorer terbuka'},1);
+     await doStep('Klik Documents di panel kiri',async()=>{await HM.klikRoot(w,'Documents');return 'Documents terbuka'},1);
+     const before=Object.keys(R.c.Documents.c);
+     await doStep('Klik tombol File baru',async()=>{await HM.click($('.nt2',w.body));return 'Kotak nama file muncul'},1);
+     await doStep('Mengetik nama file '+name,async()=>{await HM.dialog(name);return 'Nama diketik dan OK ditekan'},1);
+     nk=Object.keys(R.c.Documents.c).filter(k=>!before.includes(k))[0];if(!nk)throw new Error('File belum terbentuk');
+     await doStep('Klik dua kali '+nk+' untuk membukanya',async()=>{await HM.bukaItem(w,nk);await wait(400);nw=HM.latest('notepad');if(!nw)throw new Error('Notepad tidak terbuka');return 'Notepad terbuka'},1);
+     await doStep('Mengklik area ketik lalu mengetik isi dokumen',async()=>{const ta=$('.np',nw.body);await HM.click(ta);await HM.type(ta,content,{budget:30000});return 'Isi diketik ('+content.length+' huruf)'},1);
+     await doStep('Klik tombol Simpan',async()=>{await HM.click($('.sv',nw.body));await wait(300);const f=R.c.Documents.c[nk];if(!f||f.x!==$('.np',nw.body).value)throw new Error('Penyimpanan belum terkonfirmasi');return 'Tersimpan di Documents/'+nk},1);
+     okD=true;
+    }catch(e){if(/dihentikan/.test(e.message))throw e;say('⚠ Jalur mouse gagal ('+e.message+'), memakai cara langsung')}}
+    if(!okD){
     await doStep('Menyimpan dokumen '+name,async()=>{const d=R.c.Documents;d.c[uniq(d,name)]={t:'f',x:content};fsv();return 'Dokumen tersimpan di Documents'});
-    await doStep('Membuka dokumen di Notepad',async()=>{openApp('notepad',{p:['Documents'],k:name});return 'Notepad dibuka'});
+    await doStep('Membuka dokumen di Notepad',async()=>{openApp('notepad',{p:['Documents'],k:name});return 'Notepad dibuka'});}
    }else if((m=raw.match(/^(?:baca|bacakan|tampilkan)\s+(?:file|dokumen)\s+(.+)$/i))){
     const name=m[1].trim();await doStep('Membaca '+name,async()=>{const f=R.c.Documents.c[name]||R.c.Desktop.c[name];if(!f||f.t!=='f')throw new Error('File tidak ditemukan di Documents atau Desktop');say(String(f.x||'').slice(0,4000));return 'Isi file ditampilkan pada log'});
    }else if((m=raw.match(/^(?:cari|riset|telusuri)\s+([\s\S]+)$/i))){
-    const q=m[1].trim();await doStep('Membuka browser untuk pencarian: '+q,async()=>{const x=openApp('browser');if(!x)throw new Error('Browser gagal dibuka');const u=$('.u',x.body);u.value='https://duckduckgo.com/?q='+encodeURIComponent(q);$('.go',x.body).click();return 'Halaman pencarian dibuka. Baca hasilnya di jendela Browser'});
+    const q=m[1].trim();
+    if(HM&&window.scCariWeb){await doStep('Klik ikon Browser, klik kolom alamat, ketik, lalu klik Buka: '+q,async()=>{const r=await window.scCariWeb(q);return r||'Pencarian dibuka'},1)}
+    else await doStep('Membuka browser untuk pencarian: '+q,async()=>{const x=openApp('browser');if(!x)throw new Error('Browser gagal dibuka');const u=$('.u',x.body);u.value='https://duckduckgo.com/?q='+encodeURIComponent(q);$('.go',x.body).click();return 'Halaman pencarian dibuka. Baca hasilnya di jendela Browser'});
    }else if((m=raw.match(/^(?:jalankan perintah|terminal)\s+(.+)$/i))){
     const cmds=m[1].trim().split(/\s*(?:&&|;)\s*/).filter(Boolean);
-    await doStep('Menjalankan di Terminal: '+cmds.join(' → '),async()=>{let x=wins.find(y=>y.app==='terminal');if(x)show(x);else x=openApp('terminal');const inp=$('input',x.body);for(const c of cmds){check();inp.value='';for(const ch of c){inp.value+=ch;await wait(25)}await wait(150);inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await wait(300)}return cmds.length+' perintah dijalankan di Terminal'});
+    await doStep('Menjalankan di Terminal: '+cmds.join(' → '),async()=>{let x;if(HM){x=await HM.bukaApp('terminal')}if(!x){x=wins.find(y=>y.app==='terminal');if(x)show(x);else x=openApp('terminal')}const inp=$('input',x.body);if(HM)await HM.click(inp);for(const c of cmds){check();inp.value='';if(HM)await HM.type(inp,c,{budget:8000});else for(const ch of c){inp.value+=ch;await wait(25)}await wait(150);inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await wait(300)}return cmds.length+' perintah dijalankan di Terminal'});
    }else if((m=raw.match(/^(?:buat kode|simpan kode)\s+([\w.-]+)\s+isi\s+([\s\S]+)$/i))){
     let name=m[1];if(!/\.(html|css|js|json|py|txt)$/i.test(name))name+='.js';const code=m[2].slice(0,50000);
     await doStep('Menyimpan file kode '+name,async()=>{R.c.Documents.c[uniq(R.c.Documents,name)]={t:'f',x:code};fsv();return 'Kode tersimpan di Documents'});
@@ -18774,7 +18875,7 @@ reg('agent','EdhyX Agent AI','🤖',640,540,(b,w)=>{
    }
    state.textContent='Selesai';say('✓ Tugas selesai.');
   }catch(e){state.textContent=stopped?'Dihentikan':'Perlu perhatian';say('⚠ '+(e.message||e));}
-  finally{busy=false;run.disabled=false;}
+  finally{busy=false;run.disabled=false;window.scHuman&&(window.scHuman.chk=null);}
  };
  run.onclick=execute;
  $('.stop',b).onclick=()=>{stopped=true;agentRunId++;busy=false;run.disabled=false;state.textContent='Menghentikan…';say('■ Permintaan berhenti diterima')};
@@ -18966,8 +19067,8 @@ window.scSimpanHalaman=async()=>{
 window.scRunBtn=async()=>{
   const tx=document.getElementById('tx');const v=((tx&&tx.value)||'').trim();
   if(!v)return 'Tulis permintaan dulu di kotak pesan.';
-  if(/^(?:tolong\s+)?(?:(?:buat|bikin|buatkan|tulis)\s+(?:folder|dokumen|file|catatan|kode|artefak)\b|(?:baca|bacakan)\s+(?:file|dokumen)\b|tampilkan\s+(?:file|dokumen)\b|(?:daftar|lihat|tampilkan)\s+artefak\b|(?:ubah|edit|revisi)\s+artefak\b|buka\s+artefak\s+\S|simpan\s+kode\b|terminal\s+\S|jalankan\s+perintah\s+\S)/i.test(v))return window.scAgentRun(v.replace(/^tolong\s+/i,''));
-  const mo=v.match(/^(?:tolong\s+)?(?:buka|jalankan|open)\s+(.+)$/i);if(mo&&!/\./.test(mo[1])){const id=window.scAppFor(mo[1]);if(id)return window.scBukaApp(id)}if(/^\s*(tolong\s+)?simpan(\s+(halaman|hasil|ini))*\s*$/i.test(v))return window.scSimpanHalaman();
+  if(/^(?:tolong\s+)?(?:(?:buat|bikin|buatkan|tulis)\s+(?:folder|dokumen|file|catatan|kode|artefak)\b|(?:baca|bacakan)\s+(?:file|dokumen)\b|tampilkan\s+(?:file|dokumen)\b|(?:daftar|lihat|tampilkan)\s+artefak\b|(?:ubah|edit|revisi)\s+artefak\b|buka\s+artefak\s+\S|simpan\s+kode\b|terminal\s+\S|jalankan\s+perintah\s+\S|(?:buka|open|masuk(?:\s+ke)?|lihat)\s+(?:folder|map|direktori)\s+\S|(?:buka|open)\s+(?:file|berkas)\s+\S|(?:gambar|gambarkan|lukis|lukiskan|menggambar)\s+\S|(?:(?:isi|buat|tulis|bikin)\s+(?:tabel\s+)?|tabel\s+)(?:excel|spreadsheet|lembar kerja)\s+\S)/i.test(v))return window.scAgentRun(v.replace(/^tolong\s+/i,''));
+  const mo=v.match(/^(?:tolong\s+)?(?:buka|jalankan|open)\s+(.+)$/i);if(mo&&!/\./.test(mo[1])){const id=window.scAppFor(mo[1]);if(id)return window.scBukaApp(id);if(window.scHuman&&window.scHuman.resolve(mo[1],'d'))return window.scAgentRun('buka folder '+mo[1])}if(/^\s*(tolong\s+)?simpan(\s+(halaman|hasil|ini))*\s*$/i.test(v))return window.scSimpanHalaman();
   const m=v.match(/^(buka|kunjungi)\s+(https?:\/\/\S+|\S+\.[a-z]{2,}\S*)$/i);
   if(m)return window.scBukaSitus(m[2]);
   let q=v;let prev;do{prev=q;q=q.replace(/^(tolong\s+|bisa\s+|coba\s+|mohon\s+)?(carikan|cari|tampilkan|search|info|informasi|berita|tentang)\s+/i,'').trim()}while(q!==prev&&q);
@@ -18983,6 +19084,131 @@ window.scBukaApp=async(id)=>{const nm=APPS[id].n;scStatus('Membuka '+nm+'...',60
  if(!g){openApp(id);return nm+' dibuka'}
  const c1=scmCenterOf(g);await scmMoveTo(c1.x,c1.y);await scwWait(200);scmClick();g.click();scStatus(nm+' terbuka',3000);return nm+' dibuka'};
 window.scBukaSitus=async(u)=>{const url=/^https?:\/\//.test(u)?u:'https://'+u;return window.scCariWeb(url,true)};
+/* ===== MOUSE MANUSIA (tambahan): kursor melengkung + hover + klik/dobel-klik sungguhan + ketik per huruf; dipakai Agent AI. Hapus blok ini untuk membatalkan ===== */
+window.scHuman=(()=>{
+const W=ms=>scwWait(ms),RND=scwRand;
+const HM={chk:null};
+const chk=()=>{if(HM.chk)HM.chk()};
+const cur=()=>{try{return window.scMouse.get()}catch(e){return{x:20,y:20}}};
+const seg=(x0,y0,cx,cy,x1,y1,dur)=>new Promise(res=>{
+ if(document.hidden){window.scMouse.move(x1,y1);return res()}
+ const t0=performance.now();
+ const f=now=>{let t=Math.min(1,(now-t0)/dur);const k=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,u=1-k;
+  const jx=t<1?Math.sin(now/37)*.6:0,jy=t<1?Math.cos(now/41)*.6:0;
+  window.scMouse.move(u*u*x0+2*u*k*cx+k*k*x1+jx,u*u*y0+2*u*k*cy+k*k*y1+jy);
+  if(t<1)requestAnimationFrame(f);else res()};
+ requestAnimationFrame(f)});
+const glide=async(x,y)=>{
+ if(S.mm!==0||!window.scMouse)return;
+ const p=cur(),dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<2)return;
+ const dur=Math.min(1300,260+d*1.7)*RND(.9,1.2),nx=-dy/d,ny=dx/d,bend=RND(-.18,.18)*d;
+ const cx=p.x+dx/2+nx*bend,cy=p.y+dy/2+ny*bend;
+ const over=d>120&&Math.random()<.55,tx=over?x+dx/d*RND(6,14):x,ty=over?y+dy/d*RND(6,14):y;
+ await seg(p.x,p.y,cx,cy,tx,ty,dur);
+ if(over){await W(RND(40,90));await seg(tx,ty,(tx+x)/2,(ty+y)/2,x,y,RND(120,220))}
+};
+const pt=el=>{try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+ const r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),w=Math.max(6,r.width),h=Math.max(6,r.height);
+ return{x:r.left-s.left+w/2-2+RND(-.16,.16)*w,y:r.top-s.top+h/2-1+RND(-.16,.16)*h}};
+const ev=(el,t)=>{const P=t.startsWith('pointer')&&window.PointerEvent?PointerEvent:MouseEvent;el.dispatchEvent(new P(t,{bubbles:true,cancelable:true,view:window,button:0,pointerId:1,pointerType:'mouse',isPrimary:true}))};
+const press=async el=>{ev(el,'pointerdown');ev(el,'mousedown');try{scmClick()}catch(e){}await W(RND(55,115));ev(el,'pointerup');ev(el,'mouseup');ev(el,'click')};
+HM.click=async el=>{chk();if(!el||!el.isConnected)throw new Error('Elemen yang mau diklik tidak ada');const p=pt(el);await glide(p.x,p.y);chk();await W(RND(130,300));await press(el);await W(RND(120,260))};
+HM.dbl=async el=>{chk();if(!el||!el.isConnected)throw new Error('Elemen yang mau diklik tidak ada');const p=pt(el);await glide(p.x,p.y);chk();await W(RND(130,300));await press(el);await W(RND(70,120));await press(el);await W(RND(180,320))};
+HM.type=async(el,text,o)=>{o=o||{};text=String(text);const n=text.length;if(!n)return;
+ const budget=o.budget||25000;let d=Math.min(RND(40,90),budget/n),chunk=1;if(d<8){chunk=Math.ceil(8*n/budget);d=8}
+ const fire=()=>{el.dispatchEvent(new Event('input',{bubbles:true}));if(el.tagName==='TEXTAREA')el.scrollTop=el.scrollHeight};
+ const typo=chunk===1&&n<=400;
+ for(let i=0;i<n;i+=chunk){chk();const s=text.slice(i,i+chunk);
+  if(typo&&/[a-z]/.test(s)&&Math.random()<.012){el.value+=String.fromCharCode(s.charCodeAt(0)+1);fire();await W(RND(80,150));el.value=el.value.slice(0,-1);fire();await W(RND(50,100))}
+  el.value+=s;fire();let w=d;if(chunk===1){if(/[.,;:!?\n]/.test(s))w+=RND(40,120);if(s===' ')w+=RND(0,15)}await W(w)}};
+/* ---- cari folder/file di penyimpanan virtual ---- */
+const ROOTS=['Desktop','Documents','Pictures','Downloads','Recycle Bin'];
+const ALIAS={dokumen:'Documents',documents:'Documents',document:'Documents',desktop:'Desktop',gambar:'Pictures',foto:'Pictures',pictures:'Pictures',unduhan:'Downloads',downloads:'Downloads','recycle bin':'Recycle Bin','tempat sampah':'Recycle Bin',sampah:'Recycle Bin'};
+const norm=s=>String(s||'').toLowerCase().replace(/^["'“”‘’\s]+|["'“”‘’\s.]+$/g,'').trim();
+const kids=d=>Object.keys((d&&d.c)||{});
+const pick=(d,name,type)=>{name=norm(name);const ks=kids(d).filter(k=>!type||d.c[k].t===type);return ks.find(k=>k.toLowerCase()===name)||ks.find(k=>k.toLowerCase().startsWith(name))||ks.find(k=>k.toLowerCase().includes(name))};
+const findAny=(name,type)=>{name=norm(name);if(!name)return null;
+ for(const mode of['eq','in']){const q=[[[],R]];while(q.length){const[p,d]=q.shift();for(const k of kids(d)){const n=d.c[k],lk=k.toLowerCase();if(p.length&&(mode==='eq'?lk===name:lk.includes(name))&&(!type||n.t===type))return{path:p,key:k};if(n.t==='d')q.push([p.concat(k),n])}}}return null};
+const parts=s=>{s=String(s||'').trim();let a=s.split(/\s*(?:\/|\\|>|›|»)\s*/).filter(Boolean);if(a.length===1){const m=s.match(/^(.+?)\s+(?:di dalam|di|dalam|pada)\s+(.+)$/i);if(m)a=[m[2],m[1]]}return a};
+/* resolve('Documents/Proyek','d') -> ['Documents','Proyek'] ; resolve('catatan.txt','f') -> {path:[..],key} */
+HM.resolve=(spec,type)=>{try{
+ const a=parts(spec);if(!a.length)return null;
+ const f=norm(a[0]);let path=null;const root=ALIAS[f]||ROOTS.find(r=>r.toLowerCase()===f);
+ if(type==='f'&&a.length===1){const h=findAny(a[0],'f');return h&&{path:h.path,key:h.key}}
+ const last=type==='f'?a.length-1:a.length;
+ if(root)path=[root];else{const h=findAny(a[0],'d');if(!h)return null;path=h.path.concat(h.key)}
+ for(let i=1;i<last;i++){const k=pick(dirAt(path),a[i],'d');if(!k)return null;path=path.concat(k)}
+ if(type==='f'){const k=pick(dirAt(path),a[a.length-1],'f');return k?{path,key:k}:null}
+ return dirAt(path)?path:null}catch(e){return null}};
+HM.find=findAny;
+/* ---- buka aplikasi seperti manusia: ikon desktop / tombol taskbar / menu Start ---- */
+const latest=id=>[...wins].reverse().find(w=>w.app===id&&w.d===curD);
+HM.bukaApp=async id=>{const a=APPS[id];if(!a)throw new Error('Aplikasi tidak dikenal');chk();
+ let w=latest(id);
+ const tbBtn=()=>[...sc.querySelectorAll('.tk .tc .tb')].find(b=>b.title===a.n);
+ if(w&&!w.min&&w.top){const t=w.el.querySelector('.tt')||w.el,q=pt(t);await glide(q.x,q.y);chk();await W(RND(130,260));try{scmClick()}catch(e){}ev(w.el,'pointerdown');await W(RND(150,260));return w}
+ if(w&&w.min){const b=tbBtn();if(b){await HM.click(b);await W(300);return latest(id)||w}}
+ const ic=sc.querySelector('.ic[data-app="'+id+'"]');
+ if(ic){const coarse=matchMedia('(pointer:coarse)').matches;await(coarse?HM.click(ic):HM.dbl(ic))}
+ else{const b=tbBtn();if(b)await HM.click(b);else{const st=sc.querySelector('.tk .tc .tb');if(st){await HM.click(st);await W(450);const g=[...sc.querySelectorAll('#sg button')].find(x=>x.textContent.includes(a.n));if(g)await HM.click(g)}}}
+ await W(450);w=latest(id);if(!w){w=openApp(id)||latest(id)}
+ return w};
+/* ---- File Explorer ---- */
+const addr=w=>(w.body.querySelector('.ad')||{}).value||'';
+HM.klikRoot=async(w,root)=>{chk();if(addr(w)==='Komputer ini › '+root)return;
+ const b=[...w.body.querySelectorAll('.sd button')].find(x=>x.textContent.trim().endsWith(root));if(!b)throw new Error('Sidebar '+root+' tidak ditemukan');
+ await HM.click(b);await W(RND(250,450))};
+HM.bukaItem=async(w,name)=>{chk();
+ const b=[...w.body.querySelectorAll('.fl button')].find(x=>x.lastChild&&x.lastChild.textContent===name);if(!b)throw new Error('"'+name+'" tidak terlihat di File Explorer');
+ const n0=wins.length,a0=addr(w);await HM.click(b);if(b.isConnected&&wins.length===n0&&addr(w)===a0){await W(RND(70,120));await press(b);await W(RND(180,320))}await W(RND(250,450))};
+/* ---- kotak dialog ask(): ketik lalu klik OK ---- */
+HM.dialog=async text=>{await W(260);const o=[...sc.querySelectorAll('.ov')].pop();if(!o)throw new Error('Kotak dialog tidak muncul');
+ try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+ const i=o.querySelector('input');await HM.click(i);if(i.value){await W(RND(120,260));i.value=''}await HM.type(i,text,{budget:6000});await W(RND(250,450));await HM.click(o.querySelector('.p'));await W(300)};
+HM.pilih=async(el,val)=>{if(el.tagName==='INPUT'&&(el.type==='color'||el.type==='range')){chk();const q=pt(el);await glide(q.x,q.y);chk();await W(RND(130,260));try{scmClick()}catch(e){}await W(RND(150,300))}else await HM.click(el);await W(RND(250,450));el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));await W(RND(150,300))};
+/* ---- tambahan: menggambar di Paint (pointer sungguhan) ---- */
+HM.glide=glide;
+const toSc=p=>{const r=sc.getBoundingClientRect();return{x:p[0]-r.left-2,y:p[1]-r.top-1}};
+const mvC=(x,y)=>{if(S.mm===0&&window.scMouse)window.scMouse.move(x,y)};
+const pev=(el,t,x,y)=>{const P=window.PointerEvent||MouseEvent;el.dispatchEvent(new P(t,{bubbles:true,cancelable:true,view:window,button:0,buttons:t==='pointerup'?0:1,clientX:x,clientY:y,pointerId:1,pointerType:'mouse',isPrimary:true}))};
+HM.kanvas=b=>{const cv=b.querySelector('canvas'),par=cv.parentElement;par.scrollTop=0;par.scrollLeft=0;const a=cv.getBoundingClientRect(),p=par.getBoundingClientRect(),m=14;
+ const l=Math.max(a.left,p.left)+m,t=Math.max(a.top,p.top)+m,r=Math.min(a.right,p.right)-m,bt=Math.min(a.bottom,p.bottom)-m;return{l,t,w:Math.max(40,r-l),h:Math.max(40,bt-t)}};
+const circ=(cx,cy,r,n,a0)=>{n=n||36;a0=a0||0;return Array.from({length:n+1},(_,i)=>[cx+r*Math.cos(a0+i/n*2*Math.PI),cy+r*Math.sin(a0+i/n*2*Math.PI)])};
+const BENTUK={
+ rumah:f=>[{c:'#8b5a2b',w:5,p:[f(.15,.45),f(.85,.45),f(.85,.95),f(.15,.95),f(.15,.45)]},{c:'#d32f2f',w:6,p:[f(.08,.47),f(.5,.1),f(.92,.47),f(.08,.47)]},{c:'#5d4037',w:5,p:[f(.42,.95),f(.42,.65),f(.58,.65),f(.58,.95)]},{c:'#1e88e5',w:4,p:[f(.2,.55),f(.34,.55),f(.34,.68),f(.2,.68),f(.2,.55)]},{c:'#1e88e5',w:3,p:[f(.27,.55),f(.27,.68)]},{c:'#1e88e5',w:3,p:[f(.2,.615),f(.34,.615)]}],
+ };
+/* bentuk berbasis lingkaran dibuat terpisah supaya jari-jari ikut skala */
+const mk=(name,x,y,w,h)=>{const f=(u,v)=>[x+u*w,y+v*h],R=Math.min(w,h);
+ const C=(u,v,r,n)=>circ(x+u*w,y+v*h,r*R,n);
+ switch(name){
+  case'rumah':return BENTUK.rumah(f);
+  case'matahari':{const s=[{c:'#ffb300',w:6,p:C(.5,.5,.2,40)},{c:'#ffca28',w:6,p:C(.5,.5,.13,30)},{c:'#ffca28',w:6,p:C(.5,.5,.06,20)}];for(let i=0;i<8;i++){const a=i*Math.PI/4;s.push({c:'#ff8f00',w:5,p:[[x+w*.5+Math.cos(a)*R*.28,y+h*.5+Math.sin(a)*R*.28],[x+w*.5+Math.cos(a)*R*.44,y+h*.5+Math.sin(a)*R*.44]]})}return s}
+  case'pohon':return[{c:'#6d4c41',w:6,p:[f(.43,.95),f(.43,.6)]},{c:'#6d4c41',w:6,p:[f(.57,.95),f(.57,.6)]},{c:'#2e7d32',w:6,p:C(.5,.36,.3,44)},{c:'#388e3c',w:6,p:C(.5,.36,.2,36)},{c:'#43a047',w:6,p:C(.5,.36,.1,24)}];
+  case'bintang':{const p=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;p.push([x+w*.5+Math.cos(a)*R*.45,y+h*.52+Math.sin(a)*R*.45])}return[{c:'#f9a825',w:6,p}]}
+  case'hati':{const p=[];for(let i=0;i<=60;i++){const t=i/60*2*Math.PI,hx=16*Math.pow(Math.sin(t),3),hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);p.push([x+w*.5+hx/17*R*.45,y+h*.48-hy/17*R*.45])}return[{c:'#e91e63',w:6,p}]}
+  case'lingkaran':return[{c:'#1e88e5',w:6,p:C(.5,.5,.4,48)}];
+  case'kotak':return[{c:'#43a047',w:6,p:[f(.1,.1),f(.9,.1),f(.9,.9),f(.1,.9),f(.1,.1)]}];
+  case'segitiga':return[{c:'#8e24aa',w:6,p:[f(.1,.9),f(.5,.1),f(.9,.9),f(.1,.9)]}];
+  case'bunga':{const s=[{c:'#2e7d32',w:5,p:[f(.5,.95),f(.5,.5)]},{c:'#66bb6a',w:5,p:[f(.5,.8),f(.65,.7),f(.5,.74)]}];for(let i=0;i<6;i++){const a=i*Math.PI/3;s.push({c:'#ec407a',w:5,p:circ(x+w*.5+Math.cos(a)*R*.15,y+h*.35+Math.sin(a)*R*.15,R*.1,16)})}s.push({c:'#fdd835',w:6,p:circ(x+w*.5,y+h*.35,R*.07,16)});return s}
+ }return null};
+HM.BENTUK=['rumah','matahari','pohon','bintang','hati','lingkaran','kotak','segitiga','bunga','pemandangan'];
+const ALIASB={hati:'hati',love:'hati',cinta:'hati',persegi:'kotak',kotak:'kotak',bulat:'lingkaran',lingkaran:'lingkaran',bintang:'bintang',star:'bintang',rumah:'rumah',home:'rumah',matahari:'matahari',surya:'matahari',pohon:'pohon',tree:'pohon',segitiga:'segitiga',bunga:'bunga',pemandangan:'pemandangan',alam:'pemandangan'};
+HM.namaBentuk=s=>{const a=String(s).split(/\s*(?:,|\bdan\b|\bserta\b|\+|&)\s*/i).map(x=>norm(x).replace(/^(?:sebuah|seekor|satu|gambar)\s+/,'')).filter(Boolean);const out=[];for(const x of a){const k=ALIASB[x]||ALIASB[Object.keys(ALIASB).find(z=>x.includes(z))];if(!k)return{err:'Bentuk "'+x+'" belum bisa digambar. Pilihan: '+HM.BENTUK.join(', ')};if(k==='pemandangan')out.push('matahari','rumah','pohon','tanah');else out.push(k)}return{list:out}};
+HM.rancang=(list,box)=>{const isi=list.filter(n=>n!=='tanah'),n=isi.length,cw=box.w/n,sz=Math.min(cw,box.h)*.9;const res=[];
+ isi.forEach((nm,i)=>{const w=sz,h=sz,x=box.l+cw*i+(cw-w)/2,y=box.t+(box.h-h)/2;res.push({nama:nm,strokes:mk(nm,x,y,w,h)})});
+ if(list.includes('tanah'))res.push({nama:'tanah',strokes:[{c:'#795548',w:6,p:[[box.l,box.t+box.h*.98],[box.l+box.w,box.t+box.h*.98]]}]});return res};
+HM.paint=async(b,strokes)=>{const cv=b.querySelector('canvas'),col=b.querySelector('input[type=color]'),sz=b.querySelector('input[type=range]');
+ cv.setPointerCapture=()=>{};let cc=null,cw=null;
+ try{for(const s of strokes){chk();if(s.c!==cc){await HM.pilih(col,s.c);cc=s.c}if(s.w!==cw){await HM.pilih(sz,String(s.w));cw=s.w}
+  const p=s.p,a=toSc(p[0]);await glide(a.x,a.y);chk();await W(RND(60,140));try{scmClick()}catch(e){}
+  pev(cv,'pointerdown',p[0][0],p[0][1]);
+  for(let i=1;i<p.length;i++){const[x0,y0]=p[i-1],[x1,y1]=p[i],d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/5));
+   for(let k=1;k<=n;k++){chk();const x=x0+(x1-x0)*k/n+RND(-.5,.5),y=y0+(y1-y0)*k/n+RND(-.5,.5),q=toSc([x,y]);mvC(q.x,q.y);pev(cv,'pointermove',x,y);await W(RND(9,16))}}
+  pev(cv,'pointerup',p[p.length-1][0],p[p.length-1][1]);await W(RND(80,200))}}
+ finally{delete cv.setPointerCapture}};
+HM.latest=latest;
+return HM})();
+
 window.scWord={open:()=>scwW.classList.add('on'),run:(text)=>scwRun(typeof text==='string'&&text?text:SCW_TEXT),build:scwDocx,text:()=>SCW_TEXT};
 tcen=$('.tc',sc);clk=$('.tclk',sc);
 const ic=[["This PC", SVI.pc, "about", "💻"], ["Recycle Bin", SVI.bin, "bin", "🗑️"], ["Notepad", SVI.note, "notepad", "📝"], ["Browser", SVI.globe, "browser", "🌐"], ["Terminal", "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gTrm\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3a3a44\"/><stop offset=\"1\" stop-color=\"#1b1b22\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"7\" fill=\"url(#gTrm)\"/><text x=\"8\" y=\"20\" font-family=\"Consolas,monospace\" font-weight=\"700\" font-size=\"13\" fill=\"#7ee787\">&gt;_</text></svg>", "terminal"], ["EdhyX Agent", SVI.bot, "agent", "🤖"], ["Paint", SVI.paint, "paint", "🎨"], ["Artefak", SVI.art, "artefak", "🧩"], ["Microsoft Word", "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gWord\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2b7cd3\"/><stop offset=\"1\" stop-color=\"#1a4f9c\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"7\" fill=\"url(#gWord)\"/><text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Segoe UI,Arial\" font-weight=\"700\" font-size=\"17\" fill=\"#fff\">W</text></svg>", "soon:Microsoft Word"], ["Microsoft Excel", "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gXls\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#21a366\"/><stop offset=\"1\" stop-color=\"#107c41\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"7\" fill=\"url(#gXls)\"/><text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Segoe UI,Arial\" font-weight=\"700\" font-size=\"17\" fill=\"#fff\">X</text></svg>", "soon:Microsoft Excel"], ["Microsoft PowerPoint", "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gPpt\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e0573a\"/><stop offset=\"1\" stop-color=\"#b7472a\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"7\" fill=\"url(#gPpt)\"/><text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Segoe UI,Arial\" font-weight=\"700\" font-size=\"17\" fill=\"#fff\">P</text></svg>", "soon:Microsoft PowerPoint"], ["WinZip / WinRAR", "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gZip\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f5c542\"/><stop offset=\"1\" stop-color=\"#d9961a\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"7\" fill=\"url(#gZip)\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"4\" fill=\"#7a4f00\"/><rect x=\"14\" y=\"10\" width=\"4\" height=\"4\" fill=\"#7a4f00\"/><rect x=\"14\" y=\"15\" width=\"4\" height=\"4\" fill=\"#7a4f00\"/><rect x=\"13\" y=\"20\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#7a4f00\"/></svg>", "soon:WinZip / WinRAR"], ["PDF Reader", "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><defs><linearGradient id=\"gPdf\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8443a\"/><stop offset=\"1\" stop-color=\"#b52a22\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"7\" fill=\"url(#gPdf)\"/><text x=\"16\" y=\"20\" text-anchor=\"middle\" font-family=\"Segoe UI,Arial\" font-weight=\"700\" font-size=\"10\" fill=\"#fff\">PDF</text></svg>", "soon:PDF Reader"], ["Python", "<img alt='Python' src='data:image/png;base64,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' width='20' height='20' style='display:block;width:20px;height:20px'>", "soon:Python"]];const icg=H('div','icg',desk);const icLabel=n=>n.replace(/^Microsoft /,'').replace(/ \/ WinRAR$/,'').replace('EdhyX Agent','Agent AI');ic.forEach((a,i)=>{const e=H('div','ic',icg,'<b>'+a[1]+'</b><span class=il>'+esc(icLabel(a[0]))+'</span>');e.title=a[0];e.dataset.app=a[2];if(a[3])e.dataset.emo=a[3];let tm=0;e.onclick=ev=>{ev.stopPropagation();hidePn();$$('.ic',desk).forEach(x=>x.classList.remove('on'));e.classList.add('on');const n=Date.now();if(n-tm<450||matchMedia('(pointer:coarse)').matches){a[2]==='bin'?openApp('explorer',['Recycle Bin']):(a[2]==='soon:Microsoft Word'?window.scWord.open():a[2].startsWith('soon:')?toast(a[2].slice(5)+' belum terpasang'):openApp(a[2]))}tm=n}});
