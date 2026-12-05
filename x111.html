@@ -4451,7 +4451,7 @@ const alatTx=f=>{
   if(A.files().some(x=>x.text)) x+='\n- berkas_baca {"nama":"data.xlsx.txt","mulai":0} : baca isi berkas bersama (Excel/PDF/Word sudah diubah jadi teks); bila ada "lanjut", panggil lagi dengan mulai itu';
   x+='\n- terminal {"cmd":"ls -l; cat data.csv | grep kopi | wc -l"} : terminal virtual di komputer pribadimu (ls cat echo > >> touch rm cp mv head tail wc grep sort uniq cut date, curl https://..., pipa | dan && ;). Hanya berkas pribadimu yang terlihat.'
    +'\n- simpan {"nama":"catatan.md","isi":"...","tambah":false} : simpan berkas di komputer pribadimu (bertahan walau halaman dimuat ulang, maks 30 berkas, 80.000 karakter per berkas); buka {"nama":"catatan.md"} membaca (tanpa nama = daftar); hapus {"nama":"..."}; kirim {"nama":"..."} membagikan berkasmu ke Ruang Bot'
-   +'\n- laptop {"aksi":"daftar"} | {"aksi":"baca","nama":"catatan.txt"} | {"aksi":"tulis","nama":"catatan.txt","isi":"...","tambah":false} : baca/tulis berkas di folder C:\\EdhyX pada LAPTOP asli pengguna (lewat EdhyX Bridge; ini BUKAN komputer pribadi virtual). Pakai hanya bila pengguna menyebut laptop/komputer asli.'
+   +'\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Aksi ambil/buka/app/ketik meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.'
    +'\n- rate {"dari":"USD","ke":"IDR","jumlah":50} : kurs resmi hari ini (Frankfurter), untuk perbandingan mata uang'
    +'\n- http_get {"url":"https://..."} : ambil data dari API/halaman publik (GET saja, hanya situs yang mengizinkan CORS)';
   x+='\n- ringkas_csv {"nama":"data.csv"} : ringkas tabel CSV/teks (jumlah baris, kolom, jumlah dan rata-rata angka) dari komputer pribadimu atau ruang kerja, tanpa menulis kode'
@@ -7272,7 +7272,7 @@ const SYS3='\n\n'+MK+' Kamu punya komputer pribadi kecil (tersimpan di browser, 
 +'\n- terminal {"cmd":"ls; cat data.csv | grep kopi | wc -l"} : terminal virtual (ls cat echo > >> touch rm cp mv head tail wc grep sort uniq cut date pwd, curl https://..., pipa | dan && ;). Hanya berkas komputer ini yang terlihat.'
 +'\n- simpan {"nama":"catatan.md","isi":"...","tambah":false} : simpan berkas di komputermu; buka {"nama":"catatan.md"} membaca isinya (tanpa nama = daftar berkas); hapus {"nama":"..."} menghapus'
 +'\n- kirim {"nama":"catatan.md"} : tampilkan berkas komputermu sebagai tombol Unduh/Bagikan di chat'
-+'\n- laptop {"aksi":"daftar"} | {"aksi":"baca","nama":"catatan.txt"} | {"aksi":"tulis","nama":"catatan.txt","isi":"...","tambah":false} : baca/tulis berkas di folder C:\\EdhyX pada LAPTOP asli pengguna (lewat EdhyX Bridge; ini BUKAN komputer pribadi virtual). Pakai hanya bila pengguna menyebut laptop/komputer asli.';
++'\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Aksi ambil/buka/app/ketik meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.';
 const KW=/laptop|terminal|komputer|simpan|berkas|file|catatan|buka|hapus|kirim|unduh|download|ls\b|cat\b|grep|csv|txt|\.md|\.json|folder|script|skrip|catat|ingat/i;
 const prev=window.galeriSysFor;
 window.galeriSysFor=function(b){
@@ -19413,7 +19413,7 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
     return r.x;
   }
   /* ---------- agen di laptop: relay -> jembatan ---------- */
-  var OKPATH=/^\/(ping|list|read|write)(\?[^\s]*)?$/;
+  var OKPATH=/^\/(ping|list|read|write|roots|ls|get|open|app|type)(\?[^\s]*)?$/;
   async function localCall(req){
     if(!OKPATH.test(String(req.path||''))) return {s:400,x:'{"error":"path ditolak"}'};
     var m=req.method==='POST'?'POST':'GET';
@@ -19446,10 +19446,14 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
     },function(){ badge('Agen laptop AKTIF') },function(){ badge('Agen laptop: koneksi relay putus, mencoba lagi…') });
   }
   /* ---------- alat untuk bot ---------- */
+  function izin(teks){ if(!window.confirm('EdhyX ingin: '+teks+'\n\nIzinkan?')) throw new Error('Ditolak oleh pengguna'); }
+  function jx(t){ try{ return JSON.parse(t) }catch(e){ throw new Error('Jawaban jembatan tidak dikenal: '+String(t).slice(0,120)) } }
+  function qs(o){ var a=[]; for(var k in o){ if(o[k]!=null&&o[k]!=='') a.push(k+'='+enc(String(o[k]))) } return a.join('&') }
   window.XT.laptop=async function(a){
     a=a||{}; var aksi=String(a.aksi||'daftar').toLowerCase(), nama=a.nama==null?'':String(a.nama);
+    var root=a.root?String(a.root):'', rel=a.path==null?'':String(a.path);
     if(aksi==='daftar'){
-      var j=JSON.parse(await call('/list'));
+      var j=jx(await call('/list'));
       return {teks:j.files.length?j.files.join('\n'):'(folder C:\\EdhyX kosong)',berkas:j.files};
     }
     if(aksi==='baca'){
@@ -19463,7 +19467,37 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
       await call('/write?name='+enc(nama)+(a.tambah?'&append=1':''),{method:'POST',headers:{'Content-Type':'text/plain'},body:body});
       return {teks:'✓ tersimpan di laptop: C:\\EdhyX\\'+nama+' ('+body.length+' karakter)'};
     }
-    throw new Error('aksi harus: daftar | baca | tulis');
+    if(aksi==='folder'){
+      if(!root){ var r0=jx(await call('/roots')); return {teks:'Folder: '+r0.roots.join(', ')+'\nAplikasi: '+r0.apps.join(', ')} }
+      var l=jx(await call('/ls?'+qs({root:root,path:rel})));
+      return {teks:l.items.length?l.items.map(function(x){ return (x.d?'[folder] ':'')+x.n+(x.d?'':'  ('+x.s+' byte)') }).join('\n'):'(kosong)'};
+    }
+    if(aksi==='ambil'){
+      if(!root||!rel) throw new Error('root dan path wajib');
+      if(root!=='EdhyX') izin('membaca isi dokumen di laptop: '+root+'\\'+rel);
+      var d=await call('/get?'+qs({root:root,path:rel}));
+      return {teks:d.length>12000?d.slice(0,12000)+'\n…(dipotong, '+d.length+' karakter)':d};
+    }
+    if(aksi==='buka'){
+      if(!root||!rel) throw new Error('root dan path wajib');
+      izin('membuka berkas di laptop: '+root+'\\'+rel);
+      await call('/open?'+qs({root:root,path:rel}));
+      return {teks:'✓ dibuka di laptop: '+root+'\\'+rel};
+    }
+    if(aksi==='app'){
+      if(!nama) throw new Error('nama aplikasi wajib');
+      izin('menjalankan aplikasi "'+nama+'" di laptop'+(a.url?' membuka '+a.url:'')+(root?' dengan berkas '+root+'\\'+rel:''));
+      await call('/app?'+qs({name:nama,url:a.url,root:root,path:rel}));
+      return {teks:'✓ aplikasi dijalankan di laptop: '+nama};
+    }
+    if(aksi==='ketik'){
+      var tx=String(a.teks==null?'':a.teks); if(!tx) throw new Error('teks wajib');
+      if(tx.length>500) throw new Error('teks maks 500 karakter');
+      izin('mengetik di jendela yang sedang aktif di laptop:\n"'+tx.slice(0,200)+(tx.length>200?'…':'')+'"'+(a.enter?' lalu menekan Enter':''));
+      await call('/type?'+qs({enter:a.enter?1:'',delay:a.tunda?Math.min(Number(a.tunda)||0,5000):1500}),{method:'POST',headers:{'Content-Type':'text/plain'},body:tx});
+      return {teks:'✓ diketik di laptop ('+tx.length+' karakter)'};
+    }
+    throw new Error('aksi harus: daftar | baca | tulis | folder | ambil | buka | app | ketik');
   };
   window.edhyxBridge={ping:function(){ return call('/ping') },agent:agentStart,
     setToken:function(t){ try{ localStorage.setItem(KEY,String(t||'').trim()) }catch(e){} },
