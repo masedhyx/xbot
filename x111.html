@@ -19317,30 +19317,135 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
 </script>
 <style>#xmu:not(.min){top:calc(env(safe-area-inset-top,0px) + 110px)!important}</style>
 <script>
-/* EdhyX x Laptop: alat "laptop" -> EdhyX Bridge (http://127.0.0.1:8787, folder C:\EdhyX). Token disimpan di browser ini. */
+/* EdhyX x Laptop v2: alat "laptop". Langsung ke EdhyX Bridge (127.0.0.1:8787) bila dibuka di laptop;
+   dari HP lewat relay ntfy.sh (pesan dienkripsi AES-GCM dengan kunci dari TOKEN; ntfy tidak bisa membacanya).
+   Di laptop, buka halaman ini dengan ?agent=1 supaya meneruskan permintaan dari HP ke jembatan. */
 (function(){
   if(!window.XT) return;
-  var KEY='edhyx_bridge_token', BASE='http://127.0.0.1:8787', enc=encodeURIComponent;
+  var KEY='edhyx_bridge_token', BASE='http://127.0.0.1:8787', RELAY='https://ntfy.sh/', enc=encodeURIComponent;
+  var CH=2000, MAXB=16000, te=new TextEncoder(), td=new TextDecoder();
+  var IS_AGENT=/[?&]agent=1(&|$)/.test(location.search);
   function tok(){ try{ return localStorage.getItem(KEY)||'' }catch(e){ return '' } }
   function ask(){
-    var t=window.prompt('EdhyX Bridge: tempel TOKEN yang tampil di jendela hitam Jalankan-EdhyX-Bridge di laptop:','');
+    var t=window.prompt('EdhyX Bridge: tempel TOKEN (dari jendela hitam Jalankan-EdhyX-Bridge di laptop, atau file %APPDATA%\\EdhyX-token.txt):','');
     t=(t||'').trim(); if(t){ try{ localStorage.setItem(KEY,t) }catch(e){} } return t;
   }
-  async function call(path,opt){
-    var t=tok()||ask(); if(!t) throw new Error('Token belum diisi');
+  /* ---------- kripto ---------- */
+  function b64(u){ var s=''; for(var i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s) }
+  function unb64(s){ var b=atob(s),u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u }
+  function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2) }).join('') }
+  var KC={};
+  async function keys(t){
+    if(KC[t]) return KC[t];
+    var base=await crypto.subtle.importKey('raw',te.encode(t),'PBKDF2',false,['deriveKey']);
+    var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('edhyx-relay-v1'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    var h=hex(await crypto.subtle.digest('SHA-256',te.encode('topic:'+t))).slice(0,32);
+    return KC[t]={k:k,q:'edhyxq-'+h,a:'edhyxa-'+h};
+  }
+  async function seal(K,u8){
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K.k,u8));
+    var o=new Uint8Array(12+ct.length); o.set(iv,0); o.set(ct,12); return b64(o);
+  }
+  async function unseal(K,s){
+    var u=unb64(s);
+    return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},K.k,u.subarray(12)));
+  }
+  /* ---------- relay: kirim per potongan, terima & rakit ---------- */
+  async function post(K,topic,id,u8){
+    if(u8.length>MAXB) throw new Error('Data terlalu besar untuk relay (maks '+MAXB+' byte)');
+    var n=Math.max(1,Math.ceil(u8.length/CH));
+    for(var i=0;i<n;i++){
+      var m=JSON.stringify({id:id,i:i,n:n,t:Date.now(),d:b64(u8.subarray(i*CH,(i+1)*CH))});
+      var r=await fetch(RELAY+topic,{method:'POST',body:await seal(K,te.encode(m))});
+      if(!r.ok) throw new Error('Relay menolak ('+r.status+')');
+    }
+  }
+  function Assembler(){ this.m={} }
+  Assembler.prototype.add=function(p){
+    var e=this.m[p.id]||(this.m[p.id]={n:p.n,parts:{},c:0});
+    if(!e.parts[p.i]){ e.parts[p.i]=p.d; e.c++ }
+    if(e.c<e.n) return null;
+    var bufs=[],len=0,i; for(i=0;i<e.n;i++){ var u=unb64(e.parts[i]); bufs.push(u); len+=u.length }
+    var o=new Uint8Array(len),off=0; bufs.forEach(function(u){ o.set(u,off); off+=u.length });
+    delete this.m[p.id]; return {id:p.id,data:o};
+  };
+  function subscribe(topic,since,onMsg,onOpen,onErr){
+    var es=new EventSource(RELAY+topic+'/sse?since='+since);
+    es.addEventListener('message',function(ev){ try{ var j=JSON.parse(ev.data); if(j&&j.message) onMsg(j.message) }catch(e){} });
+    if(onOpen) es.addEventListener('open',onOpen);
+    if(onErr) es.addEventListener('error',onErr);
+    return es;
+  }
+  var NOREPLY='Laptop tidak menjawab. Pastikan: (1) laptop menyala dan jendela hitam jembatan aktif, (2) di laptop Chrome terbuka dengan alamat EdhyX berakhiran ?agent=1';
+  async function viaRelay(t,path,opt){
+    var K=await keys(t), id=hex(crypto.getRandomValues(new Uint8Array(8))), asm=new Assembler();
+    var req={id:id,path:path,method:(opt&&opt.method)||'GET',body:(opt&&opt.body)||''};
+    return new Promise(function(resolve,reject){
+      var done=false, es=null, to=null;
+      function end(fn,v){ if(done) return; done=true; clearTimeout(to); try{ es.close() }catch(e){} fn(v) }
+      to=setTimeout(function(){ end(reject,new Error(NOREPLY)) },25000);
+      es=subscribe(K.a,Math.floor(Date.now()/1000)-5,async function(msg){
+        try{
+          var p=JSON.parse(td.decode(await unseal(K,msg))); if(p.id!==id) return;
+          var r=asm.add(p); if(r) end(resolve,JSON.parse(td.decode(r.data)));
+        }catch(e){}
+      });
+      post(K,K.q,id,te.encode(JSON.stringify(req))).catch(function(e){ end(reject,e) });
+    });
+  }
+  /* ---------- langsung ke jembatan di laptop ---------- */
+  async function direct(t,path,opt){
     var ctl=new AbortController(), to=setTimeout(function(){ ctl.abort() },8000);
     try{
       var o=Object.assign({signal:ctl.signal},opt||{}); o.headers=Object.assign({'X-Token':t},o.headers||{});
-      var r=await fetch(BASE+path,o), tx=await r.text();
-      if(r.status===401){ try{ localStorage.removeItem(KEY) }catch(e){} throw new Error('Token salah. Panggil lagi lalu isi token yang benar.') }
-      if(!r.ok) throw new Error('Jembatan: '+tx);
-      return tx;
-    }catch(e){
-      if(e&&e.name==='AbortError') throw new Error('Jembatan tidak menjawab (8 detik)');
-      if(e instanceof TypeError) throw new Error('Jembatan laptop tidak terjangkau. Pastikan Jalankan-EdhyX-Bridge.bat sedang berjalan di laptop.');
-      throw e;
-    } finally { clearTimeout(to) }
+      var r=await fetch(BASE+path,o); return {s:r.status,x:await r.text()};
+    }catch(e){ var er=new Error('Jembatan laptop tidak terjangkau. Pastikan Jalankan-EdhyX-Bridge.bat berjalan di laptop.'); er.net=true; throw er }
+    finally{ clearTimeout(to) }
   }
+  async function call(path,opt){
+    var t=tok()||ask(); if(!t) throw new Error('Token belum diisi');
+    var r;
+    try{ r=await direct(t,path,opt) }
+    catch(e){ if(e&&e.net&&!IS_AGENT) r=await viaRelay(t,path,opt); else throw e }
+    if(r.s===401){ try{ localStorage.removeItem(KEY) }catch(e){} throw new Error('Token salah. Panggil lagi lalu isi token yang benar.') }
+    if(r.s<200||r.s>=300) throw new Error('Jembatan: '+r.x);
+    return r.x;
+  }
+  /* ---------- agen di laptop: relay -> jembatan ---------- */
+  var OKPATH=/^\/(ping|list|read|write)(\?[^\s]*)?$/;
+  async function localCall(req){
+    if(!OKPATH.test(String(req.path||''))) return {s:400,x:'{"error":"path ditolak"}'};
+    var m=req.method==='POST'?'POST':'GET';
+    var r=await fetch(BASE+req.path,{method:m,headers:{'X-Token':tok(),'Content-Type':'text/plain'},body:m==='POST'?String(req.body||''):undefined});
+    var x=await r.text();
+    while(te.encode(JSON.stringify({s:r.status,x:x})).length>MAXB-300) x=x.slice(0,Math.floor(x.length*0.8))+'\n…(dipotong)';
+    return {s:r.status,x:x};
+  }
+  var badgeEl=null;
+  function badge(txt){
+    try{
+      if(!badgeEl){ badgeEl=document.createElement('div'); badgeEl.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483647;font:11px sans-serif;color:#9f9;background:rgba(0,0,0,.65);padding:3px 8px;border-radius:10px;pointer-events:none'; document.body.appendChild(badgeEl) }
+      badgeEl.textContent=txt;
+    }catch(e){}
+  }
+  async function agentStart(){
+    var t=tok()||ask(); if(!t){ badge('Agen laptop: token belum diisi'); return }
+    var K=await keys(t), asm=new Assembler(), seen={};
+    badge('Agen laptop: menghubungkan…');
+    subscribe(K.q,Math.floor(Date.now()/1000)-30,async function(msg){
+      try{
+        var p=JSON.parse(td.decode(await unseal(K,msg)));
+        if(Math.abs(Date.now()-p.t)>600000) return;
+        var r=asm.add(p); if(!r||seen[r.id]) return; seen[r.id]=1;
+        var req=JSON.parse(td.decode(r.data)), res;
+        try{ res=await localCall(req) }catch(e){ res={s:503,x:'{"error":"jembatan tidak terjangkau"}'} }
+        await post(K,K.a,req.id,te.encode(JSON.stringify(res)));
+        badge('Agen laptop AKTIF · permintaan terakhir '+new Date().toLocaleTimeString());
+      }catch(e){}
+    },function(){ badge('Agen laptop AKTIF') },function(){ badge('Agen laptop: koneksi relay putus, mencoba lagi…') });
+  }
+  /* ---------- alat untuk bot ---------- */
   window.XT.laptop=async function(a){
     a=a||{}; var aksi=String(a.aksi||'daftar').toLowerCase(), nama=a.nama==null?'':String(a.nama);
     if(aksi==='daftar'){
@@ -19360,7 +19465,10 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
     }
     throw new Error('aksi harus: daftar | baca | tulis');
   };
-  window.edhyxBridge={ping:function(){ return call('/ping') },setToken:function(t){ try{ localStorage.setItem(KEY,String(t||'').trim()) }catch(e){} },reset:function(){ try{ localStorage.removeItem(KEY) }catch(e){} }};
+  window.edhyxBridge={ping:function(){ return call('/ping') },agent:agentStart,
+    setToken:function(t){ try{ localStorage.setItem(KEY,String(t||'').trim()) }catch(e){} },
+    reset:function(){ try{ localStorage.removeItem(KEY) }catch(e){} }};
+  if(IS_AGENT){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',agentStart); else agentStart() }
 })();
 </script>
 </body></html>
