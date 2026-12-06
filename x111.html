@@ -20503,4 +20503,644 @@ window.galeriSysFor=function(b){
 </script>
 <!-- ===== AKHIR TAMBAHAN LANJUT OTOMATIS ===== -->
 
+
+<!-- ===== TAMBAHAN XPLUS: KAMERA KENALI + BANTU SOAL. Modul mandiri, saklar bawaan MATI, tidak mengubah kode lama. Tempel TEPAT sebelum </body>. Hapus blok ini sampai "AKHIR TAMBAHAN XPLUS KAMERA" untuk membatalkan. ===== -->
+<script>
+(function(){
+try{
+if(window.__XPCAM)return;
+var LS={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var FEAT=[
+ {id:'kenali',key:'xplus_cam_kenali',name:'Kenali lewat kamera',menu:'Kamera · Kenali',desc:'Foto tanaman, hewan, barang, atau makanan; AI menyebut nama, ciri, dan tips. Gambar dikirim hanya saat tombol Ambil ditekan.'},
+ {id:'soal',key:'xplus_cam_soal',name:'Bantu soal lewat kamera',menu:'Kamera · Bantu soal',desc:'Foto soal (matematika, IPA, bahasa, dll). AI membaca soalnya lalu memberi petunjuk atau langkah penyelesaian.'}
+];
+var F=function(id){return FEAT.filter(function(f){return f.id===id})[0]};
+var on=function(id){return LS.g(F(id).key)==='1'};
+var setOn=function(id,v){LS.s(F(id).key,v?'1':'0')};
+var $=function(s){return document.querySelector(s)};
+function h(tag,p){var e=document.createElement(tag);if(p)for(var k in p){var v=p[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.slice(0,2)==='on'&&typeof v==='function')e[k]=v;else e.setAttribute(k,v===true?'':v)}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c!=null)e.append(c)}return e}
+function C(){try{if(typeof cfg!=='undefined'&&cfg)return cfg}catch(e){}try{return JSON.parse(LS.g('xbot'))||{}}catch(e){return {}}}
+function SRV(){try{return String(C().url||SERVER_URL).replace(/\/$/,'')}catch(e){return ''}}
+function plain(t){return String(t||'').replace(/[*`#_>~|]/g,'').replace(/\s+/g,' ').trim()}
+function parseJSON(t){t=String(t||'').replace(/```[a-z]*\n?/gi,'');var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
+
+/* panggilan ke server AI: endpoint dan format sama dengan chat, hanya dibaca */
+async function ask(system,user,image,signal){
+ var c=C(),ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},60000);
+ if(signal)signal.addEventListener('abort',function(){ctl.abort()},{once:true});
+ try{
+  var r=await fetch(SRV()+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({messages:[{role:'user',content:user}],image:image||null,image_gen:false,system:system,now:new Date().toISOString(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,model:c.model,imgModel:c.img,mode:'off',keys:c.keys})});
+  if(!r.ok)throw new Error('Server membalas '+r.status);
+  var txt=await r.text(),fin=null,lines=txt.split('\n');
+  for(var i=0;i<lines.length;i++){if(!lines[i].trim())continue;try{var j=JSON.parse(lines[i]);if(!j.s)fin=j}catch(e){}}
+  if(!fin)throw new Error('Respons kosong dari server');
+  if(fin.error)throw new Error(String(fin.error));
+  return String(fin.text||'').trim();
+ }catch(e){if(e&&e.name==='AbortError')throw new Error('Waktu habis atau dibatalkan.');throw e}
+ finally{clearTimeout(to)}
+}
+
+var TTS={on:LS.g('xplus_cam_tts')==='1',
+ say:function(t){if(!TTS.on||!window.speechSynthesis)return;t=plain(t);if(!t)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.slice(0,600));u.lang='id-ID';var v=speechSynthesis.getVoices().filter(function(x){return /^id[-_]/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}},
+ stop:function(){try{speechSynthesis.cancel()}catch(e){}}};
+
+var SYS_ID='Kamu pengenal visual. Lihat foto dan kenali objek utamanya (tanaman, hewan, barang, makanan, atau lainnya). Jawab HANYA JSON valid berbahasa Indonesia tanpa teks lain: {"nama":"nama umum","ilmiah":"nama ilmiah atau merek/model bila ada, kalau tidak ada kosongkan","jenis":"kategori singkat","keyakinan":"tinggi|sedang|rendah","ciri":["2-4 ciri yang terlihat"],"tips":["2-4 tips berguna, mis. perawatan, penggunaan, keamanan"],"mirip":["alternatif lain yang mungkin, maksimal 2"],"catatan":"peringatan bila perlu, mis. jangan konsumsi tumbuhan/jamur tanpa kepastian ahli"}. Bila tidak yakin, katakan jujur dengan keyakinan rendah dan jangan mengarang. Bila gambar tidak jelas, isi "nama" dengan "Tidak terbaca" dan jelaskan di "catatan".';
+var SYS_SOAL_H='Kamu guru yang sabar. Baca soal pada foto. Jawab HANYA JSON valid berbahasa Indonesia: {"soal":"soal yang kamu baca, ketik ulang singkat","mapel":"mata pelajaran","petunjuk":["2-4 petunjuk bertahap yang mengarahkan siswa berpikir, JANGAN menyebut jawaban akhir"],"catatan":"opsional"}. Bila foto tidak jelas atau soal terpotong, katakan di "catatan" dan minta foto ulang.';
+var SYS_SOAL_F='Kamu guru yang teliti. Baca soal pada foto, lalu selesaikan. Jawab HANYA JSON valid berbahasa Indonesia: {"soal":"soal yang kamu baca, ketik ulang singkat","mapel":"mata pelajaran","langkah":["langkah penyelesaian berurutan, jelas, tiap elemen satu langkah"],"jawaban":"jawaban akhir singkat","catatan":"opsional, mis. asumsi atau bagian foto yang kurang jelas"}. Tulis rumus dengan teks biasa (mis. x^2, sqrt(9)). Jangan mengarang bila soal tidak terbaca; jelaskan di "catatan".';
+
+var st=document.createElement('style');
+st.textContent='#xpcm{position:fixed;inset:0;z-index:2147483300;background:#000;color:#fff;display:flex;flex-direction:column;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}#xpcm[hidden]{display:none}#xpcm *{box-sizing:border-box}'
++'#xpcm .xp-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#111}#xpcm .xp-top b{flex:1;visibility:hidden;font-size:0;overflow:hidden}'
++'#xpcm button{font:inherit;font-size:15px;color:#fff;background:#2c2c2e;border:0;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}#xpcm button.pri{background:#0a84ff}#xpcm button.on{background:#30d158;color:#000}#xpcm button:disabled{opacity:.45}'
++'#xpcm .xp-stage{position:relative;flex:1;min-height:110px;background:#000;overflow:hidden}#xpcm video,#xpcm img.xp-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}#xpcm img.xp-shot{display:none}#xpcm img.xp-shot.show{display:block}'
++'#xpcm .xp-bot{background:#111;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);max-height:56vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}'
++'#xpcm .xp-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#xpcm .xp-row>*{flex:1 1 auto}'
++'#xpcm .xp-st{font-size:13px;color:#9a9aa1;margin-bottom:6px}#xpcm .xp-card{background:#1c1c1e;border-radius:14px;padding:12px;margin:8px 0}#xpcm .xp-big{font-size:21px;font-weight:700}#xpcm .xp-sub{font-size:13px;color:#a0a0a8;font-style:italic}'
++'#xpcm .xp-b{display:inline-block;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:600;margin:6px 4px 2px 0}#xpcm .g{background:#14452a;color:#7df0a8}#xpcm .a{background:#5a4a14;color:#ffd979}#xpcm .r{background:#5a1d1d;color:#ff9b9b}'
++'#xpcm h5{margin:10px 0 4px;font-size:13px;color:#cfcfd4}#xpcm ul,#xpcm ol{margin:4px 0;padding-left:22px;font-size:15px;color:#e5e5ea}#xpcm li{padding:3px 0;white-space:pre-wrap}#xpcm .xp-warn{color:#ffd979;font-size:13px;margin-top:8px;white-space:pre-wrap}'
++'#xpcm .xp-sel,#xpcm input.xp-in{font:inherit;font-size:16px;color:#fff;background:#1c1c1e;border:1px solid #333;border-radius:12px;padding:10px;min-height:44px;width:100%}'
++'.xps-card{margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}.xps-card h4{margin:0 0 4px;font-size:15px;color:#fff}.xps-card>p{margin:0 0 10px;font-size:12.5px;color:#8e8e93;line-height:1.35}'
++'.xps-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #26262a}.xps-row div{min-width:0}.xps-row b{display:block;font-size:14.5px;color:#fff;font-weight:600}.xps-row span{display:block;font-size:12px;color:#8e8e93;margin-top:3px;line-height:1.35}'
++'.xps-t{position:relative;width:58px;height:32px;border-radius:16px;background:#2c2c2e;border:0;padding:0;flex:none;transition:background .25s}.xps-t::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.xps-t.on{background:#30d158}.xps-t.on::after{transform:translateX(26px)}';
+document.head.appendChild(st);
+
+var R={el:null,V:null,IMG:null,bot:null,title:null,mode:null,stream:null,facing:'environment',busy:false,ctl:null,shot:null,gen:0};
+function camStop(){try{if(R.stream)R.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}R.stream=null;if(R.V)R.V.srcObject=null}
+async function camStart(f){
+ camStop();
+ var md=navigator.mediaDevices;if(!md||!md.getUserMedia)throw new Error('Kamera tidak didukung browser ini.');
+ var s;try{s=await md.getUserMedia({video:{facingMode:{ideal:f},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+ catch(e){throw new Error(e&&e.name==='NotAllowedError'?'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini di pengaturan browser.':'Kamera gagal dibuka: '+((e&&(e.message||e.name))||'tidak diketahui'))}
+ R.stream=s;R.facing=f;R.V.srcObject=s;try{await R.V.play()}catch(e){}
+}
+function grab(max,q){var V=R.V;if(!V||!V.videoWidth)return null;var k=Math.min(1,max/Math.max(V.videoWidth,V.videoHeight)),c=document.createElement('canvas');c.width=Math.round(V.videoWidth*k);c.height=Math.round(V.videoHeight*k);c.getContext('2d').drawImage(V,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q||.82)}
+function fileToDataURL(file,max){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=function(){rej(new Error('Gagal membaca gambar.'))};fr.onload=function(){var im=new Image();im.onerror=function(){rej(new Error('Gambar tidak valid.'))};im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=fr.result};fr.readAsDataURL(file)})}
+
+function build(){
+ if(R.el)return;
+ var V=h('video',{playsinline:true,autoplay:true});V.muted=true;
+ var IMG=h('img',{class:'xp-shot',alt:'Foto yang dianalisis'});
+ var title=h('b',{text:'Kamera'});
+ var bx=h('button',{text:'✕ Tutup','aria-label':'Tutup kamera',onclick:function(){closeCam()}});
+ var bf=h('button',{text:'⟲','aria-label':'Balik kamera depan/belakang',onclick:async function(){try{await camStart(R.facing==='environment'?'user':'environment')}catch(e){alert(e.message)}}});
+ var bot=h('div',{class:'xp-bot'});
+ var el=h('div',{id:'xpcm',role:'dialog','aria-modal':'true','aria-label':'Kamera XPlus',hidden:true},h('div',{class:'xp-top'},bx,title,bf),h('div',{class:'xp-stage'},V,IMG),bot);
+ document.body.appendChild(el);
+ R.el=el;R.V=V;R.IMG=IMG;R.bot=bot;R.title=title;
+}
+function closeCam(){
+ R.gen++;if(R.ctl){try{R.ctl.abort()}catch(e){}R.ctl=null}
+ R.mode=null;R.busy=false;R.shot=null;TTS.stop();camStop();
+ if(R.el){R.el.hidden=true;R.bot.replaceChildren();R.IMG.classList.remove('show');R.IMG.removeAttribute('src')}
+ poke();
+}
+async function openCam(mode,force){
+ if(!force&&!on(mode))return;
+ try{if(window.__XCAM&&window.__XCAM.close)await window.__XCAM.close()}catch(e){}
+ build();if(R.mode)closeCam();
+ var pm=$('#pm');if(pm)pm.hidden=true;
+ R.mode=mode;R.el.hidden=false;R.title.textContent=F(mode).name;R.bot.replaceChildren();R.IMG.classList.remove('show');
+ poke();
+ UI[mode](await camTry());
+}
+async function camTry(){try{await camStart('environment');return ''}catch(e){return e.message}}
+
+/* ---------- tampilan hasil (semua lewat textContent) ---------- */
+function ul(items,ordered){var l=h(ordered?'ol':'ul');(items||[]).forEach(function(x){l.append(h('li',{text:String(x)}))});return l}
+function section(card,title,items,ordered){if(items&&items.length){card.append(h('h5',{text:title}),ul(items,ordered))}}
+function badge(k){var m={tinggi:['g','Keyakinan tinggi'],sedang:['a','Keyakinan sedang'],rendah:['r','Keyakinan rendah']}[String(k||'').toLowerCase()];return m?h('span',{class:'xp-b '+m[0],text:m[1]}):null}
+function toArr(x){return Array.isArray(x)?x:(x?[x]:[])}
+
+function showId(box,j,raw){
+ box.replaceChildren();
+ if(!j){box.append(h('div',{class:'xp-card',text:raw||'Tidak ada hasil.'}));return}
+ var c=h('div',{class:'xp-card'});
+ c.append(h('div',{class:'xp-big',text:j.nama||'Tidak diketahui'}));
+ if(j.ilmiah)c.append(h('div',{class:'xp-sub',text:String(j.ilmiah)}));
+ if(j.jenis)c.append(h('span',{class:'xp-b a',text:String(j.jenis)}));
+ var b=badge(j.keyakinan);if(b)c.append(b);
+ section(c,'Ciri yang terlihat',toArr(j.ciri));section(c,'Tips',toArr(j.tips));section(c,'Bisa juga',toArr(j.mirip));
+ if(j.catatan)c.append(h('div',{class:'xp-warn',text:'⚠ '+j.catatan}));
+ box.append(c);
+ TTS.say((j.nama||'')+(j.ilmiah?', '+j.ilmiah:'')+'. '+toArr(j.tips).slice(0,2).join('. '));
+}
+function showSoal(box,j,raw,full){
+ box.replaceChildren();
+ if(!j){box.append(h('div',{class:'xp-card',text:raw||'Tidak ada hasil.'}));return}
+ var c=h('div',{class:'xp-card'});
+ if(j.mapel)c.append(h('span',{class:'xp-b a',text:String(j.mapel)}));
+ if(j.soal){c.append(h('h5',{text:'Soal terbaca'}),h('div',{text:String(j.soal),style:'white-space:pre-wrap'}))}
+ if(full){section(c,'Langkah',toArr(j.langkah),true);if(j.jawaban){c.append(h('h5',{text:'Jawaban'}),h('div',{class:'xp-big',text:String(j.jawaban)}))}}
+ else section(c,'Petunjuk',toArr(j.petunjuk),true);
+ if(j.catatan)c.append(h('div',{class:'xp-warn',text:'⚠ '+j.catatan}));
+ box.append(c);
+ TTS.say(full?(toArr(j.langkah).slice(0,3).join('. ')+'. Jawaban: '+(j.jawaban||'')):toArr(j.petunjuk).slice(0,2).join('. '));
+}
+
+function ttsBtn(){var b=h('button',{class:TTS.on?'on':'',text:'🔊 Suara'});b.onclick=function(){TTS.on=!TTS.on;LS.s('xplus_cam_tts',TTS.on?'1':'0');b.classList.toggle('on',TTS.on);if(!TTS.on)TTS.stop()};return b}
+
+/* jalankan satu analisis; gen menjaga hasil basi tidak menimpa layar setelah ditutup */
+async function run(mode,image,opts,status,out,btns){
+ if(R.busy)return;R.busy=true;poke();var g=R.gen;btns.forEach(function(b){b.disabled=true});status.textContent='Menganalisis…';
+ R.ctl=new AbortController();
+ try{
+  var sys,usr;
+  if(mode==='kenali'){sys=SYS_ID;usr='Kenali objek utama pada foto ini.'+(opts.q?' Pertanyaan pengguna: '+opts.q:'')}
+  else{sys=opts.full?SYS_SOAL_F:SYS_SOAL_H;usr='Bantu soal pada foto ini.'+(opts.q?' Pertanyaan lanjutan pengguna: '+opts.q:'')}
+  var txt=await ask(sys,usr,image,R.ctl.signal);
+  if(g!==R.gen)return;
+  var j=parseJSON(txt);
+  if(mode==='kenali')showId(out,j,txt);else showSoal(out,j,txt,opts.full);
+  status.textContent='Selesai.';
+ }catch(e){if(g!==R.gen)return;status.textContent='⚠ '+(e.message||e)}
+ finally{if(g===R.gen){R.busy=false;R.ctl=null;btns.forEach(function(b){b.disabled=false});poke()}}
+}
+
+function commonUI(mode,err,extra){
+ var status=h('div',{class:'xp-st',text:err?('⚠ '+err):'Arahkan kamera, lalu tekan Ambil.'}),out=h('div');
+ var snap=h('button',{class:'pri',text:'📸 Ambil & analisis'});
+ var file=h('input',{type:'file',accept:'image/*',hidden:true});
+ var pick=h('button',{text:'🖼 Dari galeri'});
+ var again=h('button',{text:'↺ Foto ulang',hidden:true});
+ var btns=[snap,pick,again];
+ function freeze(url){R.shot=url;R.IMG.src=url;R.IMG.classList.add('show');again.hidden=false;snap.hidden=true}
+ snap.onclick=function(){var u=grab(1600,.85);if(!u){status.textContent='⚠ Kamera belum siap.';return}freeze(u);run(mode,u,extra.opts(),status,out,btns)};
+ pick.onclick=function(){file.click()};
+ file.onchange=async function(){var f=file.files&&file.files[0];file.value='';if(!f)return;try{var u=await fileToDataURL(f,1600);freeze(u);run(mode,u,extra.opts(),status,out,btns)}catch(e){status.textContent='⚠ '+e.message}};
+ again.onclick=function(){if(R.busy)return;R.shot=null;R.IMG.classList.remove('show');again.hidden=true;snap.hidden=false;out.replaceChildren();status.textContent='Arahkan kamera, lalu tekan Ambil.';if(!R.stream)camTry()};
+ var follow=h('input',{class:'xp-in',type:'text',placeholder:mode==='kenali'?'Tanya lanjutan tentang foto ini (opsional)':'Tanya lanjutan, mis. "jelaskan langkah 2"'});
+ var ask2=h('button',{text:'Kirim'});btns.push(ask2);
+ ask2.onclick=function(){var q=follow.value.trim();if(!q||!R.shot)return;follow.value='';run(mode,R.shot,Object.assign(extra.opts(),{q:q}),status,out,btns)};
+ follow.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ask2.click()}};
+ R.bot.append(status,h('div',{class:'xp-row'},snap,again,pick,ttsBtn()));
+ if(extra.top)R.bot.append(extra.top);
+ R.bot.append(h('div',{class:'xp-row'},follow,ask2),out,file);
+}
+var UI={
+ kenali:function(err){commonUI('kenali',err,{opts:function(){return {}}});},
+ soal:function(err){
+  var full=LS.g('xplus_cam_full')==='1';
+  var sel=h('select',{class:'xp-sel','aria-label':'Mode bantuan'},h('option',{value:'0',text:'Petunjuk saja (tetap belajar)'}),h('option',{value:'1',text:'Langkah lengkap + jawaban'}));
+  sel.value=full?'1':'0';sel.onchange=function(){full=sel.value==='1';LS.s('xplus_cam_full',full?'1':'0')};
+  commonUI('soal',err,{opts:function(){return {full:full}},top:h('div',{class:'xp-row'},sel)});
+ }
+};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&R.el&&!R.el.hidden)closeCam()});
+document.addEventListener('visibilitychange',function(){try{if(document.hidden&&R.mode&&!R.busy)camStop();else if(!document.hidden&&R.mode&&!R.shot&&!R.stream)camTry()}catch(e){}});
+window.addEventListener('pagehide',function(){camStop()});
+
+/* ---------- menu (+) dan saklar Pengaturan: hanya menambah elemen baru ---------- */
+function syncMenu(){
+ var pm=$('#pm');if(!pm)return;
+ FEAT.forEach(function(f){
+  var id='m_xp_'+f.id,b=document.getElementById(id);
+  if(on(f.id)){if(!b){b=h('button',{id:id,type:'button'});b.append(h('span',{text:f.menu}));b.onclick=function(){openCam(f.id)};pm.appendChild(b)}}
+  else if(b)b.remove();
+ });
+}
+var W=null;
+function card(){
+ if(W)return W;
+ W=h('div',{class:'xps-card',id:'xpsw'},h('h4',{text:'Kamera tambahan (XPlus)'}),h('p',{text:'Semua mati secara bawaan. Kamera hanya menyala saat layar kamera dibuka dari menu (+) dan mati saat ditutup. Foto dikirim ke server AI hanya saat Anda menekan Ambil.'}));
+ FEAT.forEach(function(f){
+  var b=h('button',{type:'button',class:'xps-t'+(on(f.id)?' on':''),'aria-label':f.name,'aria-pressed':on(f.id)?'true':'false'});
+  b.onclick=function(){var v=!on(f.id);setOn(f.id,v);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false');if(!v&&R.mode===f.id)closeCam();syncMenu()};
+  W.append(h('div',{class:'xps-row'},h('div',null,h('b',{text:f.name}),h('span',{text:f.desc})),b));
+ });
+ return W;
+}
+function pasang(){var sm=document.getElementById('sm');if(!sm||sm.hidden)return;var w=card();sm.appendChild(w);setTimeout(function(){try{if(!sm.hidden&&!sm.contains(w))sm.appendChild(w)}catch(e){}},900)}
+var smEl=document.getElementById('sm');
+if(smEl)new MutationObserver(pasang).observe(smEl,{attributes:true,attributeFilter:['hidden']});
+var pmEl=document.getElementById('pm');
+if(pmEl)new MutationObserver(function(){try{syncMenu()}catch(e){}}).observe(pmEl,{attributes:true,attributeFilter:['hidden']});
+syncMenu();
+/* ---------- status di pil (#xst) lewat kaitan resmi window.__xstExtra, dirantai ke yang lama ---------- */
+function pillState(){return (R.mode&&R.el&&!R.el.hidden)?{t:R.busy?'menganalisis':'sedang melihat',i:'see'}:null}
+var XSVG='<svg class="xp-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',eyes='';
+function icon(){
+ try{
+  var xi=document.querySelector('#xst .xst-i');if(!xi)return;
+  var has=xi.querySelector('.xp-x');
+  if(pillState()){if(!has&&xi.dataset.k==='see'){eyes=xi.innerHTML;xi.innerHTML=XSVG}}
+  else if(has&&eyes){xi.innerHTML=eyes}
+ }catch(e){}
+}
+function poke(){try{if(window.__xstUpd)window.__xstUpd()}catch(e){}icon();try{requestAnimationFrame(icon)}catch(e){}}
+var prevX=window.__xstExtra;
+window.__xstExtra=function(){try{var s=pillState();if(s)return s}catch(e){}return prevX?prevX():null};
+var xiEl=document.querySelector('#xst .xst-i');
+if(xiEl)new MutationObserver(icon).observe(xiEl,{childList:true});
+var st2=document.createElement('style');
+st2.textContent='#xst .xst-i svg.xp-x{animation:xpx 2.4s ease-in-out infinite!important}@keyframes xpx{0%,100%{transform:scale(.9) rotate(0)}50%{transform:scale(1.12) rotate(90deg)}}@media (prefers-reduced-motion:reduce){#xst .xst-i svg.xp-x{animation:none!important}}'
++'#xp-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:2147483400;background:#1c1c1e;color:#fff;border:1px solid #2b2b2e;border-radius:12px;padding:10px 14px;font:13.5px/1.4 system-ui,sans-serif;max-width:86vw;text-align:center}';
+document.head.appendChild(st2);
+
+/* ---------- perintah /xplus (membungkus window.send, pola sama dengan /cctv) ---------- */
+function toast(t){try{var o=document.getElementById('xp-toast');if(o)o.remove();var e=h('div',{id:'xp-toast',text:t});document.body.appendChild(e);setTimeout(function(){try{e.remove()}catch(x){}},3500)}catch(e){}}
+function slash(arg){
+ arg=String(arg||'').toLowerCase();
+ if(!arg||arg==='kenali'||arg==='kenal')return openCam('kenali',true);
+ if(arg==='soal')return openCam('soal',true);
+ if(arg==='tutup'||arg==='off'||arg==='stop')return closeCam();
+ toast('Pakai: /xplus kenali · /xplus soal · /xplus tutup');
+}
+function xpCmd(){
+ try{
+  var tx=document.getElementById('tx'),raw=String((tx&&tx.value)||'').trim(),m=/^\/xplus(?:\s+(\S+))?$/i.exec(raw);
+  if(!m)return false;
+  tx.value='';tx.dispatchEvent(new Event('input',{bubbles:true}));tx.style.height='auto';slash(m[1]);return true;
+ }catch(e){return false}
+}
+/* tombol kirim lama terikat langsung ke fungsi aslinya, jadi tangkap di fase capture sebelum sampai ke sana */
+document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#sd')&&xpCmd()){e.preventDefault();e.stopPropagation()}}catch(x){}},true);
+document.addEventListener('keydown',function(e){try{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.id==='tx'&&xpCmd()){e.preventDefault();e.stopPropagation()}}catch(x){}},true);
+var prevSend=window.send;
+if(typeof prevSend==='function'){
+ window.send=function(){if(xpCmd())return Promise.resolve();return prevSend.apply(this,arguments)};
+}
+/* daftar saran "/" (#slm): tambah satu baris /xplus bila cocok; tidak mengubah daftar lama */
+var slm=document.getElementById('slm');
+function palFix(){
+ try{
+  var tx=document.getElementById('tx');if(!slm||!tx||!slm.classList.contains('on')||slm.querySelector('.xp-it'))return;
+  var m=/^\/(\S*)$/.exec(tx.value);if(!m)return;var f=m[1].toLowerCase();
+  if(f&&'xplus'.indexOf(f)<0)return;
+  var only=!slm.querySelector('.it[data-i]');
+  if(only)[].slice.call(slm.children).forEach(function(x){if(!x.dataset.i)x.remove()});
+  var it=h('div',{class:'it xp-it'+(only?' on':'')},h('b',{text:'/xplus'}),h('span',{text:'Kamera kenali & bantu soal'}));
+  it.addEventListener('mousedown',function(e){e.preventDefault()});
+  it.addEventListener('click',function(){tx.value='';tx.dispatchEvent(new Event('input',{bubbles:true}));slash('')});
+  slm.appendChild(it);
+ }catch(e){}
+}
+if(slm)new MutationObserver(palFix).observe(slm,{childList:true,attributes:true,attributeFilter:['class']});
+window.__XPCAM={on:on,setOn:setOn,open:openCam,close:closeCam,syncMenu:syncMenu};
+}catch(e){try{console.warn('XPlus kamera tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== AKHIR TAMBAHAN XPLUS KAMERA ===== -->
+<!-- ===== TAMBAHAN: AMBIL FILE DARI LAPTOP LEWAT WebRTC (P2P, tanpa API, tanpa server file, tanpa tautan). Sinyal koneksi lewat relay ntfy yang sama (terenkripsi AES-GCM dari TOKEN). Hapus blok ini sampai AKHIR untuk membatalkan ===== -->
+<style>
+.xrf{margin:8px 0;border:1px solid #2f3336;border-radius:14px;background:#0d0d0d;padding:10px 12px;color:#cfcfcf;max-width:360px;font-size:13px}
+.xrf b{color:#eee;font-weight:600;word-break:break-all}
+.xrf .xrp{height:5px;border-radius:3px;background:#2c2c2e;margin:8px 0;overflow:hidden}
+.xrf .xrp i{display:block;height:100%;width:0;background:#25e870}
+.xrf img,.xrf video{max-width:100%;border-radius:10px;display:block;margin:8px 0}
+.xrf audio{width:100%;margin:8px 0}
+.xrf button,.xrf a.xrb{display:inline-block;margin:4px 6px 0 0;padding:7px 12px;border:1px solid #3a3d41;border-radius:999px;background:none;color:#cfcfcf;font:inherit;text-decoration:none;cursor:pointer}
+.xrf .xre{color:#e5736b}
+#xrov{position:fixed;inset:0;z-index:2147483001;background:#121212;color:#fff;display:none;flex-direction:column}
+#xrov.show{display:flex}
+#xrov .h{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 10px;background:#1c1c1e;border-bottom:1px solid #2e2e32}
+#xrov .h span{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xrov .h button{padding:7px 12px;border:0;border-radius:10px;background:#2c2c2e;color:#fff;font:inherit;font-size:13px;font-weight:600}
+#xrov .l{flex:1;overflow:auto;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 12px)}
+#xrov .l button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:13px 16px;border:0;border-bottom:1px solid #1f2226;background:none;color:#eee;font:inherit;font-size:15px;text-align:left}
+#xrov .l button small{color:#888;flex:none}
+#xrov .m{padding:16px;color:#888;font-size:14px}
+#xrag{position:fixed;left:8px;bottom:34px;z-index:2147483647;display:flex;gap:6px;font:12px sans-serif}
+#xrag button{padding:5px 10px;border:1px solid #444;border-radius:12px;background:rgba(0,0,0,.75);color:#9f9;font:inherit;cursor:pointer}
+</style>
+<script>
+(function(){try{
+if(window.__xRtc)return;window.__xRtc=1;
+var KEY='edhyx_bridge_token',RELAY='https://ntfy.sh/',enc=encodeURIComponent,te=new TextEncoder(),td=new TextDecoder();
+var IS_AGENT=/[?&]agent=1(&|$)/.test(location.search);
+var CH=1400,PCK=16384,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)),MAXMEM=(IOS?300:800)*1024*1024;
+function $(i){return document.getElementById(i)}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function tok(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function ask(){var t=window.prompt('EdhyX: tempel TOKEN jembatan laptop (sama dengan token fitur Laptop):','');t=(t||'').trim();if(t){try{localStorage.setItem(KEY,t)}catch(e){}}return t}
+/* STUN publik gratis. Bila jaringan seluler menolak P2P, isi TURN sendiri: localStorage.edhyx_ice = JSON array iceServers */
+function ice(){try{var j=JSON.parse(localStorage.getItem('edhyx_ice')||'null');if(Array.isArray(j)&&j.length)return j}catch(e){}return [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]}
+function fmt(n){n=Number(n)||0;return n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B'}
+
+/* ---------- kripto + relay (topik terpisah dari fitur Laptop lama) ---------- */
+function b64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+var KC={};
+async function keys(t){
+  if(KC[t])return KC[t];
+  var base=await crypto.subtle.importKey('raw',te.encode(t),'PBKDF2',false,['deriveKey']);
+  var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('edhyx-rtc-v1'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  var h=hex(await crypto.subtle.digest('SHA-256',te.encode('rtc-topic:'+t))).slice(0,32);
+  return KC[t]={k:k,q:'edhyxrq-'+h,a:'edhyxra-'+h};
+}
+async function seal(K,u8){var iv=crypto.getRandomValues(new Uint8Array(12));var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K.k,u8));var o=new Uint8Array(12+ct.length);o.set(iv,0);o.set(ct,12);return b64(o)}
+async function unseal(K,s){var u=unb64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},K.k,u.subarray(12)))}
+async function post(K,topic,id,u8){
+  var n=Math.max(1,Math.ceil(u8.length/CH));
+  for(var i=0;i<n;i++){
+    var m=JSON.stringify({id:id,i:i,n:n,t:Date.now(),d:b64(u8.subarray(i*CH,(i+1)*CH))});
+    var r=await fetch(RELAY+topic,{method:'POST',body:await seal(K,te.encode(m))});
+    if(!r.ok)throw new Error('Relay menolak ('+r.status+')');
+  }
+}
+function Assembler(){this.m={}}
+Assembler.prototype.add=function(p){
+  var e=this.m[p.id]||(this.m[p.id]={n:p.n,parts:{},c:0});
+  if(!e.parts[p.i]){e.parts[p.i]=p.d;e.c++}
+  if(e.c<e.n)return null;
+  var bufs=[],len=0,i;for(i=0;i<e.n;i++){var u=unb64(e.parts[i]);bufs.push(u);len+=u.length}
+  var o=new Uint8Array(len),off=0;bufs.forEach(function(u){o.set(u,off);off+=u.length});
+  delete this.m[p.id];return{id:p.id,data:o};
+};
+function subscribe(topic,since,onMsg,onOpen,onErr){
+  var es=new EventSource(RELAY+topic+'/sse?since='+since);
+  es.addEventListener('message',function(ev){try{var j=JSON.parse(ev.data);if(j&&j.message)onMsg(j.message)}catch(e){}});
+  if(onOpen)es.addEventListener('open',onOpen);
+  if(onErr)es.addEventListener('error',onErr);
+  return es;
+}
+function gathered(pc,ms){return new Promise(function(res){
+  if(pc.iceGatheringState==='complete')return res();
+  var d=false,h=function(){if(pc.iceGatheringState==='complete')f()},f=function(){if(d)return;d=true;pc.removeEventListener('icegatheringstatechange',h);res()};
+  pc.addEventListener('icegatheringstatechange',h);setTimeout(f,ms);
+})}
+function safeParts(p){
+  var parts=String(p||'').replace(/\\/g,'/').split('/').filter(function(x){return x&&x!=='.'});
+  if(parts.some(function(x){return x==='..'||/[:*?"<>|]/.test(x)}))throw new Error('path tidak valid');
+  return parts;
+}
+
+/* =====================================================================
+   SISI LAPTOP (tab dengan ?agent=1): bagikan SATU folder, layani permintaan
+   ===================================================================== */
+var ROOT=null,PENDING=null,PCS=[];
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open('edhyx_rtc',1);r.onupgradeneeded=function(){r.result.createObjectStore('h')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+async function idbGet(k){var d=await idb();return new Promise(function(res){var q=d.transaction('h').objectStore('h').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}})}
+async function idbSet(k,v){var d=await idb();return new Promise(function(res,rej){var q=d.transaction('h','readwrite').objectStore('h').put(v,k);q.onsuccess=function(){res()};q.onerror=function(){rej(q.error)}})}
+function jsend(dc,o){dc.send(JSON.stringify(o))}
+async function dirOf(parts){var d=ROOT;for(var i=0;i<parts.length;i++)d=await d.getDirectoryHandle(parts[i]);return d}
+async function serve(dc,ev){
+  var m;try{m=JSON.parse(ev.data)}catch(e){return}
+  var id=m.id;
+  try{
+    if(!ROOT)throw new Error('Folder laptop belum dibagikan. Di laptop, klik tombol 📁 di tab ?agent=1.');
+    var parts=safeParts(m.p);
+    if(m.t==='ls'){
+      var d=await dirOf(parts),items=[],n=0;
+      for await(var h of d.values()){
+        if(++n>400)break;
+        if(h.kind==='directory')items.push({n:h.name,d:1,s:0});
+        else{var f=await h.getFile();items.push({n:h.name,d:0,s:f.size})}
+      }
+      items.sort(function(a,b){return(b.d-a.d)||a.n.localeCompare(b.n)});
+      jsend(dc,{id:id,t:'ls',items:items});
+    }else if(m.t==='get'){
+      if(!parts.length)throw new Error('nama berkas wajib');
+      var name=parts.pop(),dd=await dirOf(parts),fh=await dd.getFileHandle(name),f2=await fh.getFile();
+      if(f2.size>(Number(m.max)||MAXMEM))throw new Error('berkas terlalu besar ('+fmt(f2.size)+')');
+      jsend(dc,{id:id,t:'meta',name:f2.name,size:f2.size,type:f2.type||''});
+      for(var o=0;o<f2.size;o+=PCK){
+        if(dc.readyState!=='open')return;
+        while(dc.readyState==='open'&&dc.bufferedAmount>1048576)await sleep(15);
+        dc.send(await f2.slice(o,o+PCK).arrayBuffer());
+      }
+      jsend(dc,{id:id,t:'end'});
+      badge('Agen laptop AKTIF · mengirim '+f2.name+' ('+fmt(f2.size)+') '+new Date().toLocaleTimeString());
+    }else throw new Error('perintah tidak dikenal');
+  }catch(e){try{jsend(dc,{id:id,t:'err',m:String((e&&e.message)||e)})}catch(x){}}
+}
+async function answer(K,sid,off){
+  var pc=new RTCPeerConnection({iceServers:ice()});
+  PCS.push(pc);
+  pc.ondatachannel=function(e){var dc=e.channel;dc.binaryType='arraybuffer';dc.onmessage=function(ev){serve(dc,ev)};badge('Agen laptop AKTIF · HP tersambung P2P')};
+  pc.onconnectionstatechange=function(){if(pc.connectionState==='closed'||pc.connectionState==='failed'||pc.connectionState==='disconnected'){var i=PCS.indexOf(pc);if(i>=0)PCS.splice(i,1);try{pc.close()}catch(e){}}};
+  await pc.setRemoteDescription(off);
+  await pc.setLocalDescription(await pc.createAnswer());
+  await gathered(pc,4000);
+  await post(K,K.a,sid,te.encode(JSON.stringify(pc.localDescription)));
+}
+var badgeEl=null;
+function badge(t){try{if(!badgeEl){badgeEl=document.createElement('div');badgeEl.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483646;font:11px sans-serif;color:#9cf;background:rgba(0,0,0,.65);padding:3px 8px;border-radius:10px;pointer-events:none';document.body.appendChild(badgeEl)}badgeEl.textContent=t}catch(e){}}
+function agentUI(){
+  var bar=document.createElement('div');bar.id='xrag';
+  var b1=document.createElement('button');b1.type='button';
+  var b2=document.createElement('button');b2.type='button';b2.textContent='📁 Ganti folder';
+  function lbl(){b1.textContent=ROOT?('📁 Dibagikan: '+ROOT.name):PENDING?('📁 Izinkan lagi: '+PENDING.name):'📁 Pilih folder untuk dibagikan';b1.style.display=(ROOT&&!PENDING)?'none':''}
+  async function pick(){
+    if(typeof window.showDirectoryPicker!=='function'){alert('Browser ini belum mendukung berbagi folder. Pakai Chrome atau Edge di laptop.');return}
+    try{ROOT=await window.showDirectoryPicker({mode:'read'});PENDING=null;await idbSet('root',ROOT)}catch(e){}
+    lbl();
+  }
+  b1.onclick=async function(){
+    if(PENDING){try{if((await PENDING.requestPermission({mode:'read'}))==='granted'){ROOT=PENDING;PENDING=null}}catch(e){}lbl();return}
+    pick();
+  };
+  b2.onclick=pick;
+  bar.appendChild(b1);bar.appendChild(b2);document.body.appendChild(bar);lbl();
+  idbGet('root').then(async function(h){
+    if(!h)return;
+    try{if((await h.queryPermission({mode:'read'}))==='granted')ROOT=h;else PENDING=h}catch(e){}
+    lbl();
+  });
+}
+async function agentRtc(){
+  agentUI();
+  var t=tok()||ask();if(!t){badge('Agen laptop (P2P): token belum diisi');return}
+  var K=await keys(t),asm=new Assembler(),seen={};
+  badge('Agen laptop (P2P): menghubungkan…');
+  subscribe(K.q,Math.floor(Date.now()/1000)-30,async function(msg){
+    try{
+      var p=JSON.parse(td.decode(await unseal(K,msg)));
+      if(Math.abs(Date.now()-p.t)>600000)return;
+      var r=asm.add(p);if(!r||seen[r.id])return;seen[r.id]=1;
+      await answer(K,r.id,JSON.parse(td.decode(r.data)));
+    }catch(e){}
+  },function(){badge('Agen laptop (P2P) AKTIF')},function(){badge('Agen laptop (P2P): relay putus, mencoba lagi…')});
+}
+
+/* =====================================================================
+   SISI HP: sambung P2P, minta daftar / berkas
+   ===================================================================== */
+var DC=null,PC=null,CONN=null,CUR=null,QQ=Promise.resolve();
+function isOpen(){return DC&&DC.readyState==='open'}
+async function connect(){
+  if(isOpen())return;
+  if(CONN)return CONN;
+  CONN=(async function(){
+    var t=tok()||ask();if(!t)throw new Error('Token belum diisi');
+    if(typeof RTCPeerConnection!=='function')throw new Error('Browser ini tidak mendukung WebRTC');
+    var K=await keys(t),sid=hex(crypto.getRandomValues(new Uint8Array(8)));
+    try{if(PC)PC.close()}catch(e){}
+    var pc=new RTCPeerConnection({iceServers:ice()}),dc=pc.createDataChannel('f');
+    PC=pc;DC=dc;dc.binaryType='arraybuffer';dc.onmessage=onMsg;
+    dc.onclose=function(){if(CUR){var c=CUR;CUR=null;c.fail(new Error('Koneksi ke laptop terputus'))}if(DC===dc)DC=null};
+    var opened=new Promise(function(res,rej){
+      dc.onopen=function(){res()};
+      pc.onconnectionstatechange=function(){if(pc.connectionState==='failed')rej(new Error('Koneksi P2P gagal (jaringan seluler/NAT menolak). Coba Wi-Fi atau isi TURN di localStorage.edhyx_ice.'))};
+      setTimeout(function(){rej(new Error('Koneksi P2P tidak terbentuk dalam 30 detik'))},30000);
+    });
+    opened.catch(function(){});
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc,4000);
+    var asm=new Assembler(),es=null,to=null;
+    var ans=new Promise(function(res,rej){
+      to=setTimeout(function(){rej(new Error('Laptop tidak menjawab. Pastikan laptop menyala, Chrome membuka EdhyX dengan ?agent=1, dan folder sudah dibagikan.'))},25000);
+      es=subscribe(K.a,Math.floor(Date.now()/1000)-5,async function(m){
+        try{var p=JSON.parse(td.decode(await unseal(K,m)));if(p.id!==sid)return;var r=asm.add(p);if(r){clearTimeout(to);res(JSON.parse(td.decode(r.data)))}}catch(e){}
+      });
+    });
+    ans.catch(function(){});
+    try{
+      await post(K,K.q,sid,te.encode(JSON.stringify(pc.localDescription)));
+      var a=await ans;
+      await pc.setRemoteDescription(a);
+      await opened;
+    }catch(e){clearTimeout(to);try{pc.close()}catch(x){}if(DC===dc)DC=null;throw e}
+    finally{try{es&&es.close()}catch(e){}}
+  })();
+  try{await CONN}finally{CONN=null}
+}
+function onMsg(ev){
+  if(typeof ev.data!=='string'){if(CUR&&CUR.chunks){CUR.chunks.push(ev.data);CUR.got+=ev.data.byteLength;CUR.touch();if(CUR.prog)CUR.prog(CUR.got,CUR.size)}return}
+  var m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(!CUR||m.id!==CUR.id)return;
+  var c=CUR;
+  if(m.t==='err'){CUR=null;c.fail(new Error(m.m||'ditolak laptop'))}
+  else if(m.t==='ls'){CUR=null;c.done(m.items||[])}
+  else if(m.t==='meta'){c.size=m.size;c.name=m.name;c.type=m.type;c.chunks=[];c.got=0;c.touch();if(c.prog)c.prog(0,c.size)}
+  else if(m.t==='end'){CUR=null;c.done({blob:new Blob(c.chunks,{type:c.type||'application/octet-stream'}),name:c.name,size:c.size})}
+}
+function rpc(msg,prog){
+  var run=function(){return connect().then(function(){return new Promise(function(done,fail){
+    var id=hex(crypto.getRandomValues(new Uint8Array(6))),tm=null;
+    var c={id:id,prog:prog,
+      touch:function(){clearTimeout(tm);tm=setTimeout(function(){if(CUR===c){CUR=null;fail(new Error('Laptop tidak merespons'))}},30000)},
+      done:function(v){clearTimeout(tm);done(v)},fail:function(e){clearTimeout(tm);fail(e)}};
+    CUR=c;msg.id=id;c.touch();
+    try{DC.send(JSON.stringify(msg))}catch(e){CUR=null;c.fail(e)}
+  })})};
+  var p=QQ.then(run,run);QQ=p.catch(function(){});return p;
+}
+function lsRemote(p){return rpc({t:'ls',p:p||''})}
+function getRemote(p,prog){return rpc({t:'get',p:p,max:MAXMEM},prog)}
+
+/* ---------- kartu di chat ---------- */
+function chatCard(title){
+  var ms=$('ms');if(!ms)return null;
+  var wl=$('wl');if(wl)wl.remove();
+  var w=document.createElement('div');w.className='bm';
+  var bt=document.createElement('div');bt.className='bt';w.appendChild(bt);
+  var box=document.createElement('div');box.className='xrf';bt.appendChild(box);
+  var h=document.createElement('div');var b=document.createElement('b');b.textContent='📄 '+title;h.appendChild(b);box.appendChild(h);
+  var bar=document.createElement('div');bar.className='xrp';var fill=document.createElement('i');bar.appendChild(fill);box.appendChild(bar);
+  var st=document.createElement('div');st.textContent='Menyambung ke laptop…';box.appendChild(st);
+  ms.appendChild(w);try{ms.scrollTop=ms.scrollHeight}catch(e){}
+  return{
+    prog:function(g,s){fill.style.width=(s?Math.min(100,g/s*100):0)+'%';st.textContent='Mengunduh '+fmt(g)+(s?' / '+fmt(s):'')},
+    fail:function(e){bar.remove();st.className='xre';st.textContent='✗ '+((e&&e.message)||e)},
+    done:function(blob,name){
+      bar.remove();st.textContent='✓ '+fmt(blob.size)+' diterima dari laptop';
+      var url=URL.createObjectURL(blob),ty=blob.type||'',nm=String(name||''),el=null;
+      if(/^image\//.test(ty)){el=document.createElement('img');el.src=url;el.alt=nm}
+      else if(/^video\//.test(ty)){el=document.createElement('video');el.src=url;el.controls=true;el.playsInline=true;el.preload='metadata'}
+      else if(/^audio\//.test(ty)){el=document.createElement('audio');el.src=url;el.controls=true}
+      if(el)box.appendChild(el);
+      var a=document.createElement('a');a.className='xrb';a.href=url;a.download=nm||'berkas';a.textContent='Simpan';box.appendChild(a);
+      if(/^application\/pdf$/.test(ty)){var o=document.createElement('a');o.className='xrb';o.href=url;o.target='_blank';o.rel='noopener';o.textContent='Buka';box.appendChild(o)}
+      try{var fl=new File([blob],nm||'berkas',{type:ty});if(navigator.canShare&&navigator.canShare({files:[fl]})){var s=document.createElement('button');s.type='button';s.textContent='Bagikan';s.onclick=function(){navigator.share({files:[fl]}).catch(function(){})};box.appendChild(s)}}catch(e){}
+      try{$('ms').scrollTop=$('ms').scrollHeight}catch(e){}
+    }
+  };
+}
+async function pullToChat(p){
+  var name=String(p||'').split('/').pop()||'berkas',card=chatCard(name);
+  try{
+    var r=await getRemote(p,card&&card.prog);
+    if(card)card.done(r.blob,r.name);
+    return r;
+  }catch(e){if(card)card.fail(e);throw e}
+}
+
+/* ---------- penjelajah folder laptop (menu +) ---------- */
+var OV=null,CWD='';
+function build(){
+  OV=document.createElement('div');OV.id='xrov';
+  OV.innerHTML='<div class="h"><button type="button" id="xrx">Tutup</button><span id="xrp">Laptop</span><button type="button" id="xru">⬆︎</button></div><div class="l" id="xrl"></div>';
+  document.body.appendChild(OV);
+  OV.querySelector('#xrx').onclick=function(){OV.classList.remove('show')};
+  OV.querySelector('#xru').onclick=function(){var a=CWD.split('/').filter(Boolean);a.pop();load(a.join('/'))};
+}
+async function load(p){
+  var l=OV.querySelector('#xrl');l.innerHTML='<div class="m">Menyambung ke laptop…</div>';
+  try{
+    var items=await lsRemote(p);CWD=p;
+    OV.querySelector('#xrp').textContent='Laptop / '+(p||'(folder dibagikan)');
+    l.innerHTML='';
+    if(!items.length){l.innerHTML='<div class="m">(kosong)</div>';return}
+    items.forEach(function(it){
+      var b=document.createElement('button');b.type='button';
+      var a=document.createElement('span');a.textContent=(it.d?'📁 ':'📄 ')+it.n;
+      var s=document.createElement('small');s.textContent=it.d?'':fmt(it.s);
+      b.appendChild(a);b.appendChild(s);
+      b.onclick=function(){
+        var full=(CWD?CWD+'/':'')+it.n;
+        if(it.d)load(full);
+        else{OV.classList.remove('show');pullToChat(full).catch(function(){})}
+      };
+      l.appendChild(b);
+    });
+  }catch(e){l.innerHTML='';var d=document.createElement('div');d.className='m';d.textContent=(e&&e.message)||String(e);l.appendChild(d)}
+}
+function addMenu(){
+  var pm=$('pm');if(!pm||$('m_rf'))return;
+  var b=document.createElement('button');b.id='m_rf';b.type='button';b.innerHTML='<span>Ambil file laptop</span>';
+  var ref=$('m_lp')||$('m_ad');if(ref&&ref.parentNode===pm)ref.after(b);else pm.appendChild(b);
+  b.addEventListener('click',function(){pm.hidden=true;if(!OV)build();OV.classList.add('show');load('')});
+}
+
+/* ---------- alat untuk bot: aksi daftar_file & kirim_file ---------- */
+function izin(t){
+  var s=null;try{s=window.edhyxBridge&&window.edhyxBridge.autoState&&window.edhyxBridge.autoState()}catch(e){}
+  if(s&&s.on&&s.level==='penuh')return;
+  if(!window.confirm('EdhyX ingin: '+t+'\n\nIzinkan?'))throw new Error('Ditolak oleh pengguna');
+}
+function hookTool(){
+  if(!window.XT||typeof window.XT.laptop!=='function')return;
+  var prev=window.XT.laptop;
+  window.XT.laptop=async function(a){
+    var ak=String((a&&a.aksi)||'').toLowerCase();
+    if(ak==='daftar_file'){
+      var items=await lsRemote(String(a.path||''));
+      return{teks:items.length?items.map(function(x){return(x.d?'[folder] ':'')+x.n+(x.d?'':'  ('+fmt(x.s)+')')}).join('\n'):'(kosong)'};
+    }
+    if(ak==='kirim_file'){
+      var p=String(a.path||'');if(!p)throw new Error('path wajib');
+      izin('mengambil berkas dari laptop: '+p);
+      var r=await pullToChat(p);
+      return{teks:'✓ "'+r.name+'" ('+fmt(r.size)+') sudah diterima dan ditampilkan di chat pengguna. Jangan kirim ulang.'};
+    }
+    return prev.apply(this,arguments);
+  };
+}
+function hookPrompt(){
+  var prev=window.galeriSysFor;if(typeof prev!=='function')return;
+  var MK='[Alat laptop P2P]',KW=/laptop/i;
+  var TXT='\n\n'+MK+' Selain aksi laptop lain, ada dua aksi untuk mengambil berkas dari folder yang dibagikan di laptop langsung ke chat pengguna (foto, video, PDF, dokumen, dll; tanpa tautan): daftar_file {"path":""} melihat isi folder (path kosong = folder dibagikan; folder dalam ditulis "sub/folder"); kirim_file {"path":"sub/folder/nama.mp4"} mengambil satu berkas dan menampilkannya di chat. Cari dulu dengan daftar_file bila nama belum pasti. Hanya satu berkas per panggilan, jangan menebak nama.';
+  window.galeriSysFor=function(b){
+    var s='';try{s=prev.apply(this,arguments)||''}catch(e){s=''}
+    try{
+      if(b&&!b.image_gen&&typeof b.system==='string'&&b.system.includes('[Info perangkat pengguna]')){
+        var ms=Array.isArray(b.messages)?b.messages:[],u='';
+        for(var i=ms.length-1;i>=0;i--)if(ms[i]&&ms[i].role==='user'){var c=ms[i].content;u=typeof c==='string'?c:Array.isArray(c)?c.map(function(x){return(x&&x.text)||''}).join(' '):'';break}
+        if(KW.test(u)&&!String(s).includes(MK)&&!b.system.includes(MK))s=String(s)+TXT;
+      }
+    }catch(e){}
+    return s;
+  };
+}
+
+window.edhyxRtc={ls:lsRemote,get:getRemote,pull:pullToChat,agent:agentRtc,connect:connect};
+if(IS_AGENT){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',agentRtc);else agentRtc()}
+else{addMenu();hookTool();hookPrompt()}
+}catch(e){try{console.warn('Ambil file laptop (WebRTC) tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN AMBIL FILE LAPTOP (WebRTC) ===== -->
+
 </body></html>
