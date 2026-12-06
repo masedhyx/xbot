@@ -1,7 +1,8 @@
-// EdhyX Service Worker — Offline Core v3
+// EdhyX Service Worker — Offline Core v3 + Push v1
 // - Halaman utama + aset lokal tetap tersedia tanpa internet.
 // - Pustaka CDN (JSZip, xlsx, pdf.js, sql.js, WebLLM, dll) disimpan agar alat tetap jalan saat offline.
 // - Notifikasi tetap seperti sebelumnya.
+// - [BARU] Push dari server (Worker edhyx-push) + angka lencana di ikon. Lihat blok di paling bawah.
 const SHELL_CACHE = 'edhyx-shell-v2';       // nama lama dipertahankan agar salinan offline lama tetap terpakai
 const ASSET_CACHE = 'edhyx-assets-v1';
 const CDN_CACHE = 'edhyx-cdn-v1';
@@ -32,11 +33,18 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list =>
-      list.length ? list[0].focus() : self.clients.openWindow('./')
-    )
-  );
+  const data = event.notification.data || {};
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (list.length) {
+      const c = list[0];
+      try { c.postMessage({ type: 'notif-click', data }); } catch (_) {}   // [BARU] beri tahu halaman (mis. sambungkan panggilan)
+      return c.focus();
+    }
+    const u = new URL(data.url || 'x111.html', self.registration.scope);
+    if (data.kind) u.searchParams.set('n', data.kind);                      // [BARU] halaman yang baru dibuka bisa membaca ?n=call
+    return self.clients.openWindow(u.href);
+  })());
 });
 
 function isLocalAsset(request, url) {
@@ -162,4 +170,42 @@ self.addEventListener('message', event => {
       say({ end: true, done, total: urls.length, failed });
     })());
   }
+});
+
+// ===================== [BARU] PUSH + LENCANA (hapus dari sini ke bawah untuk membatalkan) =====================
+// Muatan push (JSON) dari Worker edhyx-push, semua kolom opsional:
+// {title, body, url, kind, tag, badge, icon}
+// iOS mewajibkan setiap push menampilkan notifikasi, jadi showNotification SELALU dipanggil.
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; }
+  catch (_) { try { d = { body: event.data.text() }; } catch (__) { d = {}; } }
+  const opts = {
+    body: String(d.body || '').slice(0, 300),
+    tag: d.tag || ('edhyx-' + Date.now()),
+    data: { url: d.url || 'x111.html', kind: d.kind || '' }
+  };
+  if (d.icon) opts.icon = d.icon;
+  event.waitUntil((async () => {
+    await self.registration.showNotification(d.title || 'EdhyX', opts);
+    try {
+      // angka lencana: pakai nilai dari server kalau ada, kalau tidak hitung notifikasi yang masih tampil
+      const n = Number.isFinite(d.badge) ? d.badge : (await self.registration.getNotifications()).length;
+      if (n > 0 && self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+      else if (self.navigator && self.navigator.clearAppBadge) await self.navigator.clearAppBadge();
+    } catch (_) {}
+  })());
+});
+
+// Halaman bisa mengirim {type:'badge', n:0} untuk menghapus/mengatur lencana (opsional; kode halaman lama sudah menghapusnya sendiri saat dibuka).
+self.addEventListener('message', event => {
+  const d = event.data || {};
+  if (d.type !== 'badge') return;
+  event.waitUntil((async () => {
+    try {
+      const n = Number(d.n) || 0;
+      if (n > 0 && self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+      else if (self.navigator && self.navigator.clearAppBadge) await self.navigator.clearAppBadge();
+    } catch (_) {}
+  })());
 });
