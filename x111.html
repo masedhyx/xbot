@@ -19913,4 +19913,205 @@ body>div[style*="2147483002"]{display:none!important}
 </style>
 <!-- ===== AKHIR SEMBUNYIKAN SPANDUK ===== -->
 
+<!-- ===== NOTIF PUSH + PENGINGAT (tersambung ke Worker "notif"). Saklar bawaan MATI; tidak mengubah kode lama. Tempel TEPAT sebelum </body>. Hapus blok ini sampai AKHIR untuk membatalkan. ===== -->
+<style id="xnt-css">
+#xnt{margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e;color:#d0d0d0;font-size:14px}
+#xnt h4{margin:0 0 4px;font-size:15px;color:#fff;font-weight:600}
+#xnt p{margin:0 0 10px;font-size:12.5px;color:#8e8e93;line-height:1.4}
+#xnt label{display:block;margin:10px 0 4px;font-size:12.5px;color:#8e8e93}
+#xnt input,#xnt select{width:100%;box-sizing:border-box;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #38383b;background:#0e0e10;color:#fff;font-size:14px}
+#xnt .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#xnt button{flex:1 1 120px;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #38383b;color:#fff;background:none;font-size:13.5px}
+#xnt button.p{background:#fff;color:#000;border-color:#fff}
+#xnt button.d{color:#ff6b6b;flex:0 0 auto;min-height:32px}
+#xnt .s{margin-top:8px;font-size:12.5px;color:#9be39b;min-height:16px;line-height:1.4;word-break:break-word}
+#xnt .s.e{color:#ff8a80}
+#xnt .it{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;padding:8px 10px;border-radius:10px;background:#0e0e10;font-size:13px}
+#xnt .it span{flex:1;min-width:0;word-break:break-word}
+#xnt .it small{display:block;color:#8e8e93}
+#xnt .sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #2b2b2e}
+#xnt .sw div{min-width:0}
+#xnt .sw b{display:block;font-size:14.5px;color:#fff;font-weight:600}
+#xnt .sw span{display:block;font-size:12.5px;color:#8e8e93;line-height:1.35;margin-top:1px}
+#xnt .sw input{opacity:1;-webkit-appearance:none;appearance:none;flex:none;width:51px;min-height:0;height:31px;padding:0;border:0;border-radius:999px;background:#39393d;position:relative;cursor:pointer;transition:background .15s}
+#xnt .sw input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .15s}
+#xnt .sw input:checked{background:#34c759}
+#xnt .sw input:checked::after{left:22px}
+#xnt .sw input:disabled{opacity:.45}
+#xnt .tip{margin:2px 0 6px;padding:10px 12px;border-radius:12px;background:#0e0e10;font-size:12.5px;color:#8e8e93;line-height:1.45}
+@media (prefers-reduced-motion:reduce){#xnt .sw input,#xnt .sw input::after{transition:none}}
+</style>
+<script id="xnt-js">
+(()=>{try{
+const G=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const K={url:'xnotif_url',tok:'xnotif_token',on:'xnotif_on',ep:'xnotif_ep',kind:'xnotif_kind',badge:'xnotif_badge'};
+const wantBadge=()=>G(K.badge,'1')!=='0';
+const DEF='https://notif.edhymaster70.workers.dev';   /* ganti di kolom Pengaturan kalau nama Worker-nya lain */
+const base=()=>String(G(K.url,DEF)||DEF).trim().replace(/\/+$/,'');
+const api=async(path,opt={})=>{
+ const r=await fetch(base()+path,{...opt,headers:{'Content-Type':'application/json','Authorization':'Bearer '+G(K.tok,''),...(opt.headers||{})}});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+ return j;
+};
+const u8=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const b64u=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const supported=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+const here=()=>location.origin+location.pathname;
+
+/* ---------- langganan push ---------- */
+async function aktifkan(){
+ if(!supported())throw new Error(isIOS&&!standalone()?'Di iPhone, pasang dulu ke Layar Utama (tombol Bagikan › Tambah ke Layar Utama), lalu buka XBOT dari ikon itu.':'Browser ini belum mendukung push.');
+ if(!G(K.tok,''))throw new Error('Isi token dulu (sama dengan NOTIF_TOKEN di Worker).');
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted')throw new Error('Izin notifikasi ditolak. Aktifkan lewat Pengaturan iPhone › Notifikasi › XBOT.');
+ const reg=await navigator.serviceWorker.ready;
+ const {key}=await api('/vapid');
+ let sub=await reg.pushManager.getSubscription();
+ if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(sub.options.applicationServerKey)!==key){try{await sub.unsubscribe()}catch(e){}sub=null}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+ await postSub(sub);
+ S(K.on,'1');
+}
+const sig=sub=>sub.endpoint+'|'+here()+'|'+(wantBadge()?'1':'0');
+async function postSub(sub){
+ await api('/sub',{method:'POST',body:JSON.stringify({sub:sub.toJSON(),base:here(),badge:wantBadge()})});
+ S(K.ep,sig(sub));
+}
+async function matikan(){
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub){try{await api('/unsub',{method:'POST',body:JSON.stringify({endpoint:sub.endpoint})})}catch(e){}await sub.unsubscribe()}}catch(e){}
+ S(K.on,'0');S(K.ep,'');
+}
+/* kalau sudah aktif: sinkron diam-diam hanya bila langganan/alamat halaman berubah (hemat tulis KV) */
+async function sinkron(){
+ try{
+  if(G(K.on,'0')!=='1'||!supported()||Notification.permission!=='granted'||!G(K.tok,''))return;
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(!sub){await aktifkan();return}
+  if(G(K.ep,'')!==sig(sub))await postSub(sub);
+ }catch(e){}
+}
+
+/* ---------- saat notifikasi diketuk ---------- */
+function jalan(kind,txt){
+ if(kind!=='call')return;
+ let n=0;const go=()=>{
+  if(window.__XOTO&&window.__XOTO.fireCall){window.__XOTO.fireCall('pengingat'+(txt?': '+txt:'')).catch(()=>{});return}
+  if(++n<10)setTimeout(go,700)};
+ setTimeout(go,1000);
+}
+try{
+ const q=new URLSearchParams(location.search),n=q.get('n'),t=q.get('t');
+ if(n){jalan(n,t||'');q.delete('n');q.delete('t');const s=q.toString();try{history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}}
+}catch(e){}
+try{navigator.serviceWorker.addEventListener('message',e=>{
+ const d=e.data;if(!d||d.type!=='notif-click')return;
+ let kind=(d.data&&d.data.kind)||'',txt='';
+ try{const u=new URL((d.data&&d.data.url)||'',location.href);kind=kind||u.searchParams.get('n')||'';txt=u.searchParams.get('t')||''}catch(x){}
+ jalan(kind,txt);
+})}catch(e){}
+
+/* ---------- pengingat ---------- */
+const kirimNotif=(title,body,kind)=>api('/notify',{method:'POST',body:JSON.stringify({title,body,kind})});
+const tambahIngat=(text,at,kind)=>api('/remind',{method:'POST',body:JSON.stringify({text,at,kind})});
+
+/* ---------- kartu di Pengaturan ---------- */
+let W=null,stEl=null,listEl=null,onBtn=null;
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k==='text')e.textContent=a[k];else if(k==='class')e.className=a[k];else e.setAttribute(k,a[k])}c.forEach(x=>x&&e.append(x));return e};
+const say=(t,err)=>{if(stEl){stEl.textContent=t||'';stEl.className='s'+(err?' e':'')}};
+const pad=n=>String(n).padStart(2,'0');
+const lokal=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const jam=ms=>{try{return new Date(ms).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return String(ms)}};
+const aman=async(f,ok)=>{try{say('Memproses…');const r=await f();say(ok||'Selesai.');return r}catch(e){say(String((e&&e.message)||e),true)}};
+
+async function muatDaftar(){
+ if(!listEl||!G(K.tok,''))return;
+ try{
+  const {items}=await api('/remind');
+  listEl.textContent='';
+  if(!items.length){listEl.append(el('div',{class:'s',text:'Belum ada pengingat.'}));return}
+  items.forEach(r=>{
+   const b=el('button',{type:'button',class:'d',text:'Hapus'});
+   b.onclick=()=>aman(async()=>{await api('/remind/delete',{method:'POST',body:JSON.stringify({id:r.id})});await muatDaftar()},'Pengingat dihapus.');
+   listEl.append(el('div',{class:'it'},el('span',{},document.createTextNode((r.kind==='call'?'📞 ':'⏰ ')+r.text),el('small',{text:jam(r.at)})),b));
+  });
+ }catch(e){listEl.textContent='';listEl.append(el('div',{class:'s e',text:'Daftar belum bisa dimuat: '+((e&&e.message)||e)}))}
+}
+
+function bangun(){
+ const url=el('input',{type:'url',placeholder:DEF,autocapitalize:'off',autocorrect:'off'});url.value=G(K.url,DEF);
+ url.onchange=()=>S(K.url,url.value.trim());
+ const tok=el('input',{type:'password',placeholder:'Token (NOTIF_TOKEN di Worker)',autocomplete:'off'});tok.value=G(K.tok,'');
+ tok.onchange=()=>{S(K.tok,tok.value.trim());muatDaftar()};
+ /* saklar 1: notifikasi push On/Off */
+ const swPush=el('input',{type:'checkbox',role:'switch','aria-label':'Notifikasi push'});swPush.checked=G(K.on,'0')==='1';
+ /* saklar 2: angka merah di ikon */
+ const swBadge=el('input',{type:'checkbox',role:'switch','aria-label':'Angka merah di ikon'});swBadge.checked=wantBadge();
+ const paintSw=()=>{swBadge.disabled=!swPush.checked};
+ swPush.onchange=async()=>{
+  S(K.url,url.value.trim());S(K.tok,tok.value.trim());
+  const mau=swPush.checked;swPush.disabled=true;
+  const r=await aman(async()=>{if(mau)await aktifkan();else await matikan();await muatDaftar();return 1},mau?'Aktif. Coba tombol Tes di bawah.':'Notifikasi push dimatikan. Tidak ada kabar yang dikirim ke HP ini.');
+  if(!r)swPush.checked=G(K.on,'0')==='1';
+  swPush.disabled=false;paintSw();
+ };
+ swBadge.onchange=async()=>{
+  S(K.badge,swBadge.checked?'1':'0');
+  if(G(K.on,'0')!=='1'){say(swBadge.checked?'Angka merah dinyalakan.':'Angka merah dimatikan.');return}
+  swBadge.disabled=true;
+  await aman(async()=>{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)throw new Error('Langganan belum ada. Nyalakan notifikasi push dulu.');await postSub(sub);
+   if(!wantBadge()){try{if(navigator.clearAppBadge)await navigator.clearAppBadge()}catch(e){}}},swBadge.checked?'Angka merah dinyalakan.':'Angka merah dimatikan.');
+  swBadge.disabled=false;paintSw();
+ };
+ paintSw();
+ const baris=(judul,ket,input)=>el('div',{class:'sw'},el('div',{},el('b',{text:judul}),el('span',{text:ket})),input);
+ const tes1=el('button',{type:'button',text:'Tes notifikasi'});
+ tes1.onclick=()=>aman(async()=>{const r=await kirimNotif('Tes XBOT','Notifikasi berhasil 🎉','chat');if(!r.sent)throw new Error(r.note||'Belum ada HP yang berlangganan. Tekan Aktifkan dulu.')},'Terkirim. Kunci layar atau tutup aplikasi untuk menguji.');
+ const tes2=el('button',{type:'button',text:'Tes gaya telepon'});
+ tes2.onclick=()=>aman(async()=>{const r=await kirimNotif('📞 XBOT menelepon…','Tes telepon dari notifikasi','call');if(!r.sent)throw new Error(r.note||'Belum ada HP yang berlangganan. Tekan Aktifkan dulu.')},'Terkirim. Ketuk notifikasinya untuk membuka panggilan.');
+ const txt=el('input',{type:'text',placeholder:'Contoh: minum obat / cek stok beras',maxlength:'300'});
+ const waktu=el('input',{type:'datetime-local'});waktu.value=lokal(Date.now()+5*60000);
+ const pre=el('div',{class:'r'});
+ [['+5 mnt',5],['+30 mnt',30],['+1 jam',60],['Besok 07.00',-1]].forEach(([n,m])=>{const b=el('button',{type:'button',text:n});
+  b.onclick=()=>{if(m>0)waktu.value=lokal(Date.now()+m*60000);else{const d=new Date();d.setDate(d.getDate()+1);d.setHours(7,0,0,0);waktu.value=lokal(d.getTime())}};pre.append(b)});
+ const jenis=el('select');[['chat','⏰ Pengingat biasa (notifikasi)'],['call','📞 Bot menelepon (ketuk notifikasi untuk menjawab)']].forEach(([v,n])=>{const o=el('option',{value:v,text:n});jenis.append(o)});
+ jenis.value=G(K.kind,'chat');jenis.onchange=()=>S(K.kind,jenis.value);
+ const simpan=el('button',{type:'button',class:'p',text:'Simpan pengingat'});
+ simpan.onclick=()=>aman(async()=>{
+  const t=txt.value.trim();if(!t)throw new Error('Isi teks pengingat dulu.');
+  const at=new Date(waktu.value).getTime();if(!Number.isFinite(at))throw new Error('Waktu belum diisi.');
+  await tambahIngat(t,at,jenis.value);txt.value='';await muatDaftar()},'Pengingat disimpan.');
+ stEl=el('div',{class:'s'});
+ listEl=el('div');
+ const hint=isIOS&&!standalone()?'⚠️ Di iPhone, buka XBOT dari ikon Layar Utama (Bagikan › Tambah ke Layar Utama) supaya push bisa jalan.':'';
+ W=el('div',{id:'xnt'},
+  el('h4',{text:'Notifikasi push & pengingat'}),
+  el('p',{text:'Notifikasi tetap masuk walau aplikasi ditutup (lewat Worker "notif"). Mati = tidak ada yang dikirim. '+hint}),
+  el('label',{text:'Alamat Worker notif'}),url,
+  el('label',{text:'Token'}),tok,
+  baris('Notifikasi push','On = kabar masuk ke HP ini walau aplikasi ditutup. Off = tidak ada yang dikirim.',swPush),
+  baris('Angka merah di ikon','Menampilkan jumlah kabar yang belum dibuka di ikon EdhyX, seperti angka di Instagram.',swBadge),
+  el('div',{class:'tip',text:'Mau angka merah saja tanpa banner? Di iPhone buka Pengaturan › Notifikasi › EdhyX, matikan Banner, dan biarkan Lencana tetap nyala. iOS tidak mengizinkan XBOT mengatur bagian ini dari dalam aplikasi.'}),
+  el('div',{class:'r'},tes1,tes2),
+  el('label',{text:'Pengingat baru'}),txt,waktu,pre,jenis,
+  el('div',{class:'r'},simpan),
+  stEl,
+  el('label',{text:'Pengingat yang menunggu'}),listEl);
+ muatDaftar();
+}
+const sm=document.getElementById('sm');
+const pasang=()=>{if(!sm||sm.hidden)return;if(!W)bangun();if(!sm.contains(W)){sm.appendChild(W);muatDaftar()}};
+if(sm){new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});pasang()}
+
+setTimeout(sinkron,2500);
+window.__NOTIF={notify:kirimNotif,remind:tambahIngat,aktifkan,matikan,state:()=>({on:G(K.on,'0')==='1',izin:('Notification' in window)?Notification.permission:'n/a',iosPerluLayarUtama:isIOS&&!standalone()})};
+}catch(e){try{console.warn('Notifikasi push tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR NOTIF PUSH + PENGINGAT ===== -->
+
 </body></html>
