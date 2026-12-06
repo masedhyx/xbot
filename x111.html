@@ -4451,7 +4451,7 @@ const alatTx=f=>{
   if(A.files().some(x=>x.text)) x+='\n- berkas_baca {"nama":"data.xlsx.txt","mulai":0} : baca isi berkas bersama (Excel/PDF/Word sudah diubah jadi teks); bila ada "lanjut", panggil lagi dengan mulai itu';
   x+='\n- terminal {"cmd":"ls -l; cat data.csv | grep kopi | wc -l"} : terminal virtual di komputer pribadimu (ls cat echo > >> touch rm cp mv head tail wc grep sort uniq cut date, curl https://..., pipa | dan && ;). Hanya berkas pribadimu yang terlihat.'
    +'\n- simpan {"nama":"catatan.md","isi":"...","tambah":false} : simpan berkas di komputer pribadimu (bertahan walau halaman dimuat ulang, maks 30 berkas, 80.000 karakter per berkas); buka {"nama":"catatan.md"} membaca (tanpa nama = daftar); hapus {"nama":"..."}; kirim {"nama":"..."} membagikan berkasmu ke Ruang Bot'
-   +'\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Skrip otomatis banyak langkah TANPA AI: skrip_jalan {"isi":"..."} | skrip_simpan {"nama","isi"} | skrip {"nama"} | skrip_daftar. Sintaks skrip, satu perintah per baris: app NAMA [https://url | Root\\path] | buka Root\\path | tunggu DETIK | ketik TEKS | tombol {SENDKEYS, mis. ^s atau {ENTER}} | klik X Y | klikkanan X Y | dobelklik X Y | pindah X Y | gulir N. Untuk tugas bertahap, tulis SATU skrip lengkap lalu jalankan sekali (pengguna hanya mengizinkan sekali); simpan bila akan diulang. Bot tidak bisa melihat layar: utamakan pintasan keyboard dan beri tunggu secukupnya. Dokumen & gambar: dokumen {"nama":"rumah","judul":"Judul","isi":"# Bagian\\n- poin\\n**tebal**\\n![](gambar1.png)","buka":true} membuat file Word (.doc) di C:\\EdhyX\\hasil lalu membukanya di Word (isi memakai # judul, - poin, **tebal**); simpan_gambar {"url":"https://...","nama":"gambar1.png"} mengunduh gambar ke folder yang sama (png/jpg/gif; panggil SEBELUM dokumen yang memakainya). Tugas riset: pakai alat search/read untuk mencari & membaca, rangkum sendiri, lalu SATU aksi dokumen. Bila mode otomatis aktif, aksi tidak meminta izin lagi; bila ditolak pengguna, BERHENTI dan tanyakan. Aksi ambil/buka/app/ketik/skrip biasanya meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.'
+   +'\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Skrip otomatis banyak langkah TANPA AI: skrip_jalan {"isi":"..."} | skrip_simpan {"nama","isi"} | skrip {"nama"} | skrip_daftar. Sintaks skrip, satu perintah per baris: app NAMA [https://url | Root\\path] | buka Root\\path | tunggu DETIK | ketik TEKS | tombol {SENDKEYS, mis. ^s atau {ENTER}} | klik X Y | klikkanan X Y | dobelklik X Y | pindah X Y | gulir N. PERINTAH TAMBAHAN skrip (tugas panjang berjam-jam tanpa AI): ulang N|selamanya ... akhir; selama KONDISI ... akhir; jika KONDISI ... lain ... akhir; coba N ... akhir (diulang bila gagal); abaikan PERINTAH; keluar; selesai; set NAMA NILAI; tambah NAMA [N]; {NAMA} {ulangan} {waktu} bisa dipakai di argumen; catat TEKS; tunggusampai KONDISI [batas DETIK]; fokus|maksimal|minimal|pulihkan|tutup JUDUL; salin TEKS; tempel; drag X1 Y1 X2 Y2; klikelemen NAMA (klik tombol berdasarkan namanya, lebih andal dari koordinat); layar [nama.png] (simpan tangkapan layar ke hasil); bacalayar (isi jendela aktif jadi teks di layar.txt, bacalah dengan aksi baca nama layar.txt). KONDISI: jendela X | tidakjendela X | teks X (teks ada di jendela aktif) | tidakteks X | berkas Root\\path | proses X | NAMA==nilai (juga != < > <= >=). Batas waktu tugas diatur pengguna; pengguna bisa menghentikan lewat HENTIKAN SEMUA atau Ctrl+Alt+F12. Untuk tugas bertahap, tulis SATU skrip lengkap lalu jalankan sekali (pengguna hanya mengizinkan sekali); simpan bila akan diulang. Bot tidak bisa melihat layar: utamakan pintasan keyboard dan beri tunggu secukupnya. Dokumen & gambar: dokumen {"nama":"rumah","judul":"Judul","isi":"# Bagian\\n- poin\\n**tebal**\\n![](gambar1.png)","buka":true} membuat file Word (.doc) di C:\\EdhyX\\hasil lalu membukanya di Word (isi memakai # judul, - poin, **tebal**); simpan_gambar {"url":"https://...","nama":"gambar1.png"} mengunduh gambar ke folder yang sama (png/jpg/gif; panggil SEBELUM dokumen yang memakainya). Tugas riset: pakai alat search/read untuk mencari & membaca, rangkum sendiri, lalu SATU aksi dokumen. Bila mode otomatis aktif, aksi tidak meminta izin lagi; bila ditolak pengguna, BERHENTI dan tanyakan. Aksi ambil/buka/app/ketik/skrip biasanya meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.'
    +'\n- rate {"dari":"USD","ke":"IDR","jumlah":50} : kurs resmi hari ini (Frankfurter), untuk perbandingan mata uang'
    +'\n- http_get {"url":"https://..."} : ambil data dari API/halaman publik (GET saja, hanya situs yang mengizinkan CORS)';
   x+='\n- ringkas_csv {"nama":"data.csv"} : ringkas tabel CSV/teks (jumlah baris, kolom, jumlah dan rata-rata angka) dari komputer pribadimu atau ruang kerja, tanpa menulis kode'
@@ -7272,7 +7272,7 @@ const SYS3='\n\n'+MK+' Kamu punya komputer pribadi kecil (tersimpan di browser, 
 +'\n- terminal {"cmd":"ls; cat data.csv | grep kopi | wc -l"} : terminal virtual (ls cat echo > >> touch rm cp mv head tail wc grep sort uniq cut date pwd, curl https://..., pipa | dan && ;). Hanya berkas komputer ini yang terlihat.'
 +'\n- simpan {"nama":"catatan.md","isi":"...","tambah":false} : simpan berkas di komputermu; buka {"nama":"catatan.md"} membaca isinya (tanpa nama = daftar berkas); hapus {"nama":"..."} menghapus'
 +'\n- kirim {"nama":"catatan.md"} : tampilkan berkas komputermu sebagai tombol Unduh/Bagikan di chat'
-+'\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Skrip otomatis banyak langkah TANPA AI: skrip_jalan {"isi":"..."} | skrip_simpan {"nama","isi"} | skrip {"nama"} | skrip_daftar. Sintaks skrip, satu perintah per baris: app NAMA [https://url | Root\\path] | buka Root\\path | tunggu DETIK | ketik TEKS | tombol {SENDKEYS, mis. ^s atau {ENTER}} | klik X Y | klikkanan X Y | dobelklik X Y | pindah X Y | gulir N. Untuk tugas bertahap, tulis SATU skrip lengkap lalu jalankan sekali (pengguna hanya mengizinkan sekali); simpan bila akan diulang. Bot tidak bisa melihat layar: utamakan pintasan keyboard dan beri tunggu secukupnya. Dokumen & gambar: dokumen {"nama":"rumah","judul":"Judul","isi":"# Bagian\\n- poin\\n**tebal**\\n![](gambar1.png)","buka":true} membuat file Word (.doc) di C:\\EdhyX\\hasil lalu membukanya di Word (isi memakai # judul, - poin, **tebal**); simpan_gambar {"url":"https://...","nama":"gambar1.png"} mengunduh gambar ke folder yang sama (png/jpg/gif; panggil SEBELUM dokumen yang memakainya). Tugas riset: pakai alat search/read untuk mencari & membaca, rangkum sendiri, lalu SATU aksi dokumen. Bila mode otomatis aktif, aksi tidak meminta izin lagi; bila ditolak pengguna, BERHENTI dan tanyakan. Aksi ambil/buka/app/ketik/skrip biasanya meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.';
++'\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Skrip otomatis banyak langkah TANPA AI: skrip_jalan {"isi":"..."} | skrip_simpan {"nama","isi"} | skrip {"nama"} | skrip_daftar. Sintaks skrip, satu perintah per baris: app NAMA [https://url | Root\\path] | buka Root\\path | tunggu DETIK | ketik TEKS | tombol {SENDKEYS, mis. ^s atau {ENTER}} | klik X Y | klikkanan X Y | dobelklik X Y | pindah X Y | gulir N. PERINTAH TAMBAHAN skrip (tugas panjang berjam-jam tanpa AI): ulang N|selamanya ... akhir; selama KONDISI ... akhir; jika KONDISI ... lain ... akhir; coba N ... akhir (diulang bila gagal); abaikan PERINTAH; keluar; selesai; set NAMA NILAI; tambah NAMA [N]; {NAMA} {ulangan} {waktu} bisa dipakai di argumen; catat TEKS; tunggusampai KONDISI [batas DETIK]; fokus|maksimal|minimal|pulihkan|tutup JUDUL; salin TEKS; tempel; drag X1 Y1 X2 Y2; klikelemen NAMA (klik tombol berdasarkan namanya, lebih andal dari koordinat); layar [nama.png] (simpan tangkapan layar ke hasil); bacalayar (isi jendela aktif jadi teks di layar.txt, bacalah dengan aksi baca nama layar.txt). KONDISI: jendela X | tidakjendela X | teks X (teks ada di jendela aktif) | tidakteks X | berkas Root\\path | proses X | NAMA==nilai (juga != < > <= >=). Batas waktu tugas diatur pengguna; pengguna bisa menghentikan lewat HENTIKAN SEMUA atau Ctrl+Alt+F12. Untuk tugas bertahap, tulis SATU skrip lengkap lalu jalankan sekali (pengguna hanya mengizinkan sekali); simpan bila akan diulang. Bot tidak bisa melihat layar: utamakan pintasan keyboard dan beri tunggu secukupnya. Dokumen & gambar: dokumen {"nama":"rumah","judul":"Judul","isi":"# Bagian\\n- poin\\n**tebal**\\n![](gambar1.png)","buka":true} membuat file Word (.doc) di C:\\EdhyX\\hasil lalu membukanya di Word (isi memakai # judul, - poin, **tebal**); simpan_gambar {"url":"https://...","nama":"gambar1.png"} mengunduh gambar ke folder yang sama (png/jpg/gif; panggil SEBELUM dokumen yang memakainya). Tugas riset: pakai alat search/read untuk mencari & membaca, rangkum sendiri, lalu SATU aksi dokumen. Bila mode otomatis aktif, aksi tidak meminta izin lagi; bila ditolak pengguna, BERHENTI dan tanyakan. Aksi ambil/buka/app/ketik/skrip biasanya meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.';
 const KW=/laptop|terminal|komputer|simpan|berkas|file|catatan|buka|hapus|kirim|unduh|download|ls\b|cat\b|grep|csv|txt|\.md|\.json|folder|script|skrip|catat|ingat/i;
 const prev=window.galeriSysFor;
 window.galeriSysFor=function(b){
@@ -15031,6 +15031,8 @@ IC.wait='<path d="M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4"/>';
 IC.app='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/>';
 IC.warn='<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>';
 IC.image='<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>';
+/* ikon melihat layar laptop (monitor + garis pindai) */
+IC.screen='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 10h10"/>';
 const isDark=c=>{try{const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)<90}catch(e){return false}};
 const CB=c=>{const e=isDark(c)?'#fff':'#000';return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="'+c+'"/><rect x="7.2" y="7.6" width="3.2" height="7.2" rx="1.6" fill="'+e+'"/><rect x="13.6" y="7.6" width="3.2" height="7.2" rx="1.6" fill="'+e+'"/></svg>'};
 const setIc=(k,col)=>{if(!IC[k])k='think';const kk=k+(col||'');if(kk===xk)return;xk=kk;xI.dataset.k=k;xI.innerHTML=(k==='callbot'&&col)?CB(col):SV(IC[k])};
@@ -15043,6 +15045,7 @@ const icFor=t=>{t=String(t||'').toLowerCase();
  if(/pengingat/.test(t))return'note';
  if(/lokasi|gps|peta|rute|navigasi|posisi/.test(t))return'pin';
  if(/berbicara|bicara|suara/.test(t))return'talk';
+ if(/layar laptop/.test(t))return'screen';
  if(/melihat|memahami foto|foto|gambar/.test(t))return'see';
  if(/mencari|cari/.test(t))return'search';
  if(/membaca|baca/.test(t))return'read';
@@ -19454,7 +19457,7 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
     return r.x;
   }
   /* ---------- agen di laptop: relay -> jembatan ---------- */
-  var OKPATH=/^\/(ping|list|read|write|roots|ls|get|open|app|type|macro|savedoc|savebin)(\?[^\s]*)?$/;
+  var OKPATH=/^\/(ping|list|read|write|roots|ls|get|open|app|type|macro|savedoc|savebin|stop|uia|ocr|screensize|job\/(start|status|stop|pause|resume|list|log))(\?[^\s]*)?$/;
   async function localCall(req){
     if(String(req.path||'').indexOf('/@fetchsave?')===0){
       try{ var qq=new URLSearchParams(req.path.slice(12)); return {s:200,x:await fetchSave(qq.get('url'),qq.get('name'))} }catch(e){ return {s:502,x:JSON.stringify({error:String((e&&e.message)||e)})} }
@@ -19542,7 +19545,7 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
   /* skrip otomatis: SATU izin untuk seluruh langkah, berjalan di laptop tanpa AI/API */
   async function macro(text,title){
     text=String(text||'').replace(/\r/g,'').trim(); if(!text) throw new Error('skrip kosong');
-    if(text.length>6000) throw new Error('skrip terlalu panjang (maks 6000 karakter)');
+    if(text.length>30000) throw new Error('skrip terlalu panjang (maks 30000 karakter)');
     var x=hash(text);
     if(!(autoOn()&&AUTO.level==='penuh')&&trusted().indexOf(x)<0){
       var steps=text.split('\n').map(function(l){ return l.trim() }).filter(function(l){ return l&&l[0]!=='#' });
@@ -19679,8 +19682,32 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
     banTxt.textContent='⚡ Otomatis '+a.level.toUpperCase()+' · sisa '+m+':'+('0'+s).slice(-2);
   }
   setInterval(tick,1000);
+  var jobBusyP=false;
+  function jobRefresh(){
+    var jb=S.jobEl; if(!jb||!document.body.contains(jb)||jobBusyP) return; jobBusyP=true;
+    B.call('/job/status').then(function(r){ jobBusyP=false; var s=null; try{ s=JSON.parse(r) }catch(e){}
+      if(!s){ jb.textContent='Tugas panjang: (tidak terbaca)'; return }
+      var a=s.aktif, t=[];
+      if(a){ t.push('Tugas: '+a.nama+' · '+a.status.toUpperCase()+' · langkah '+(a.langkah+1)+'/'+a.total+' · '+a.detik+' dtk'+(s.antre?(' · antre '+s.antre):'')); t.push('Baris: '+a.baris) }
+      else t.push('Tidak ada tugas yang berjalan'+(s.antre?(' · antre '+s.antre):'')+(s.tersimpan?(' · '+s.tersimpan+' tugas terputus tersimpan'):''));
+      if(s.terakhir&&!a) t.push('Terakhir: '+s.terakhir.nama+' · '+s.terakhir.status+(s.terakhir.galat?(' · '+s.terakhir.galat):''));
+      t.push('— log bridge —'); (s.log||[]).forEach(function(l){ t.push(l) });
+      jb.textContent=t.join('\n') },function(e){ jobBusyP=false; jb.textContent='Jembatan: '+((e&&e.message)||e) })
+  }
+  setInterval(function(){ try{ if(panel.style.display==='block') jobRefresh() }catch(e){} },3000);
   function vAuto(){
     var cur=B.autoState();
+    body.appendChild(el('button',{text:'⏹ HENTIKAN SEMUA',style:'background:#b3261e;border-color:#ff6b6b;font-weight:700;width:100%;padding:12px',onclick:function(){
+      try{B.setAuto('',0)}catch(e){}
+      try{window.__xLapStop&&window.__xLapStop()}catch(e){}
+      try{B.call('/stop').catch(function(){})}catch(e){}
+      tick(); render() }}));
+    var jb=el('pre',{style:'max-height:22vh;white-space:pre-wrap',text:'Tugas panjang: memeriksa...'}); S.jobEl=jb;
+    body.appendChild(jb);
+    body.appendChild(el('div',{className:'row'},[
+      el('button',{text:'⏸ Jeda tugas',onclick:function(){ B.call('/job/pause').then(jobRefresh,function(e){ jb.textContent='Jembatan: '+(e&&e.message||e) }) }}),
+      el('button',{text:'▶ Lanjut tugas',onclick:function(){ B.call('/job/resume').then(jobRefresh,function(e){ jb.textContent='Jembatan: '+(e&&e.message||e) }) }})]));
+    jobRefresh();
     body.appendChild(el('small',{text:cur.on?('Aktif: '+cur.level.toUpperCase()+' (spanduk di atas layar, ada tombol STOP)'):'Mati: bot meminta izin Anda untuk setiap aksi berisiko.'}));
     body.appendChild(el('div',{className:'row'},[el('span',{text:'🟢 AMAN 30 menit: bot boleh membuat dokumen Word dan menyimpan gambar di C:\\EdhyX\\hasil lalu membukanya, tanpa bertanya. Aksi lain tetap minta izin.'})]));
     body.appendChild(el('button',{text:'Aktifkan AMAN',className:'on',onclick:function(){ B.setAuto('aman',30); tick(); render() }}));
@@ -19773,10 +19800,12 @@ D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefau
 .xst-i[data-k="copy"] svg{animation:xi-pop .9s ease-in-out infinite}
 .xst-i[data-k="mouse"] svg{animation:xi-orbit 1.1s ease-in-out infinite}
 .xst-i[data-k="wait"] svg{animation:xlpi-flip 1.6s ease-in-out infinite}
+.xst-i[data-k="screen"] svg{animation:xlpi-scan 1.1s ease-in-out infinite}
 .xst-i[data-k="app"] svg{animation:xi-pop 1s ease-in-out infinite}
 .xst-i[data-k="warn"] svg{animation:xi-ring .8s ease-in-out infinite}
 .xst-i[data-k="image"] svg{animation:xi-pop 1.1s ease-in-out infinite}
 @keyframes xlpi-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes xlpi-scan{0%,100%{transform:scale(.88);opacity:.65}50%{transform:scale(1.1);opacity:1}}
 @keyframes xlpi-flip{0%,35%{transform:rotate(0)}65%,100%{transform:rotate(180deg)}}
 @media (prefers-reduced-motion:reduce){.xst-i svg{animation:none!important}}
 </style>
@@ -19823,6 +19852,16 @@ function stepsOf(text){var out=[];String(text||'').split('\n').forEach(function(
  else if(c==='tombol'){x=keyDesc(r);d=x.d}
  else if(/^(klik|klikkanan|dobelklik|pindah)$/.test(c)){x={t:c==='pindah'?'menggerakkan mouse':c==='klikkanan'?'klik kanan di layar laptop':c==='dobelklik'?'klik ganda di layar laptop':'mengklik layar laptop',i:'mouse'}}
  else if(c==='gulir'){x={t:'menggulir halaman',i:'mouse'}}
+ else if(/^(layar|lihatlayar|screenshot|tangkap|tangkaplayar|ss)$/.test(c)){x={t:'melihat layar laptop',i:'screen'};d=1800}
+ else if(c==='bacalayar'){x={t:'membaca isi layar laptop',i:'screen'};d=2000}
+ else if(c==='ocr'){x={t:'membaca teks di layar laptop',i:'screen'};d=3000}
+ else if(c==='klikelemen'){x={t:'mengklik · '+clip(r.replace(/"/g,''),22),i:'mouse'}}
+ else if(c==='drag'){x={t:'menyeret di layar laptop',i:'mouse'}}
+ else if(/^(fokus|maksimal|minimal|pulihkan)$/.test(c)){x={t:(c==='fokus'?'berpindah ke ':c==='maksimal'?'memaksimalkan ':c==='minimal'?'meminimalkan ':'memulihkan ')+'jendela · '+clip(r.replace(/"/g,''),20),i:'app'}}
+ else if(/^(tutup|tutuppaksa)$/.test(c)){x={t:'menutup jendela · '+clip(r.replace(/"/g,''),20),i:'app'}}
+ else if(c==='salin'||c==='tempel'){x={t:c==='salin'?'menyalin teks':'menempel teks',i:'copy'}}
+ else if(c==='tunggusampai'){x={t:'menunggu sampai · '+clip(r.replace(/\s+batas\s+\d+\s*$/,''),22),i:'wait'};d=2000}
+ else if(/^(ulang|selama|jika|lain|akhir|coba|abaikan|keluar|selesai|berhenti|set|tambah|catat)$/.test(c)){x={t:'menjalankan skrip',i:'term'};d=300}
  else x={t:'menjalankan perintah · '+clip(l,20),i:'term'};
  out.push({t:x.t,i:x.i,d:d})});return out.slice(0,60)}
 var qp=function(path){try{return new URLSearchParams(String(path).split('?')[1]||'')}catch(e){return new URLSearchParams('')}};
@@ -19830,10 +19869,22 @@ function descPath(path,opt){
  path=String(path||'');var p=path.split('?')[0],q=qp(path);
  switch(p){
   case '/ping':return null;
+  case '/screen':case '/screenshot':case '/shot':case '/capture':case '/snap':case '/layar':return{t:'melihat layar laptop',i:'screen'};
   case '/roots':return{t:'memeriksa folder dan aplikasi laptop',i:'folder'};
   case '/list':return{t:'melihat daftar berkas laptop',i:'folder'};
   case '/ls':return{t:'membuka folder · '+clip(base(q.get('path'))||q.get('root'),24),i:'folder'};
-  case '/read':return{t:'membaca dokumen · '+clip(q.get('name'),26),i:'read'};
+  case '/read':{var rn=String(q.get('name')||'');
+   if(rn==='@layar')return{t:'melihat layar laptop',i:'screen'};
+   if(rn==='@jendela')return{t:'melihat daftar jendela laptop',i:'folder'};
+   if(rn==='@tutup')return{t:'menutup jendela laptop',i:'app'};
+   if(rn==='@fokus')return{t:'berpindah jendela laptop',i:'app'};
+   return{t:'membaca dokumen · '+clip(rn,26),i:'read'}}
+  case '/screensize':return{t:'melihat layar laptop',i:'screen'};
+  case '/uia':return{t:'membaca isi layar laptop',i:'screen'};
+  case '/ocr':return{t:'membaca teks di layar laptop',i:'screen'};
+  case '/stop':case '/job/stop':return{t:'menghentikan semua tugas laptop',i:'warn'};
+  case '/job/status':case '/job/list':case '/job/log':case '/job/pause':case '/job/resume':return null;
+  case '/job/start':return{t:'memulai tugas panjang di laptop',i:'term'};
   case '/get':return{t:'membaca dokumen · '+clip(base(q.get('path')),26),i:'read'};
   case '/write':return{t:(q.get('append')?'menambah isi':'menulis')+' berkas · '+clip(q.get('name'),26),i:'write'};
   case '/open':{var k=docKind(q.get('path'));return{t:'membuka '+k.w+' · '+clip(base(q.get('path')),24),i:k.i}}
@@ -19846,6 +19897,7 @@ function descPath(path,opt){
  return{t:'mengerjakan tugas di laptop',i:'app'}}
 function descAct(a){a=a||{};var ak=String(a.aksi||'daftar').toLowerCase(),nm=a.nama==null?'':String(a.nama);
  switch(ak){
+  case 'layar':case 'lihat_layar':case 'screenshot':case 'tangkap_layar':case 'tangkapan_layar':case 'ss':return{t:'melihat layar laptop',i:'screen'};
   case 'daftar':return{t:'melihat daftar berkas laptop',i:'folder'};
   case 'baca':return{t:'membaca dokumen · '+clip(nm,26),i:'read'};
   case 'tulis':return{t:(a.tambah?'menambah isi':'menulis')+' berkas · '+clip(nm,26),i:'write'};
@@ -19888,7 +19940,7 @@ function begin(d){
   mirror();sched();poke()}}
 /* sumber untuk pil: dirantai di depan sumber lain, aman bila tidak ada aktivitas */
 var prev=window.__xstExtra;
-window.__xstExtra=function(){try{var x=cur();if(x){mirror();return x}}catch(e){}return prev?prev():null};
+window.__xstExtra=function(){try{var x=cur();if(x){mirror();return x}}catch(e){}var pv=prev?prev():null;return pv||JOBX||null};
 function track(fn,d){var fin=begin(d),r;try{r=fn()}catch(e){fin(true);throw e}
  if(r&&typeof r.then==='function')r.then(function(){fin(false)},function(){fin(true)});else fin(false);return r}
 /* 1) alat laptop untuk bot (XT.laptop) */
@@ -19896,13 +19948,26 @@ function wrapXT(){var X=window.XT;if(!X||typeof X.laptop!=='function'||X.laptop.
  var w=function(a){var self=this,args=arguments;return track(function(){return o.apply(self,args)},descAct(a))};w.__lp=1;X.laptop=w}
 /* 2) panel laptop manual + 3) permintaan langsung ke jembatan */
 function wrapB(){var B=window.edhyxBridge;if(!B||B.__lp)return;B.__lp=1;
- if(typeof B.call==='function'){var oc=B.call;B.call=function(p,o){var a=arguments,self=this;return track(function(){return oc.apply(self,a)},descPath(p,o))}}
- if(typeof B.macro==='function'){var om=B.macro;B.macro=function(t,n){var a=arguments,self=this,st=stepsOf(t);return track(function(){return om.apply(self,a)},st.length?{steps:st}:{t:'menjalankan skrip di laptop',i:'term'})}}}
+ if(typeof B.call==='function'){var oc=B.call;B.call=function(p,o){var a=arguments,self=this;var pr=track(function(){return oc.apply(self,a)},descPath(p,o));try{if(jobPath.test(String(p))&&pr&&pr.then)pr.then(function(){jobWatch()},function(){})}catch(e){}return pr}}
+ if(typeof B.macro==='function'){var om=B.macro;B.macro=function(t,n){var a=arguments,self=this,st=stepsOf(t);var pm=track(function(){return om.apply(self,a)},st.length?{steps:st}:{t:'menjalankan skrip di laptop',i:'term'});try{if(pm&&pm.then)pm.then(function(){jobWatch()},function(){})}catch(e){}return pm}}}
 var F=window.fetch;
 if(typeof F==='function'&&!F.__lp){var w2=function(input,init){var u='';try{u=typeof input==='string'?input:(input&&input.url)||''}catch(e){}
  var fin=null;try{if(u.indexOf(BASE)===0){var d=descPath(u.slice(BASE.length),init);if(d)fin=begin(d)}}catch(e){}
  var r;try{r=F.apply(this,arguments)}catch(e){if(fin)fin(true);throw e}
- if(fin)r.then(function(x){fin(!!(x&&x.status>=400))},function(){fin(true)});return r};w2.__lp=1;window.fetch=w2}
+ if(fin)r.then(function(x){fin(!!(x&&x.status>=400));try{if(x&&x.status<400&&jobPath.test(u.slice(BASE.length)))jobWatch()}catch(e){}},function(){fin(true)});return r};w2.__lp=1;window.fetch=w2}
+/* tugas panjang di bridge (loop berjam-jam): pil membaca /job/status tiap 3 detik selama tugas jalan */
+var JOBX=null,jobTm=0,jobBusy=false;
+function jobStopWatch(){clearInterval(jobTm);jobTm=0;jobBusy=false;JOBX=null;poke()}
+function jobPoll(){var B=window.edhyxBridge;if(!B||typeof B.call!=='function'||jobBusy)return;jobBusy=true;
+ B.call('/job/status').then(function(r){jobBusy=false;var s=null;try{s=JSON.parse(r)}catch(e){}
+  var a=s&&s.aktif;
+  if(a&&(a.status==='jalan'||a.status==='jeda')){var d=stepsOf(a.baris||'')[0];
+   JOBX={t:clip((a.status==='jeda'?'dijeda · ':'')+(a.menunggu&&d?'':'')+(d?d.t:'menjalankan skrip')+' · '+(a.langkah+1)+'/'+a.total,60),i:a.status==='jeda'?'wait':(d?d.i:'term')};poke()}
+  else if(s&&s.antre>0){JOBX={t:'menunggu antrean tugas',i:'wait'};poke()}
+  else jobStopWatch()},function(){jobStopWatch()})}
+function jobWatch(){if(!jobTm)jobTm=setInterval(jobPoll,3000);jobPoll()}
+var jobPath=/^\/(macro|job\/(start|resume))(\?|$)/;
+window.__xLapStop=function(){try{restore(ACT)}catch(e){}tms.forEach(clearTimeout);tms=[];ACT=null;depth=0;jobStopWatch();poke()};
 wrapXT();wrapB();
 }catch(e){try{console.warn('Aktivitas laptop di pil tidak aktif:',e)}catch(_){}}})();
 </script>
