@@ -5274,6 +5274,23 @@ function hookPrompt(){
   };
 }
 
+/* ===== TAMBAHAN: ALAT LAPTOP UMUM (daftar/baca/tulis/folder/ambil) diberitahukan ke bot, setara x1111. Hapus blok ini untuk membatalkan ===== */
+(function(){try{
+  var prevG=window.galeriSysFor;
+  var LAP_TXT='\n\n[Alat laptop] Panggil dengan satu baris <tool>{"name":"laptop","args":{...}}</tool> tanpa teks lain, hanya bila benar-benar perlu:'+ '\n- laptop : kendali LAPTOP asli pengguna lewat EdhyX Bridge (BUKAN komputer pribadi virtual; pakai hanya bila pengguna menyebut laptop). args.aksi: daftar | baca {"nama"} | tulis {"nama","isi","tambah"} (folder C:\\EdhyX); folder {"root":"Documents","path":"sub"} (tanpa root = daftar folder & aplikasi yang diizinkan); ambil {"root","path"} baca isi dokumen txt/csv/json/docx/xlsx; buka {"root","path"} buka berkas di aplikasinya; app {"nama":"notepad","url":"https://..."} atau {"nama":"word","root":"Documents","path":"surat.docx"} jalankan aplikasi; ketik {"teks":"...","enter":false} ketik di jendela aktif. Skrip otomatis banyak langkah TANPA AI: skrip_jalan {"isi":"..."} | skrip_simpan {"nama","isi"} | skrip {"nama"} | skrip_daftar. Sintaks skrip, satu perintah per baris: app NAMA [https://url | Root\\path] | buka Root\\path | tunggu DETIK | ketik TEKS | ketikmanusia TEKS (mengetik huruf demi huruf seperti manusia, sekitar 15 huruf per detik; teks satu baris) | ketikberkas Root\\path (mengetik isi berkas teks sepanjang apa pun seperti manusia; untuk teks sangat panjang tulis dulu ke C:\\EdhyX dengan aksi tulis dan tambah, lalu ketikberkas EdhyX\\nama.txt) | tombol {SENDKEYS, mis. ^s atau {ENTER}} | klik X Y | klikkanan X Y | dobelklik X Y | pindah X Y | gulir N. PERINTAH TAMBAHAN skrip (tugas panjang berjam-jam tanpa AI): ulang N|selamanya ... akhir; selama KONDISI ... akhir; jika KONDISI ... lain ... akhir; coba N ... akhir (diulang bila gagal); abaikan PERINTAH; keluar; selesai; set NAMA NILAI; tambah NAMA [N]; {NAMA} {ulangan} {waktu} bisa dipakai di argumen; catat TEKS; tunggusampai KONDISI [batas DETIK]; fokus|maksimal|minimal|pulihkan|tutup JUDUL; salin TEKS; tempel; drag X1 Y1 X2 Y2; klikelemen NAMA (klik tombol berdasarkan namanya, lebih andal dari koordinat); layar [nama.png] (simpan tangkapan layar ke hasil); bacalayar (isi jendela aktif jadi teks di layar.txt, bacalah dengan aksi baca nama layar.txt). KONDISI: jendela X | tidakjendela X | teks X (teks ada di jendela aktif) | tidakteks X | berkas Root\\path | proses X | NAMA==nilai (juga != < > <= >=). Batas waktu tugas diatur pengguna; pengguna bisa menghentikan lewat HENTIKAN SEMUA atau Ctrl+Alt+F12. Untuk tugas bertahap, tulis SATU skrip lengkap lalu jalankan sekali (pengguna hanya mengizinkan sekali); simpan bila akan diulang. Bot tidak bisa melihat layar: utamakan pintasan keyboard dan beri tunggu secukupnya. Dokumen & gambar: dokumen {"nama":"rumah","judul":"Judul","isi":"# Bagian\\n- poin\\n**tebal**\\n![](gambar1.png)","buka":true} membuat file Word (.doc) di C:\\EdhyX\\hasil lalu membukanya di Word (isi memakai # judul, - poin, **tebal**); simpan_gambar {"url":"https://...","nama":"gambar1.png"} mengunduh gambar ke folder yang sama (png/jpg/gif; panggil SEBELUM dokumen yang memakainya). Tugas riset: pakai alat search/read untuk mencari & membaca, rangkum sendiri, lalu SATU aksi dokumen. Bila mode otomatis aktif, aksi tidak meminta izin lagi; bila ditolak pengguna, BERHENTI dan tanyakan. Aksi ambil/buka/app/ketik/skrip biasanya meminta persetujuan pengguna. Jangan menyatakan berhasil sebelum hasil alat ada.';
+  window.galeriSysFor=function(b){
+    var s='';try{s=(typeof prevG==='function'?prevG.apply(this,arguments):'')||''}catch(e){s=''}
+    try{
+      if(b&&!b.image_gen&&typeof b.system==='string'&&b.system.includes('[Info perangkat pengguna]')){
+        var ms=Array.isArray(b.messages)?b.messages:[],u='';
+        for(var i=ms.length-1;i>=0;i--)if(ms[i]&&ms[i].role==='user'){var c=ms[i].content;u=typeof c==='string'?c:Array.isArray(c)?c.map(function(x){return(x&&x.text)||''}).join(' '):'';break}
+        if(/laptop/i.test(u)&&!String(s).includes('- laptop :')&&!b.system.includes('- laptop :'))s=String(s)+LAP_TXT;
+      }
+    }catch(e){}
+    return s;
+  };
+}catch(e){try{console.warn('Alat laptop umum tidak aktif:',e)}catch(_){}}})();
+/* ===== AKHIR TAMBAHAN ALAT LAPTOP UMUM ===== */
 window.edhyxRtc={ls:lsRemote,get:getRemote,pull:pullToChat,agent:agentRtc,connect:connect};
 if(IS_AGENT){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',agentRtc);else agentRtc()}
 else{addMenu();hookTool();hookPrompt()}
