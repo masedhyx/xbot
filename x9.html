@@ -5214,6 +5214,7 @@ function rpc(msg,prog){
 }
 function lsRemote(p){return rpc({t:'ls',p:p||''})}
 function getRemote(p,prog){return rpc({t:'get',p:p,max:MAXMEM},prog)}
+window.__xRtcApi={ls:lsRemote,pull:function(p){return pullToChat(p)}};
 
 /* ---------- kartu di chat ---------- */
 function chatCard(title){
@@ -5584,5 +5585,919 @@ if(sb){new MutationObserver(pasang).observe(sb,{childList:true});pasang()}
 <style>
 body>div[style*="2147483002"]{display:none!important}
 </style>
+<!-- ===== TAMBAHAN: PERINTAH BARU EdhyX Bridge v7 (klikpintar, jalankan, hapus, buatfolder, salinberkas, pindahberkas, matikanproses, volume, kunci, tidur, restart, matikan, batalmati, cekurl, ocr, tutuppaksa). Hanya MENAMBAH: kode lama tidak diubah. Bila bridge di laptop belum v7, perintah baru ditolak bridge dengan pesan "perintah tidak dikenal" dan fitur lain tetap jalan. Hapus blok ini sampai AKHIR untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xBridge7)return;window.__xBridge7=1;
+
+/* 1) Beri tahu bot tentang perintah baru (ditambahkan ke petunjuk laptop yang sudah ada, hanya bila percakapan menyangkut laptop) */
+var MK7='[Perintah baru bridge]';
+var SYS7='\n\n'+MK7+' Skrip (aksi skrip_jalan / skrip_simpan) kini punya perintah tambahan, satu per baris seperti perintah skrip lain: '
++'klikpintar TEKS (klik tombol/teks di layar; mencoba beberapa cara sendiri: UI Automation, gulir, OCR, lalu Tab; bila semua gagal, screenshot tersimpan di C:\\\\EdhyX\\\\hasil\\\\gagal-*.png; pakai bila klik koordinat atau klikelemen gagal, dan bungkus langkah penting dengan coba 2 ... akhir) | '
++'jalankan Root\\\\path\\\\file.exe [argumen] (hanya .exe .bat .cmd .lnk) | buatfolder Root\\\\path | salinberkas Root\\\\a|Root\\\\b | pindahberkas Root\\\\a|Root\\\\b (tidak menimpa; tujuan harus belum ada) | '
++'hapus Root\\\\path (dipindah ke Recycle Bin; folder sistem dan C:\\\\EdhyX dilindungi) | matikanproses nama (mis. notepad; proses sistem dan Chrome dilindungi) | '
++'volume naik|turun [jumlah] | volume bisu | kunci | tidur | restart | matikan (restart dan matikan memakai hitung mundur 60 detik, bisa dibatalkan dengan batalmati) | '
++'cekurl https://alamat (cek alamat hidup atau mati, hasil di C:\\\\EdhyX\\\\cekurl.json; baca dengan aksi baca {"nama":"cekurl.json"}) | '
++'ocr (teks layar disimpan ke ocr.txt, butuh Tesseract di laptop; baca dengan aksi baca {"nama":"ocr.txt"}) | tutuppaksa JUDUL (tutup paksa jendela). '
++'Root = EdhyX, Documents, Desktop, Downloads, Pictures, Videos, Music, atau huruf drive (C, D). Dalam JSON tulis garis miring terbalik GANDA. '
++'Perintah jendela di dalam skrip hanya menulis ke jendela hitam bridge; untuk melihat daftar jendela pakai aksi jendela. '
++'Tindakan yang tidak bisa dibatalkan atau mengganggu (hapus, restart, matikan, tidur, kunci, matikanproses, jalankan program) hanya dikerjakan bila pengguna jelas memintanya; bila belum jelas, tanyakan dulu.';
+var pS7=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';
+  try{s=typeof pS7==='function'?(pS7.apply(this,arguments)||''):''}catch(e){s=''}
+  try{
+    var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK7)<0)s=String(s)+SYS7;
+  }catch(e){}
+  return s;
+};
+
+/* 2) Pesan yang SELURUHNYA berupa skrip (min. 3 baris) dan memuat perintah baru juga langsung dijalankan tanpa AI.
+      Aturan lama tidak diubah: skrip yang sudah dikenali lama tetap diproses oleh fungsi aslinya lebih dulu. */
+var LM=window.__LAPMODE;
+if(LM&&typeof LM.skrip==='function'&&!LM.__baru7){
+  var orig=LM.skrip;
+  var CMD2=/^(app|buka|tunggu|ketik|ketikmanusia|ketikberkas|tombol|klik|klikkanan|dobelklik|pindah|gulir|ulang|akhir|selama|jika|lain|coba|abaikan|keluar|selesai|set|tambah|catat|tunggusampai|fokus|maksimal|minimal|pulihkan|tutup|salin|tempel|drag|klikelemen|layar|bacalayar|klikpintar|cekurl|ocr|jendela|tutuppaksa|volume|kunci|tidur|restart|matikan|batalmati|jalankan|hapus|buatfolder|salinberkas|pindahberkas|matikanproses)(\s|$)/i;
+  var PICU=/^(abaikan\s+)?(klikpintar|jalankan|buatfolder|salinberkas|pindahberkas|matikanproses|volume|cekurl)\s/i;
+  LM.skrip=function(q){
+    var r=orig.apply(this,arguments);
+    if(r)return r;
+    try{
+      var t=String(q||'').replace(/\r/g,'').trim().replace(/^```\w*\n/,'').replace(/\n```$/,'');
+      var L=t.split('\n').map(function(x){return x.trim()}).filter(function(x){return x&&x.charAt(0)!=='#'});
+      if(L.length<3||!L.every(function(x){return CMD2.test(x)}))return null;
+      if(!L.some(function(x){return PICU.test(x)}))return null;
+      return {aksi:'skrip_jalan',isi:t};
+    }catch(e){return null}
+  };
+  LM.__baru7=1;
+}
+}catch(e){try{console.warn('Perintah baru bridge v7 tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR PERINTAH BARU BRIDGE v7 ===== -->
+
+<!-- ===== TAMBAHAN 5 FITUR LAPTOP: (1) bahasa natural lebih kaya, (2) resep skrip berparameter, (3) simpan sebagai resep, (4) pengawas otomatis, (5) laporan ke HP. Hanya MENAMBAH: kode lama tidak diubah (satu-satunya perubahan pada hal yang sudah ada: teks bantuan LM.bantuan diberi contoh tambahan). Tiap bagian dibungkus try/catch sendiri, jadi bila satu gagal dimuat, yang lain dan semua fitur lama tetap jalan. Hapus dari komentar ini sampai AKHIR TAMBAHAN 5 FITUR untuk membatalkan semuanya ===== -->
+
+<!-- ----- [1] BAHASA NATURAL LEBIH KAYA: pembaca kalimat mode "tanpa API"/"hemat". Aturan lama dicoba lebih dulu; aturan baru hanya dipakai bila yang lama tidak memahami kalimatnya ----- -->
+<script>
+(function(){try{
+var LM=window.__LAPMODE;
+if(!LM||typeof LM.urai!=='function'||LM.__plus1)return;
+LM.__plus1=1;
+var orig=LM.urai, enc=encodeURIComponent, BS='\\';
+/* kata kerja pembatas "lalu/kemudian" (daftar lama + yang baru) */
+var VERB2='buka|jalankan|ketik|tekan|tutup|fokus|klik|tunggu|lihat|cek|daftar|screenshot|volume|naikkan|besarkan|keraskan|turunkan|kecilkan|pelankan|bisukan|kunci|salin|salinkan|carikan|cari|resep|awasi';
+var SITUS={
+  youtube:{u:'https://www.youtube.com',c:'https://www.youtube.com/results?search_query='},
+  google:{u:'https://www.google.com',c:'https://www.google.com/search?q='},
+  gmail:{u:'https://mail.google.com'},
+  maps:{u:'https://www.google.com/maps',c:'https://www.google.com/maps/search/',p:1},
+  wikipedia:{u:'https://id.wikipedia.org',c:'https://id.wikipedia.org/w/index.php?search='},
+  tokopedia:{u:'https://www.tokopedia.com',c:'https://www.tokopedia.com/search?q='},
+  shopee:{u:'https://shopee.co.id',c:'https://shopee.co.id/search?keyword='},
+  github:{u:'https://github.com',c:'https://github.com/search?q='},
+  spotify:{u:'https://open.spotify.com',c:'https://open.spotify.com/search/',p:1},
+  tiktok:{u:'https://www.tiktok.com',c:'https://www.tiktok.com/search?q='},
+  instagram:{u:'https://www.instagram.com'},
+  facebook:{u:'https://www.facebook.com'},
+  twitter:{u:'https://x.com'},
+  netflix:{u:'https://www.netflix.com'},
+  whatsapp:{u:'https://web.whatsapp.com'}
+};
+SITUS.wa=SITUS.whatsapp;
+var AKAR={documents:'Documents',dokumen:'Documents',desktop:'Desktop',downloads:'Downloads',download:'Downloads',unduhan:'Downloads',pictures:'Pictures',gambar:'Pictures',foto:'Pictures',videos:'Videos',video:'Videos',music:'Music',musik:'Music',edhyx:'EdhyX'};
+function akar(s){
+  s=String(s||'').trim().replace(/^(drive|disk|folder)\s+/i,'').replace(/[:\\\/]+$/,'');
+  var k=s.toLowerCase();
+  if(AKAR[k])return AKAR[k];
+  if(/^[a-z]$/i.test(s))return s.toUpperCase();
+  return null;
+}
+function jalur(s){
+  s=String(s||'').trim().replace(/^["']|["']$/g,'').replace(/\//g,BS);
+  var m=/^([A-Za-z]):\\?(.*)$/.exec(s);
+  if(m)return {root:m[1].toUpperCase(),rel:m[2]};
+  m=/^([^\\]+)\\(.*)$/.exec(s);
+  if(m&&akar(m[1]))return {root:akar(m[1]),rel:m[2]};
+  if(akar(s))return {root:akar(s),rel:''};
+  return {root:null,rel:s};
+}
+function web(nama,q){
+  var s=SITUS[String(nama).toLowerCase()];if(!s)return null;
+  q=String(q||'').trim().replace(/^["']|["']$/g,'');
+  if(!q)return {line:'app chrome '+s.u};
+  if(!s.c)return {line:'app chrome '+SITUS.google.c+enc(nama+' '+q).replace(/%20/g,'+')};
+  var e=enc(q);if(!s.p)e=e.replace(/%20/g,'+');
+  return {line:'app chrome '+s.c+e};
+}
+/* satu perintah → {line:'baris skrip'} | {act:{aksi...}} | null */
+function sat(t){
+  var m;t=String(t||'').trim();if(!t)return null;
+  if((m=/^(?:volume(?:\s+laptop)?\s+(naik|turun)|(naikkan|besarkan|keraskan|turunkan|kecilkan|pelankan)\s+volume(?:\s+laptop)?)(?:\s+(?:sebanyak\s+)?(\d{1,3})(?:\s*(?:kali|x|langkah|level|tingkat))?)?$/i.exec(t)))
+    return {line:'volume '+(/^(naik|naikkan|besarkan|keraskan)$/i.test(m[1]||m[2])?'naik':'turun')+(m[3]?' '+m[3]:'')};
+  if(/^(?:volume(?:\s+laptop)?\s+(?:bisu|mati|mute)|(?:bisukan|matikan)\s+(?:suara|volume)(?:\s+laptop)?|mute(?:\s+laptop)?)$/i.test(t))return {line:'volume bisu'};
+  if(/^kunci(?:\s+(?:layar|laptop|komputer|pc))*$/i.test(t))return {line:'kunci'};
+  if((m=/^tunggu\s+(\d+(?:[.,]\d+)?)\s*(detik|dtk|s|menit|mnt|jam)?$/i.exec(t))){
+    var n=parseFloat(m[1].replace(',','.')),u=(m[2]||'detik').toLowerCase();
+    n*=/^(menit|mnt)$/.test(u)?60:u==='jam'?3600:1;n=Math.max(1,Math.round(n));
+    if(n>3600)return null;
+    return {line:'tunggu '+n};
+  }
+  if((m=/^salin(?:kan)?\s+(?:file|berkas)\s+(.+?)(?:\s+dari\s+(.+?))?\s+ke\s+(.+)$/i.exec(t))){
+    var s=jalur(m[1]),d=jalur(m[3]);
+    if(!s.rel)return null;
+    if(!s.root){s.root=m[2]?akar(m[2]):'Documents';if(!s.root)return null}
+    if(!d.root)return null;
+    var nm=s.rel.split(BS).pop();
+    if(!d.rel)d.rel=nm;else if(!/\.[A-Za-z0-9]{1,6}$/.test(d.rel))d.rel=d.rel.replace(/\\+$/,'')+BS+nm;
+    if(/(^|\\)\.\.(\\|$)/.test(s.rel+BS+d.rel))return null;
+    return {line:'salinberkas '+s.root+BS+s.rel+'|'+d.root+BS+d.rel};
+  }
+  if((m=/^(?:buka|jalankan)\s+(youtube|google|gmail|maps|wikipedia|tokopedia|shopee|github|spotify|tiktok|instagram|facebook|twitter|netflix|whatsapp|wa)(?:\s+(?:dan\s+)?(?:cari|carikan|search|telusuri)\s+(.+))?$/i.exec(t)))return web(m[1],m[2]);
+  if((m=/^cari(?:kan)?\s+(.+?)\s+di\s+(youtube|google|maps|wikipedia|tokopedia|shopee|github|spotify|tiktok)$/i.exec(t)))return web(m[2],m[1]);
+  if((m=/^(?:buka|jalankan)\s+((?:[a-z0-9-]+\.)+(?:com|net|org|id|io|dev|app|me|tv|info|xyz|site|online|store|ai|co|us|uk|edu|gov|jp|sg|my)(?:\/\S*)?)$/i.exec(t)))return {line:'app chrome https://'+m[1]};
+  if(/^(?:jalankan\s+)?(?:daftar\s+)?resep$/i.test(t))return {act:{aksi:'resep_daftar'}};
+  if((m=/^(?:jalankan\s+)?resep\s+(\S+)(?:\s+([\s\S]+))?$/i.exec(t)))return {act:{aksi:'resep',nama:m[1],nilai:m[2]||''}};
+  return null;
+}
+/* aksi hasil pembaca lama → baris skrip (supaya bisa digabung dengan langkah baru) */
+function keBaris(a){
+  switch(a&&a.aksi){
+    case 'app':return 'app '+(/\s/.test(a.nama)?'"'+a.nama+'"':a.nama)+(a.url?' '+a.url:'');
+    case 'ketik':return /[\r\n]/.test(a.teks)?null:'ketik '+a.teks;
+    case 'skrip_jalan':return /[\r\n]/.test(a.isi)?null:a.isi;
+    case 'fokus':case 'tutup':return a.aksi+' '+a.judul;
+    default:return null;
+  }
+}
+function bagian(t){
+  var c=sat(t);if(c)return c;
+  var r=null;try{r=orig.call(LM,t)}catch(e){}
+  if(!r||!r.length)return null;
+  if(r.length>1)return {acts:r};
+  var l=keBaris(r[0]);
+  return l!=null?{line:l}:{act:r[0]};
+}
+function urutan(t){
+  var parts=t.split(new RegExp('\\s+(?:lalu|kemudian)\\s+(?=(?:'+VERB2+')\\b)','i')),out=[];
+  for(var i=0;i<parts.length;i++){var c=bagian(parts[i]);if(!c)return null;out.push(c)}
+  return out;
+}
+function rakit(items){
+  var acts=[],buf=[];
+  function flush(){if(buf.length){acts.push({aksi:'skrip_jalan',isi:buf.join('\n')});buf=[]}}
+  items.forEach(function(c){
+    if(c.line!=null)buf.push(c.line);
+    else{flush();(c.acts||[c.act]).forEach(function(a){acts.push(a)})}
+  });
+  flush();return acts;
+}
+function plus(q){
+  var t=String(q||'').trim()
+    .replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'')
+    .replace(/\s+(di|pada)\s+laptop(?=$|[.!]|\s+(lalu|kemudian)\s)/ig,'')
+    .replace(/^tolong\s+/i,'').trim();
+  if(!t)return null;
+  var m,n=0;
+  /* pengawas: "awasi jendela X klik Izinkan [selama 2 jam]" / "hentikan pengawas" */
+  if(/^(?:hentikan|stop|matikan|berhenti)\s+pengawas$/i.test(t))return [{aksi:'pengawas_stop'}];
+  if((m=/^awasi\s+(?:jendela\s+)?(.+?)\s+(?:lalu\s+|kemudian\s+)?(klik|tekan|tutup)(?:\s+(.+?))?(?:\s+selama\s+(\d+)\s*(menit|jam))?$/i.exec(t))){
+    var aks=m[2].toLowerCase(),arg=(m[3]||'').trim(),lg=null,k;
+    if(aks==='klik'&&arg)lg='klikelemen '+arg;
+    else if(aks==='tutup')lg='tutup '+m[1].trim();
+    else if(aks==='tekan'&&(k=/^(enter|tab|esc)$/i.exec(arg)))lg='tombol {'+k[1].toUpperCase()+'}';
+    else if(aks==='tekan'&&(k=/^ctrl\s*\+\s*([a-z])$/i.exec(arg)))lg='tombol ^'+k[1].toLowerCase();
+    if(!lg)return null;
+    var mnt=m[4]?parseInt(m[4],10)*(m[5].toLowerCase()==='jam'?60:1):30;
+    return [{aksi:'pengawas',jendela:m[1].trim(),langkah:lg,menit:Math.max(1,Math.min(mnt,720))}];
+  }
+  /* pengulangan: "ulangi 10 kali: ..." atau "..., ulangi 10 kali" */
+  if((m=/^ulang(?:i)?\s+(\d{1,4})\s*(?:kali|x)\s*[:,]?\s+([\s\S]+)$/i.exec(t))){n=+m[1];t=m[2]}
+  else if((m=/^([\s\S]+?)\s*(?:,|;|\s+lalu|\s+kemudian)?\s+ulang(?:i)?\s+(\d{1,4})\s*(?:kali|x)\.?$/i.exec(t))){n=+m[2];t=m[1]}
+  var items=urutan(t);
+  if(!items)return null;
+  if(n){
+    if(n<2||n>1000)return null;
+    if(items.some(function(c){return c.line==null}))return null;
+    return [{aksi:'skrip_jalan',isi:'ulang '+n+'\n'+items.map(function(c){return c.line}).join('\n')+'\nakhir'}];
+  }
+  var acts=rakit(items);
+  return acts.length?acts:null;
+}
+LM.urai=function(q){
+  /* "..., ulangi N kali" dicek lebih dulu, supaya tidak ikut terketik oleh aturan ketik lama */
+  if(/[,;]\s*ulang(?:i)?\s+\d{1,4}\s*(?:kali|x)\.?\s*$/i.test(String(q||''))){try{var u=plus(q);if(u)return u}catch(e){}}
+  var r=orig.apply(this,arguments);
+  if(r)return r;
+  try{return plus(q)}catch(e){return null}
+};
+LM.__plusUrai=plus;
+if(typeof LM.bantuan==='string'&&LM.bantuan.indexOf('resep')<0)
+  LM.bantuan+='\n\nTambahan:\n\n- laptop volume naik / volume turun / volume bisu\n- laptop kunci laptop\n- laptop tunggu 5 detik\n- laptop salin file laporan.docx dari desktop ke D\n- laptop buka youtube cari Kandas Adella\n- laptop ketik halo lalu tekan enter, ulangi 10 kali\n- laptop resep youtube lagu Kandas\n- laptop awasi jendela Windows Security klik Izinkan\n- laptop hentikan pengawas';
+}catch(e){try{console.warn('[1] Bahasa natural tambahan tidak aktif:',e)}catch(_){}}})();
+</script>
+
+<!-- ----- INTI FITUR 2-5: resep berparameter, simpan sebagai resep, pengawas. Disimpan di window.__xPlus supaya bisa dipakai panel dan bot ----- -->
+<script>
+(function(){try{
+if(window.__xPlus)return;
+var B=window.edhyxBridge,XT=window.XT;
+if(!B||typeof B.call!=='function'||typeof B.macro!=='function'||typeof B.sname!=='function'||!XT||typeof XT.laptop!=='function')return;
+var enc=encodeURIComponent,P=window.__xPlus={};
+function jx(t){try{return JSON.parse(t)}catch(e){return null}}
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function penuh(){try{var a=B.autoState();return !!(a&&a.on&&a.level==='penuh')}catch(e){return false}}
+function trim(s){return String(s).trim()}
+var omacro=B.macro; /* pembuat izin bawaan (satu izin per skrip) */
+
+/* ============ [2] RESEP BERPARAMETER ============ */
+/* Resep = skrip tersimpan skrip-NAMA.txt di C:\EdhyX. Parameter = {NAMA} di dalam skrip.
+   {NAMAURL} = isi parameter yang sudah dibuat aman untuk alamat web. Nama pada tombol keyboard ({ENTER}, {TAB}, {F4}, dst.) dan variabel
+   buatan skrip sendiri (set X ...) bukan parameter. */
+var SENDKEYS=/^(ENTER|TAB|ESC|ESCAPE|BACKSPACE|BS|BKSP|DELETE|DEL|INSERT|INS|HOME|END|PGUP|PGDN|UP|DOWN|LEFT|RIGHT|BREAK|CAPSLOCK|NUMLOCK|SCROLLLOCK|PRTSC|HELP|ADD|SUBTRACT|MULTIPLY|DIVIDE|F\d{1,2})$/;
+function params(text){
+  var def={},res=[],idx={},m,t=String(text||''),re=/\{([A-Za-z][A-Za-z0-9]*)\}/g;
+  t.split('\n').forEach(function(l){var s=/^\s*(?:set|tambah)\s+([A-Za-z][A-Za-z0-9]*)/i.exec(l);if(s)def[s[1].toLowerCase()]=1});
+  while((m=re.exec(t))){
+    var n=m[1],lo=n.toLowerCase();
+    if(lo==='ulangan'||lo==='waktu'||SENDKEYS.test(n.toUpperCase())||def[lo])continue;
+    var base=n,url=false;
+    if(n.length>3&&/url$/i.test(n)&&!def[lo.slice(0,-3)]){base=n.slice(0,-3);url=true}
+    var key=base.toLowerCase(),p=idx[key];
+    if(!p){p=idx[key]={nama:base.toUpperCase(),ejaan:{}};res.push(p)}
+    p.ejaan[n]=url?'url':'raw';
+  }
+  return res;
+}
+function bersihNilai(v){return String(v==null?'':v).replace(/[\r\n]+/g,' ').trim().slice(0,300)}
+function susun(text,vals){
+  var pre=[];
+  params(text).forEach(function(p){
+    var v=bersihNilai(vals[p.nama]);
+    Object.keys(p.ejaan).forEach(function(sp){
+      pre.push('set '+sp+' '+(p.ejaan[sp]==='url'?enc(v).replace(/%20/g,'+'):v));
+    });
+  });
+  return pre.length?pre.join('\n')+'\n'+text:text;
+}
+var BAWAAN={
+  youtube:{isi:'# resep bawaan: cari di YouTube. Isi {NAMA}, mis. lagu Kandas Adella\napp chrome https://www.youtube.com/results?search_query={NAMAURL}'},
+  google:{isi:'# resep bawaan: cari di Google. Isi {NAMA}\napp chrome https://www.google.com/search?q={NAMAURL}'},
+  maps:{isi:'# resep bawaan: cari tempat di Google Maps. Isi {NAMA}\napp chrome https://www.google.com/maps/search/{NAMAURL}'}
+};
+async function daftarResep(){
+  var out=[],seen={};P.errDaftar='';
+  try{
+    var j=jx(await B.call('/list'));
+    ((j&&j.files)||[]).forEach(function(f){
+      if(f.indexOf('skrip-')===0&&/\.txt$/i.test(f)){var n=f.slice(6,-4);out.push({nama:n,file:f});seen[n.toLowerCase()]=1}
+    });
+  }catch(e){P.errDaftar=String((e&&e.message)||e)}
+  Object.keys(BAWAAN).forEach(function(k){if(!seen[k])out.push({nama:k,bawaan:true})});
+  return out;
+}
+async function ambilResep(nama){
+  var key=B.sname(nama).slice(6,-4);if(!key)throw new Error('nama resep tidak valid (pakai huruf/angka/-)');
+  var lk=key.toLowerCase(),j=null,file=null;
+  try{j=jx(await B.call('/list'))}catch(e){if(!BAWAAN[lk])throw e}
+  if(j&&j.files)j.files.forEach(function(f){if(f.toLowerCase()==='skrip-'+lk+'.txt')file=f});
+  if(file)return {nama:key,isi:await B.call('/read?name='+enc(file)),file:file};
+  if(BAWAAN[lk])return {nama:lk,isi:BAWAAN[lk].isi,bawaan:true};
+  var ada=(j&&j.files?j.files.filter(function(f){return f.indexOf('skrip-')===0}).map(function(f){return f.slice(6,-4)}):[]).concat(Object.keys(BAWAAN));
+  throw new Error('Resep "'+nama+'" tidak ada. Resep yang tersedia: '+ada.join(', '));
+}
+/* "lagu Kandas" → {NAMA:'lagu Kandas'}; resep banyak parameter: "NAMA=a LAGU=b" */
+function nilaiDari(ps,rest){
+  rest=trim(rest||'');var v={};
+  if(!ps.length)return v;
+  var known={};ps.forEach(function(p){known[p.nama.toLowerCase()]=p.nama});
+  var re=/(?:^|\s)([A-Za-z][A-Za-z0-9]*)=/g,ms=[],m;
+  while((m=re.exec(rest)))ms.push({k:m[1],ks:m.index,vs:re.lastIndex});
+  if(ms.length&&ms[0].ks===0&&ms.every(function(x){return known[x.k.toLowerCase()]})){
+    ms.forEach(function(x,i){v[known[x.k.toLowerCase()]]=rest.slice(x.vs,i+1<ms.length?ms[i+1].ks:undefined).trim()});
+  }else v[ps[0].nama]=rest;
+  return v;
+}
+function hashT(s){var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return String(x)}
+function percayaDaftar(){var a=jx(ls('xbot_resep_trust')||'[]');return Array.isArray(a)?a:[]}
+/* jalur ketuk-di-panel: izin diingat per ISI RESEP (langkahnya), bukan per nilai parameter, supaya sekali ketuk jalan */
+async function jalankanPercaya(r,finalTeks,v){
+  var h=hashT(String(r.isi).replace(/\r/g,'').trim());
+  if(!penuh()&&percayaDaftar().indexOf(h)<0){
+    var steps=String(r.isi).split('\n').map(trim).filter(function(l){return l&&l[0]!=='#'});
+    var vs=Object.keys(v).map(function(k){return k+' = '+bersihNilai(v[k])}).join('\n');
+    if(!window.confirm('Resep "'+r.nama+'" akan berjalan SENDIRI di laptop (tanpa AI):\n\n'+steps.slice(0,25).join('\n')+(steps.length>25?'\n…':'')+(vs?'\n\nIsi: '+vs:'')+'\n\nIzinkan menjalankan?'))throw new Error('Ditolak oleh pengguna');
+    if(window.confirm('Ingat izin untuk resep ini? Isinya (parameter) boleh berganti, tetapi langkah-langkah resep harus tetap sama.')){
+      var a=percayaDaftar();a.push(h);lss('xbot_resep_trust',JSON.stringify(a.slice(-50)));
+    }
+  }
+  var j=jx(await B.call('/macro',{method:'POST',headers:{'Content-Type':'text/plain'},body:finalTeks}));
+  return j&&j.langkah;
+}
+async function jalankanResep(nama,rest,opsi){
+  var r=await ambilResep(nama),ps=params(r.isi),v=nilaiDari(ps,rest);
+  var kurang=ps.filter(function(p){return !bersihNilai(v[p.nama])});
+  if(kurang.length)throw new Error('Resep "'+r.nama+'" butuh isi untuk '+kurang.map(function(p){return '{'+p.nama+'}'}).join(', ')+'. Contoh: resep '+r.nama+' '+(ps.length>1?ps.map(function(p){return p.nama+'=...'}).join(' '):'isinya'));
+  var fin=susun(r.isi,v);
+  if(fin.length>30000)throw new Error('skrip terlalu panjang (maks 30000 karakter)');
+  var n=(opsi&&opsi.percaya)?await jalankanPercaya(r,fin,v):await omacro(fin,'resep '+r.nama);
+  return {n:n,resep:r,params:ps};
+}
+
+/* ============ [3] SIMPAN SEBAGAI RESEP ============ */
+var LAST=null,barEl=null,barTm=0;
+function jadikanParam(t,lit){
+  var ev=enc(lit),ep=ev.replace(/%20/g,'+'),n=0;
+  var out=String(t).split('\n').map(function(l){
+    if(/:\/\//.test(l)){
+      var l2=l.split(ep).join('{NAMAURL}').split(ev).join('{NAMAURL}');
+      if(l2!==l){n++;return l2}
+    }
+    if(l.indexOf(lit)>=0){n++;return l.split(lit).join('{NAMA}')}
+    return l;
+  });
+  if(!n)throw new Error('teks "'+lit+'" tidak ditemukan di skrip');
+  return out.join('\n');
+}
+async function simpanResep(nama,literal){
+  if(!LAST||!LAST.isi)throw new Error('belum ada skrip yang bisa disimpan (jalankan skrip dulu)');
+  var fn=B.sname(nama);if(fn==='skrip-.txt')throw new Error('nama resep tidak valid (pakai huruf/angka/-)');
+  var lit=trim(literal||''),teks=LAST.isi;
+  if(lit)teks=jadikanParam(teks,lit);
+  await B.call('/write?name='+enc(fn),{method:'POST',headers:{'Content-Type':'text/plain'},body:teks});
+  return {file:fn,nama:fn.slice(6,-4),param:!!lit};
+}
+function bar(){
+  if(barEl)return barEl;
+  var d=document.createElement('div');d.id='xlx-bar';
+  var s=document.createElement('span');s.style.cssText='flex:1 1 170px';
+  s.textContent='Skrip berjalan di laptop. Kalau hasilnya sudah benar, simpan supaya bisa diulang gratis tanpa AI.';
+  var b1=document.createElement('button');b1.type='button';b1.className='p';b1.textContent='💾 Simpan sebagai resep';
+  b1.onclick=async function(){try{await tanyaSimpan()}catch(e){window.alert('✗ '+((e&&e.message)||e))}};
+  var b2=document.createElement('button');b2.type='button';b2.textContent='✕';
+  b2.onclick=function(){d.style.display='none'};
+  d.appendChild(s);d.appendChild(b1);d.appendChild(b2);document.body.appendChild(d);
+  return barEl=d;
+}
+async function tanyaSimpan(){
+  if(!LAST)throw new Error('belum ada skrip');
+  var n=window.prompt('Nama resep (huruf/angka/-):','');
+  if(!n||!trim(n))return;
+  var lit=window.prompt('Bagian skrip yang berubah-ubah? Tulis teks PERSIS seperti di skrip (mis. Kandas Adella) supaya jadi parameter {NAMA}. Kosongkan bila tidak ada.','');
+  var r=await simpanResep(trim(n),lit);
+  bar().style.display='none';
+  window.alert('✓ Tersimpan sebagai resep "'+r.nama+'".\nJalankan lagi gratis: ketik "laptop resep '+r.nama+(r.param?' <isi>':'')+'" atau ketuk di panel 💻 → 🍳 Resep.');
+}
+function lacak(info){
+  if(!info||!info.isi)return;
+  LAST={isi:String(info.isi),nama:info.nama||'',t:Date.now()};
+  var d=bar();d.style.display='flex';clearTimeout(barTm);
+  barTm=setTimeout(function(){d.style.display='none'},45000);
+}
+/* skrip yang dijalankan dari panel (tab Skrip) ikut ditawari simpan; macro asli tetap dipanggil apa adanya */
+B.macro=async function(text,title){
+  var n=await omacro.apply(this,arguments);
+  try{if(!/^(resep|pengawas)/i.test(String(title||'')))lacak({isi:text,nama:title})}catch(e){}
+  return n;
+};
+
+/* ============ [4] PENGAWAS OTOMATIS ============ */
+function aturanValid(r){
+  r=r||{};
+  var raw=r.langkah!=null?r.langkah:r.l;if(Array.isArray(raw))raw=raw.join('\n');
+  var j=trim(r.jendela||r.j||''),lg=String(raw||'').replace(/\r/g,'').split('\n').map(trim).filter(function(x){return x&&x[0]!=='#'});
+  if(j.length<2||j.length>80||/[\r\n]/.test(j))throw new Error('judul jendela harus 2-80 huruf, satu baris');
+  if(!lg.length||lg.length>10||lg.some(function(x){return x.length>200}))throw new Error('langkah pengawas: 1-10 baris perintah skrip, maks 200 huruf per baris');
+  return {j:j,l:lg};
+}
+function bangunPengawas(rules,opt){
+  opt=opt||{};
+  var jeda=Math.max(1,Math.min(parseInt(opt.jeda,10)||2,30)),menit=Number(opt.menit)||0,sekali=opt.sekali!==false;
+  var L=['# pengawas otomatis EdhyX: cek jendela tiap '+jeda+' detik'+(menit>0?', selama '+menit+' menit':', sampai dihentikan')];
+  L.push(menit>0?'ulang '+Math.max(1,Math.round(menit*60/jeda)):'ulang selamanya');
+  rules.forEach(function(r){
+    L.push('jika jendela '+r.j);
+    r.l.forEach(function(s){L.push(/^abaikan\s/i.test(s)?s:'abaikan '+s)});
+    if(sekali)L.push('abaikan tunggusampai tidakjendela '+r.j+' batas 20');
+    L.push('akhir');
+  });
+  L.push('tunggu '+jeda);
+  L.push('akhir');
+  return L.join('\n');
+}
+async function mulaiPengawas(rules,opt){
+  rules=(rules||[]).map(aturanValid);
+  if(!rules.length)throw new Error('belum ada aturan pengawas');
+  var teks=bangunPengawas(rules,opt);
+  var n=await omacro(teks,'pengawas ('+rules.length+' aturan)');
+  return {n:n,teks:teks};
+}
+async function hentikanPengawas(){await B.call('/job/stop')}
+function aturanTersimpan(){var a=jx(ls('xbot_pengawas')||'[]');return Array.isArray(a)?a:[]}
+function simpanAturan(a){lss('xbot_pengawas',JSON.stringify(a.slice(0,20)))}
+
+/* ============ aksi baru untuk bot / pembaca kalimat ============ */
+async function aksiResep(a){
+  var nama=trim(a.nama||'');if(!nama)throw new Error('nama resep wajib (lihat aksi resep_daftar)');
+  var nilai=a.nilai!=null?a.nilai:(a.isi!=null?a.isi:'');
+  if(nilai&&typeof nilai==='object')nilai=Object.keys(nilai).map(function(k){return k+'='+nilai[k]}).join(' ');
+  var r=await jalankanResep(nama,String(nilai),{});
+  return {teks:'✓ resep "'+r.resep.nama+'" mulai berjalan di laptop ('+r.n+' langkah). Pantau di jendela hitam jembatan.'};
+}
+async function aksiResepDaftar(){
+  var l=await daftarResep(),out=[],i=0;
+  for(;i<l.length&&i<20;i++){
+    var r=l[i],txt='';
+    try{txt=r.bawaan?BAWAAN[r.nama].isi:await B.call('/read?name='+enc(r.file))}catch(e){}
+    var ps=params(txt);
+    out.push(r.nama+(r.bawaan?' (bawaan)':'')+(ps.length?'  isi: '+ps.map(function(p){return '{'+p.nama+'}'}).join(' '):''));
+  }
+  return {teks:out.length?out.join('\n'):'(belum ada resep)'};
+}
+async function aksiPengawas(a){
+  var r=await mulaiPengawas([{jendela:a.jendela,langkah:a.langkah}],{menit:Math.max(1,Math.min(Number(a.menit)||30,720)),jeda:a.jeda,sekali:a.sekali});
+  return {teks:'✓ pengawas aktif di laptop untuk jendela "'+trim(a.jendela)+'" ('+r.n+' langkah). Skrip lain antre sampai pengawas selesai; hentikan dengan aksi pengawas_stop atau tombol HENTIKAN SEMUA.'};
+}
+var oldL=XT.laptop;
+XT.laptop=async function(a){
+  a=a||{};var ak=String(a.aksi||'').toLowerCase();
+  if(ak==='resep')return await aksiResep(a);
+  if(ak==='resep_daftar')return await aksiResepDaftar();
+  if(ak==='pengawas')return await aksiPengawas(a);
+  if(ak==='pengawas_stop'){await hentikanPengawas();return {teks:'✓ diminta menghentikan tugas yang sedang berjalan (pengawas).'}}
+  var r=await oldL.apply(this,arguments);
+  try{if(ak==='skrip_jalan'&&a.isi)lacak({isi:a.isi,nama:'(dari bot)'})}catch(e){}
+  return r;
+};
+
+/* petunjuk untuk bot (hanya bila percakapan menyangkut laptop, sama seperti blok v7) */
+var MK8='[Resep & pengawas]';
+var SYS8='\n\n'+MK8+' Aksi laptop tambahan: resep {"nama":"youtube","nilai":"lagu Kandas"} menjalankan skrip tersimpan skrip-NAMA.txt dengan isi parameter {NAMA} (dan {NAMAURL} untuk bagian di dalam alamat web) tanpa AI; nilai berupa teks, atau "KUNCI=isi KUNCI2=isi" bila resep punya beberapa parameter. resep_daftar menampilkan resep yang ada (bawaan: youtube, google, maps). Bila ada resep yang cocok dengan permintaan pengguna, UTAMAKAN resep daripada menulis skrip baru. pengawas {"jendela":"Windows Security","langkah":"klikelemen Izinkan","menit":30} menjalankan skrip yang terus memeriksa kemunculan jendela lalu mengerjakan langkah (satu perintah skrip per baris); pengawas_stop menghentikannya; selama pengawas berjalan, skrip lain antre. Skrip baru yang berhasil bisa disimpan pengguna sebagai resep lewat tombol di aplikasi; kamu juga boleh menyimpannya sendiri dengan skrip_simpan, pakai {NAMA} untuk bagian yang berubah. Laptop otomatis mengirim laporan status dan tangkapan layar ke HP pengguna saat tugas selesai atau gagal, jadi pengguna tidak perlu menunggu di depan layar.';
+var pS8=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';
+  try{s=typeof pS8==='function'?(pS8.apply(this,arguments)||''):''}catch(e){s=''}
+  try{
+    var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK8)<0)s=String(s)+SYS8;
+  }catch(e){}
+  return s;
+};
+
+P.params=params;P.susun=susun;P.nilaiDari=nilaiDari;P.daftarResep=daftarResep;P.ambilResep=ambilResep;
+P.jalankanResep=jalankanResep;P.simpanResep=simpanResep;P.jadikanParam=jadikanParam;P.lacak=lacak;
+P.last=function(){return LAST};P.bawaan=BAWAAN;
+P.aturanValid=aturanValid;P.bangunPengawas=bangunPengawas;P.mulaiPengawas=mulaiPengawas;P.hentikanPengawas=hentikanPengawas;
+P.aturan=aturanTersimpan;P.simpanAturan=simpanAturan;
+}catch(e){try{console.warn('[2-4] Resep, simpan resep, dan pengawas tidak aktif:',e)}catch(_){}}})();
+</script>
+
+<style>
+#xlx-bar{position:fixed;left:8px;right:64px;bottom:140px;z-index:2147483004;display:none;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(18,18,20,.97);color:#ddd;border:1px solid #555;border-radius:12px;padding:8px 10px;font:12px/1.35 -apple-system,Segoe UI,sans-serif}
+#xlx-bar button{font:inherit;color:#fff;background:#2a2a30;border:1px solid #555;border-radius:9px;padding:6px 10px}
+#xlx-bar button.p{background:#3a5bd9;border-color:#3a5bd9}
+.xlx-card{border:1px solid #3a3d41;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.45}
+.xlx-card.er{border-color:#b3261e}
+.xlx-card small{display:block;opacity:.7;margin-top:2px}
+.xlx-card img{display:block;width:100%;max-height:220px;object-fit:contain;background:#000;border-radius:8px;margin-top:8px}
+</style>
+
+<!-- ----- [5] LAPORAN KE HP: laptop (halaman ?agent=1) memantau tugas bridge; saat selesai/gagal mengirim status + tangkapan layar kecil lewat relay ntfy (terenkripsi AES-GCM, kunci dari TOKEN, topik terpisah edhyxn-). HP menerimanya sebagai kartu di chat ----- -->
+<script>
+(function(){try{
+var B=window.edhyxBridge,P=window.__xPlus;
+if(!B||!P||P.lapor)return;
+var KEY='edhyx_bridge_token',RELAY='https://ntfy.sh/',CH=2000,MAXB=48000,MAXIMG=24000,te=new TextEncoder(),td=new TextDecoder();
+var IS_AGENT=/[?&]agent=1(&|$)/.test(location.search);
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function jx(t){try{return JSON.parse(t)}catch(e){return null}}
+function tok(){return ls(KEY)||''}
+function mode(){var v=ls('xbot_lapor');return v==='gagal'||v==='mati'?v:'semua'}
+function img(){return ls('xbot_lapor_img')!=='0'}
+function b64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+var KC={};
+async function keys(t){
+  if(KC[t])return KC[t];
+  var base=await crypto.subtle.importKey('raw',te.encode(t),'PBKDF2',false,['deriveKey']);
+  var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('edhyx-relay-v1'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  var h=hex(await crypto.subtle.digest('SHA-256',te.encode('topic:'+t))).slice(0,32);
+  return KC[t]={k:k,n:'edhyxn-'+h};
+}
+async function seal(K,u8){var iv=crypto.getRandomValues(new Uint8Array(12));var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},K.k,u8));var o=new Uint8Array(12+ct.length);o.set(iv,0);o.set(ct,12);return b64(o)}
+async function unseal(K,s){var u=unb64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},K.k,u.subarray(12)))}
+function Assembler(){this.m={}}
+Assembler.prototype.add=function(p){
+  var e=this.m[p.id]||(this.m[p.id]={n:p.n,parts:{},c:0});
+  if(!e.parts[p.i]){e.parts[p.i]=p.d;e.c++}
+  if(e.c<e.n)return null;
+  var bufs=[],len=0,i;for(i=0;i<e.n;i++){var u=unb64(e.parts[i]);bufs.push(u);len+=u.length}
+  var o=new Uint8Array(len),off=0;bufs.forEach(function(u){o.set(u,off);off+=u.length});
+  delete this.m[p.id];return {id:p.id,data:o};
+};
+async function kirim(K,id,obj){
+  var u8=te.encode(JSON.stringify(obj));if(u8.length>MAXB)throw new Error('laporan terlalu besar');
+  var n=Math.max(1,Math.ceil(u8.length/CH));
+  for(var i=0;i<n;i++){
+    var m=JSON.stringify({id:id,i:i,n:n,t:Date.now(),d:b64(u8.subarray(i*CH,(i+1)*CH))});
+    var r=await fetch(RELAY+K.n,{method:'POST',body:await seal(K,te.encode(m))});
+    if(!r.ok)throw new Error('Relay menolak ('+r.status+')');
+  }
+}
+var ST={sse:'-',terakhir:0,err:''};
+function logArr(){var a=jx(ls('xbot_lapor_log')||'[]');return Array.isArray(a)?a:[]}
+function logAdd(x){var a=logArr();a.push(x);lss('xbot_lapor_log',JSON.stringify(a.slice(-20)))}
+function kecilkan(url,maks){
+  return new Promise(function(ok){
+    var im=new Image();
+    im.onload=function(){
+      var ws=[480,400,320,260],qs=[.5,.42,.35],r=null;
+      for(var a=0;a<ws.length;a++){
+        var W=Math.min(ws[a],im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth),c=document.createElement('canvas');
+        c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
+        for(var b=0;b<qs.length;b++){r=c.toDataURL('image/jpeg',qs[b]);if(r.length<=maks)return ok(r)}
+      }
+      ok(null);
+    };
+    im.onerror=function(){ok(null)};im.src=url;
+  });
+}
+/* ---------- pengirim (hanya halaman laptop ?agent=1) ---------- */
+var started=false,was=false,lastSig='',lastImg=0,busy=false;
+async function kirimLaporan(info,paksa){
+  if(!paksa&&mode()==='mati')return;
+  if(!paksa&&mode()==='gagal'&&!info.gagal)return;
+  var t=tok();if(!t)return;
+  var K=await keys(t),rid=hex(crypto.getRandomValues(new Uint8Array(6)));
+  await kirim(K,rid,{v:1,k:'s',rid:rid,t:Date.now(),gagal:!!info.gagal,nama:String(info.nama||'').slice(0,80),status:String(info.status||'').slice(0,40),galat:String(info.galat||'').slice(0,300),antre:info.antre||0});
+  logAdd({t:Date.now(),gagal:!!info.gagal,nama:info.nama,status:info.status,galat:info.galat,arah:'kirim'});
+  if(img()&&(paksa||Date.now()-lastImg>15000)&&window.edhyxLayar){
+    lastImg=Date.now();
+    try{
+      var sc=await window.edhyxLayar.ambil({lebar:640,mutu:40}),d=await kecilkan(sc.url,MAXIMG);
+      if(d)await kirim(K,rid+'i',{v:1,k:'i',rid:rid,t:Date.now(),img:d});
+    }catch(e){ST.err='tangkapan layar: '+String((e&&e.message)||e)}
+  }
+}
+async function cek(){
+  if(busy||!tok())return;busy=true;
+  try{
+    var s=jx(await B.call('/job/status'));if(!s)return;
+    var tk=s.terakhir,sig=tk?JSON.stringify(tk):'';
+    if(!started){started=true;lastSig=sig;was=!!s.aktif;return}
+    if(s.aktif){was=true;return}
+    if(was||(sig&&sig!==lastSig)){
+      was=false;lastSig=sig;
+      if(tk){
+        var status=String(tk.status||''),galat=String(tk.galat||'');
+        var gagal=!!galat||/gagal|galat|error|henti|batal|stop|timeout|habis/i.test(status);
+        await kirimLaporan({nama:tk.nama,status:status,galat:galat,gagal:gagal,antre:s.antre||0});
+      }
+    }
+  }catch(e){ST.err=String((e&&e.message)||e)}
+  finally{busy=false}
+}
+if(IS_AGENT)setInterval(cek,3000);
+/* ---------- penerima (HP / halaman biasa) ---------- */
+var KK=null,es=null,asm=new Assembler(),cards={};
+function seenList(){var a=jx(ls('xbot_lapor_seen')||'[]');return Array.isArray(a)?a:[]}
+function seenAdd(x){var a=seenList();if(a.indexOf(x)<0){a.push(x);lss('xbot_lapor_seen',JSON.stringify(a.slice(-60)))}}
+function jam(t){var d=new Date(t||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function kartu(o){
+  var ms=document.getElementById('chat');if(!ms)return null;
+  var wl=document.getElementById('wl');if(wl)wl.remove();
+  var w=document.createElement('div');w.className='bm';
+  var bt=document.createElement('div');bt.className='bt';w.appendChild(bt);
+  var box=document.createElement('div');box.className='xlx-card'+(o.gagal?' er':'');bt.appendChild(box);
+  var h=document.createElement('b');h.textContent=(o.gagal?'❌ Laptop: tugas gagal':'✅ Laptop: tugas selesai');box.appendChild(h);
+  var s=document.createElement('small');s.textContent=[o.nama,o.status,jam(o.t)].filter(Boolean).join(' · ');box.appendChild(s);
+  if(o.galat){var g=document.createElement('small');g.textContent=o.galat;box.appendChild(g)}
+  ms.appendChild(w);try{ms.scrollTop=ms.scrollHeight}catch(e){}
+  return {img:function(url){
+    var im=document.createElement('img');im.alt='Layar laptop';im.src=url;
+    im.onclick=function(){im.style.maxHeight=im.style.maxHeight==='none'?'220px':'none'};
+    box.appendChild(im);try{ms.scrollTop=ms.scrollHeight}catch(e){}
+  }};
+}
+function kabari(o){
+  try{if(navigator.vibrate)navigator.vibrate(o.gagal?[120,60,120]:60)}catch(e){}
+  try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification((o.gagal?'❌ ':'✅ ')+'Laptop: '+(o.nama||'tugas'),{body:String(o.galat||o.status||'').slice(0,120)})}catch(e){}
+}
+function terima(o){
+  if(!o||o.v!==1||!o.rid||typeof o.rid!=='string')return;
+  if(Math.abs(Date.now()-(o.t||0))>1800000)return;
+  if(o.k==='s'){
+    if(seenList().indexOf(o.rid)>=0)return;
+    seenAdd(o.rid);ST.terakhir=Date.now();
+    cards[o.rid]=kartu(o);
+    logAdd({t:o.t,gagal:!!o.gagal,nama:o.nama,status:o.status,galat:o.galat,arah:'terima'});
+    kabari(o);
+  }else if(o.k==='i'&&typeof o.img==='string'&&o.img.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.img)){
+    if(seenList().indexOf(o.rid+'i')>=0)return;
+    seenAdd(o.rid+'i');
+    var c=cards[o.rid];
+    if(!c){if(seenList().indexOf(o.rid)>=0)return;c=cards[o.rid]=kartu({rid:o.rid,t:o.t,nama:'tangkapan layar',status:''})}
+    if(c)c.img(o.img);
+  }
+}
+function mulai(){
+  if(IS_AGENT||es||mode()==='mati')return;
+  var t=tok();if(!t)return;
+  keys(t).then(function(K){
+    if(es)return;KK=K;
+    es=new EventSource(RELAY+K.n+'/sse?since='+(Math.floor(Date.now()/1000)-1800));
+    es.addEventListener('open',function(){ST.sse='tersambung'});
+    es.addEventListener('error',function(){ST.sse='menyambung ulang…'});
+    es.addEventListener('message',function(ev){
+      (async function(){try{
+        var j=JSON.parse(ev.data);if(!j||!j.message)return;
+        var p=JSON.parse(td.decode(await unseal(KK,j.message)));
+        var r=asm.add(p);if(!r)return;
+        terima(JSON.parse(td.decode(r.data)));
+      }catch(e){}})();
+    });
+  }).catch(function(e){ST.err=String((e&&e.message)||e)});
+}
+setInterval(function(){
+  if(IS_AGENT)return;
+  if(mode()==='mati'){if(es){try{es.close()}catch(e){}es=null;ST.sse='mati'}return}
+  if(!es)mulai();
+},15000);
+mulai();
+P.lapor={
+  agent:IS_AGENT,mode:mode,img:img,log:logArr,
+  setMode:function(v){lss('xbot_lapor',v);if(!IS_AGENT)mulai()},
+  setImg:function(b){lss('xbot_lapor_img',b?'1':'0')},
+  status:function(){return (IS_AGENT?'Peran: LAPTOP (agen), mengirim laporan.':'Peran: HP/biasa, menerima laporan.')+'\nToken: '+(tok()?'ada':'BELUM ADA (isi dulu lewat Cek koneksi laptop)')+(IS_AGENT?'':'\nRelay: '+ST.sse)+'\nLaporan terakhir: '+(ST.terakhir?jam(ST.terakhir):'-')+(ST.err?'\nCatatan: '+ST.err:'')},
+  uji:async function(){
+    if(!IS_AGENT)throw new Error('uji kirim hanya dari halaman laptop (alamat berakhiran ?agent=1)');
+    if(!tok())throw new Error('token belum diisi');
+    await kirimLaporan({nama:'laporan uji',status:'selesai',gagal:false},true);
+  }
+};
+}catch(e){try{console.warn('[5] Laporan ke HP tidak aktif:',e)}catch(_){}}})();
+</script>
+
+<!-- ----- PANEL 💻: tab baru 🍳 Resep, 👁 Pengawas, 📲 Lapor (disisipkan ke panel lama tanpa mengubahnya) ----- -->
+<script>
+(function(){try{
+var P=window.__xPlus;
+if(!P||window.__xPlusPanel)return;window.__xPlusPanel=1;
+function el(tag,o,kids){var e=document.createElement(tag);if(o)for(var k in o){if(k==='text')e.textContent=o[k];else if(k==='style')e.style.cssText=o[k];else e[k]=o[k]}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+function msg(e){return String((e&&e.message)||e)}
+function mk(){var out=el('pre',{text:''});return {out:out,say:function(t,bad){out.className=bad?'er':'ok';out.textContent=t},run:async function(fn){try{await fn()}catch(e){out.className='er';out.textContent='✗ '+msg(e)}}}}
+function vResep(body){
+  var u=mk(),say=u.say,run=u.run;u.out.textContent='Ketuk resep untuk menjalankan. Tanpa AI/API.';
+  body.appendChild(el('small',{text:'Resep = skrip tersimpan yang bisa diberi isi. Bagian {NAMA} di skrip diisi dari kolom ini; {NAMAURL} = versi aman untuk alamat web.'}));
+  var inp=el('input',{placeholder:'Isi untuk {NAMA}, mis. lagu Kandas Adella'}),grid=el('div');
+  body.appendChild(inp);body.appendChild(grid);
+  async function muat(){
+    grid.textContent='…';var l=await P.daftarResep();grid.textContent='';
+    l.forEach(function(r){
+      grid.appendChild(el('button',{text:(r.bawaan?'⭐ ':'')+r.nama,onclick:function(){run(async function(){
+        var x=await P.jalankanResep(r.nama,inp.value,{percaya:true});
+        say('✓ resep "'+x.resep.nama+'" mulai berjalan ('+x.n+' langkah). Pantau di jendela hitam jembatan.');
+      })}}));
+    });
+    if(P.errDaftar)grid.appendChild(el('small',{text:'Resep tersimpan di laptop belum terbaca ('+P.errDaftar.slice(0,100)+'). Resep bawaan tetap bisa dipakai.',style:'display:block'}));
+  }
+  var L=P.last();
+  body.appendChild(el('b',{text:'Simpan skrip terakhir sebagai resep',style:'display:block;margin-top:10px'}));
+  body.appendChild(el('small',{text:L?('Skrip terakhir: '+(L.nama||'(tanpa nama)')+' · '+L.isi.split('\n').length+' baris'):'Belum ada skrip yang dijalankan sejak halaman dibuka.',style:'display:block'}));
+  var nm=el('input',{placeholder:'nama resep (huruf/angka/-)'}),lit=el('input',{placeholder:'(opsional) teks di skrip yang mau jadi {NAMA}'});
+  body.appendChild(nm);body.appendChild(lit);
+  body.appendChild(el('button',{text:'💾 Simpan resep',className:'on',onclick:function(){run(async function(){
+    if(!nm.value.trim())throw new Error('nama resep kosong');
+    var r=await P.simpanResep(nm.value.trim(),lit.value);
+    say('✓ resep "'+r.nama+'" tersimpan'+(r.param?' dengan parameter {NAMA}':'')+'.');muat();
+  })}}));
+  body.appendChild(u.out);run(muat);
+}
+function vAwas(body){
+  var u=mk(),say=u.say,run=u.run;u.out.textContent='Pengawas: skrip yang terus memeriksa kemunculan jendela.';
+  body.appendChild(el('small',{text:'Pengawas memakai jalur tugas bridge: skrip lain antre sampai pengawas selesai atau dihentikan.'}));
+  var rules=P.aturan(),list=el('div');
+  function paint(){
+    list.textContent='';
+    if(!rules.length)list.appendChild(el('small',{text:'(belum ada aturan)'}));
+    rules.forEach(function(r,i){list.appendChild(el('div',{className:'row'},[el('span',{text:'Jendela "'+r.j+'" → '+r.l.join(' ; ')}),el('button',{text:'✕',onclick:function(){rules.splice(i,1);P.simpanAturan(rules);paint()}})]))});
+  }
+  var jInp=el('input',{placeholder:'Judul jendela yang diawasi, mis. Windows Security'});
+  var lInp=el('textarea',{rows:3,placeholder:'Langkah saat jendela muncul, satu perintah skrip per baris. Mis. klikelemen Izinkan'});
+  function add(l){lInp.value=(lInp.value.trim()?lInp.value.trim()+'\n':'')+l}
+  body.appendChild(list);body.appendChild(jInp);body.appendChild(lInp);
+  body.appendChild(el('button',{text:'Klik tombol…',onclick:function(){var t=window.prompt('Nama tombol yang diklik (mis. Izinkan, OK):','');if(t&&t.trim())add('klikelemen '+t.trim())}}));
+  body.appendChild(el('button',{text:'Tutup jendela',onclick:function(){var j=jInp.value.trim();if(j.length<2)return say('✗ isi judul jendela dulu',true);add('tutup '+j)}}));
+  body.appendChild(el('button',{text:'Tekan Enter',onclick:function(){add('tombol {ENTER}')}}));
+  body.appendChild(el('button',{text:'+ Tambah aturan',className:'on',onclick:function(){try{rules.push(P.aturanValid({jendela:jInp.value,langkah:lInp.value}));P.simpanAturan(rules);jInp.value='';lInp.value='';paint()}catch(e){say('✗ '+msg(e),true)}}}));
+  var dur=el('select'),jd=el('select'),chk=el('input',{type:'checkbox',checked:true,style:'width:auto;margin-right:6px'});
+  [[15,'15 menit'],[60,'1 jam'],[240,'4 jam'],[720,'12 jam'],[0,'sampai dihentikan']].forEach(function(x){dur.appendChild(el('option',{text:'Durasi: '+x[1],value:x[0]}))});
+  [[2,'cek tiap 2 detik'],[5,'cek tiap 5 detik']].forEach(function(x){jd.appendChild(el('option',{text:x[1],value:x[0]}))});
+  body.appendChild(dur);body.appendChild(jd);
+  body.appendChild(el('label',{},[chk,document.createTextNode('sekali per kemunculan jendela')]));body.appendChild(el('br'));
+  body.appendChild(el('button',{text:'▶ Mulai mengawasi',className:'on',onclick:function(){run(async function(){var r=await P.mulaiPengawas(rules,{menit:+dur.value,jeda:+jd.value,sekali:chk.checked});say('✓ pengawas berjalan ('+r.n+' langkah).')})}}));
+  body.appendChild(el('button',{text:'⏹ Hentikan',onclick:function(){run(async function(){await P.hentikanPengawas();say('✓ diminta berhenti.')})}}));
+  body.appendChild(u.out);paint();
+}
+function vLapor(body){
+  var R=P.lapor,u=mk(),say=u.say,run=u.run;
+  if(!R){body.appendChild(el('small',{text:'Modul laporan tidak aktif.'}));return}
+  body.appendChild(el('small',{text:'Saat tugas di laptop selesai atau gagal, laptop mengirim status + tangkapan layar kecil ke chat di HP lewat relay terenkripsi. Halaman laptop harus terbuka dengan ?agent=1. Pengaturan ini per perangkat.'}));
+  var sel=el('select',{onchange:function(){R.setMode(sel.value);paint()}});
+  [['semua','Lapor semua tugas'],['gagal','Hanya yang gagal'],['mati','Mati']].forEach(function(x){var o=el('option',{text:x[1],value:x[0]});if(R.mode()===x[0])o.selected=true;sel.appendChild(o)});
+  var chk=el('input',{type:'checkbox',checked:R.img(),style:'width:auto;margin-right:6px',onchange:function(){R.setImg(chk.checked)}});
+  body.appendChild(sel);body.appendChild(el('label',{},[chk,document.createTextNode('sertakan tangkapan layar (dikirim oleh laptop)')]));body.appendChild(el('br'));
+  if(R.agent)body.appendChild(el('button',{text:'Kirim laporan uji',className:'on',onclick:function(){run(async function(){await R.uji();say('✓ laporan uji terkirim; cek di HP.')})}}));
+  var st=el('pre',{style:'font-size:12px'});body.appendChild(st);
+  function paint(){st.textContent=R.status()+'\n\nRiwayat:\n'+(R.log().slice(-8).reverse().map(function(l){var d=new Date(l.t||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+(l.arah==='kirim'?'↑':'↓')+' '+(l.gagal?'✗ ':'✓ ')+(l.nama||'')}).join('\n')||'(kosong)')}
+  paint();body.appendChild(el('button',{text:'Segarkan',onclick:paint}));body.appendChild(u.out);
+}
+var TABS=[['xresep','🍳 Resep',vResep],['xawas','👁 Pengawas',vAwas],['xlapor','📲 Lapor',vLapor]];
+function pasang(){
+  var panel=document.getElementById('xlp');if(!panel||panel.__xplus)return;
+  var tabs=panel.children[2],body=panel.children[3];
+  if(!tabs||!body||tabs.tagName!=='DIV'||body.tagName!=='DIV')return;
+  panel.__xplus=1;
+  function tambah(){
+    if(tabs.querySelector('[data-xplus]'))return;
+    TABS.forEach(function(x){
+      var b=el('button',{text:x[1],onclick:function(){
+        [].forEach.call(tabs.children,function(c){c.classList.remove('on')});b.classList.add('on');
+        body.textContent='';try{x[2](body)}catch(e){body.textContent='Gagal memuat: '+msg(e)}
+      }});
+      b.setAttribute('data-xplus',x[0]);tabs.appendChild(b);
+    });
+  }
+  new MutationObserver(tambah).observe(tabs,{childList:true});tambah();
+}
+pasang();
+}catch(e){try{console.warn('Tab panel tambahan tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN 5 FITUR ===== -->
+<!-- ===== TAMBAHAN: KENDALI MOUSE & BERKAS (klik teks, klik-atau-tutup, geser mouse, ganti/pindah file). Hanya MENAMBAH; butuh EdhyX-Bridge.ps1 yang baru. Hapus sampai AKHIR untuk membatalkan ===== -->
+<script>
+(function(){try{
+var LM=window.__LAPMODE;if(!LM||LM.__mouse)return;LM.__mouse=1;
+var BS='\\';
+var AKAR={documents:'Documents',dokumen:'Documents',desktop:'Desktop',downloads:'Downloads',download:'Downloads',unduhan:'Downloads',pictures:'Pictures',gambar:'Pictures',videos:'Videos',video:'Videos',music:'Music',musik:'Music',edhyx:'EdhyX'};
+function akar(s){s=String(s||'').trim().replace(/^(drive|disk|folder)\s+/i,'').replace(/[:\\\/]+$/,'');return AKAR[s.toLowerCase()]||(/^[a-z]$/i.test(s)?s.toUpperCase():null)}
+/* "laporan.docx", "laporan.docx di D", "D:\Kerja\a.txt" -> Root\path */
+function berkas(s,dasar){
+  s=String(s||'').trim();var m,root=null;
+  if((m=/^(.+?)\s+(?:di|dari)\s+(.+)$/i.exec(s))&&akar(m[2])){s=m[1];root=akar(m[2])}
+  s=s.replace(/^["']|["']$/g,'').replace(/\//g,BS);
+  if((m=/^([A-Za-z]):\\?(.*)$/.exec(s))){root=m[1].toUpperCase();s=m[2]}
+  else if(!root&&(m=/^([^\\]+)\\(.*)$/.exec(s))&&akar(m[1])){root=akar(m[1]);s=m[2]}
+  if(!s||s.indexOf('|')>=0||/(^|\\)\.\.(\\|$)/.test(s))return null;
+  return {root:root||dasar||'Documents',rel:s};
+}
+function jp(f){return f.root+BS+f.rel}
+function sat(t){
+  var m,a,b;t=String(t||'').trim();
+  if((m=/^klik\s+(?:tombol\s+)?(.+?)(?:\s+di\s+jendela\s+(.+?))?\s*,?\s+(?:kalau|jika|bila)\s+(?:tidak|nggak|gak|ga)\s+bisa(?:\s+(?:di\s*)?klik)?\s*,?\s+tutup\s*(paksa)?(?:\s+jendela(?:nya)?)?(?:\s+(.+?))?(\s+paksa)?$/i.exec(t))){
+    var j=(m[4]||m[2]||'').trim();if(j.length<2||/\|/.test(m[1]+j))return null;
+    return 'klikatautup '+m[1].trim()+'|'+j+(m[3]||m[5]?'|paksa':'');
+  }
+  if((m=/^tutup\s+paksa\s+(?:jendela\s+)?(.{2,})$/i.exec(t)))return 'tutuppaksa '+m[1];
+  if((m=/^(?:dobel|double)[\s-]*klik\s+(.+)$|^klik\s+(?:dua|2)\s*(?:kali|x)\s+(.+)$/i.exec(t))){a=m[1]||m[2];return (b=/^(\d+)[ ,]+(\d+)$/.exec(a))?'dobelklik '+b[1]+' '+b[2]:'dobelklikteks '+a}
+  if((m=/^klik\s+kanan\s+(.+)$/i.exec(t)))return (b=/^(\d+)[ ,]+(\d+)$/.exec(m[1]))?'klikkanan '+b[1]+' '+b[2]:'klikkananteks '+m[1];
+  if((m=/^klik\s+(?:tombol\s+|tulisan\s+|menu\s+)?(.+)$/i.exec(t)))return /^\d+[ ,]+\d+$/.test(m[1])?null:'klikpintar '+m[1];
+  if((m=/^(?:gerakkan|geser|pindahkan|arahkan)\s+(?:mouse|kursor)\s+(?:ke\s+)?(kiri|kanan|atas|bawah)(?:\s+(\d{1,4}))?$/i.exec(t))){
+    var n=+(m[2]||100),d={kiri:[-n,0],kanan:[n,0],atas:[0,-n],bawah:[0,n]}[m[1].toLowerCase()];return 'geser '+d[0]+' '+d[1];
+  }
+  if((m=/^(?:gerakkan|geser|pindahkan|arahkan)\s+(?:mouse|kursor)\s+ke\s+(.+)$/i.exec(t)))return (b=/^(\d+)[ ,]+(\d+)$/.exec(m[1]))?'pindah '+b[1]+' '+b[2]:'pindahteks '+m[1];
+  if((m=/^(?:gulir|scroll)\s+(?:ke\s+)?(atas|bawah)(?:\s+(\d{1,2}))?$/i.exec(t)))return 'gulir '+(m[1].toLowerCase()==='atas'?'-':'')+(m[2]||3);
+  if((m=/^(?:seret|drag|tarik)\s+(?:dari\s+)?(\d+)[ ,]+(\d+)\s+ke\s+(\d+)[ ,]+(\d+)$/i.exec(t)))return 'drag '+m.slice(1,5).join(' ');
+  if((m=/^(?:ganti|timpa|replace)\s+(?:file|berkas)\s+(.+?)\s+(?:dengan|pakai)\s+(?:(?:file|berkas)\s+)?(.+)$/i.exec(t))){
+    a=berkas(m[1]);b=a&&berkas(m[2],a.root);return b?'gantiberkas '+jp(b)+'|'+jp(a):null;
+  }
+  if((m=/^(?:pindahkan|pindah|move)\s+(?:file|berkas|folder)\s+(.+?)\s+ke\s+(.+)$/i.exec(t))){
+    a=berkas(m[1]);if(!a)return null;
+    var tj=m[2].trim(),d2=akar(tj)?{root:akar(tj),rel:''}:berkas(tj,a.root);if(!d2)return null;
+    var nm=a.rel.split(BS).pop();
+    if(!d2.rel)d2.rel=nm;else if(!/\.[A-Za-z0-9]{1,6}$/.test(d2.rel))d2.rel=d2.rel.replace(/\\+$/,'')+BS+nm;
+    return 'pindahberkas '+jp(a)+'|'+jp(d2);
+  }
+  return null;
+}
+function keBaris(a){
+  switch(a&&a.aksi){
+    case 'app':return 'app '+(/\s/.test(a.nama)?'"'+a.nama+'"':a.nama)+(a.url?' '+a.url:'');
+    case 'ketik':return /[\r\n]/.test(a.teks)?null:'ketik '+a.teks;
+    case 'skrip_jalan':return a.isi;
+    case 'fokus':case 'tutup':return a.aksi+' '+a.judul;
+  }
+  return null;
+}
+var lama=LM.urai;
+var VERB=/\s+(?:lalu|kemudian)\s+(?=(?:buka|jalankan|ketik|tekan|tutup|fokus|klik|dobel|double|tunggu|volume|kunci|salin|gerakkan|geser|pindahkan|pindah|arahkan|gulir|scroll|seret|drag|tarik|ganti|timpa|replace)\b)/i;
+function baru(q){
+  var t=String(q||'').trim().replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'').replace(/^tolong\s+/i,'').replace(/\s+(di|pada)\s+laptop$/i,'').trim(),m,n=0;
+  if((m=/^([\s\S]+?)\s*[,;]\s*ulang(?:i)?\s+(\d{1,4})\s*(?:kali|x)\.?$/i.exec(t))){t=m[1];n=+m[2]}
+  var kena=false,out=[],parts=t.split(VERB);
+  for(var i=0;i<parts.length;i++){
+    var l=sat(parts[i]);
+    if(l)kena=true;
+    else{var r=lama.call(LM,parts[i]);if(!r||r.length!==1)return null;l=keBaris(r[0]);if(l==null)return null}
+    out.push(l);
+  }
+  if(!kena||n===1||n>1000)return null;
+  if(n)out=['ulang '+n].concat(out,['akhir']);
+  return [{aksi:'skrip_jalan',isi:out.join('\n')}];
+}
+LM.urai=function(q){try{var r=baru(q);if(r)return r}catch(e){}return lama.apply(this,arguments)};
+var MK='[Mouse & berkas]';
+var SYS='\n\n'+MK+' Perintah skrip tambahan: klikatautup TEKS|JUDULJENDELA (klik TEKS di jendela itu; bila tidak bisa, jendela ditutup; tambah |paksa hanya bila pengguna jelas meminta) | dobelklikteks TEKS | klikkananteks TEKS | pindahteks TEKS | geser DX DY (gerak mouse relatif) | gantiberkas Root\\\\sumber|Root\\\\tujuan (menimpa tujuan; versi lama disimpan sebagai .lama-TANGGAL; hanya bila pengguna jelas meminta mengganti). Klik hanya yang diminta pengguna.';
+var ps=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof ps==='function'?(ps.apply(this,arguments)||''):''}catch(e){}
+  var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+  if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s+=SYS;
+  return s;
+};
+if(typeof LM.bantuan==='string')LM.bantuan+='\n\nMouse & berkas:\n\n- laptop klik Simpan\n- laptop dobel klik Chrome\n- laptop klik Izinkan di jendela Setup kalau tidak bisa tutup\n- laptop geser mouse kanan 200\n- laptop gulir bawah 5\n- laptop ganti file data.xlsx di desktop dengan data-baru.xlsx\n- laptop pindahkan file foto.jpg dari desktop ke D';
+}catch(e){try{console.warn('Kendali mouse & berkas tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN KENDALI MOUSE & BERKAS ===== -->
+<!-- ===== TAMBAHAN: UNDUH DI LAPTOP, TUNGGU, LALU KIRIM KE HP (memakai "Ambil file laptop" P2P yang sudah ada). Hapus sampai AKHIR untuk membatalkan ===== -->
+<script>
+(function(){try{
+var LM=window.__LAPMODE,B=window.edhyxBridge,XT=window.XT;
+if(!LM||!B||!XT||typeof XT.laptop!=='function'||window.__xUnduh)return;window.__xUnduh=1;
+var CFG={jeda:3000,batas:30*60000},jalan=null;
+function lama_(f){return /\.(crdownload|part|partial|tmp|download)$/i.test(f)||/^(unconfirmed|belum dikonfirmasi|~\$|\.)/i.test(f)||/^desktop\.ini$/i.test(f)}
+function berkas(l){var o={};l.forEach(function(x){if(!x.d)o[x.n]=x.s});return o}
+function tidur(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function kabar(t,buruk){
+  var ms=document.getElementById('chat');if(!ms)return {textContent:''};
+  var w=document.createElement('div');w.className='bm';var d=document.createElement('div');d.className='bt';d.textContent=t;
+  if(buruk)d.style.color='#ff6b6b';w.appendChild(d);ms.appendChild(w);try{ms.scrollTop=ms.scrollHeight}catch(e){}
+  return d;
+}
+async function pantau(awal,tugas){
+  var R=window.__xRtcApi,mulai=Date.now(),ukur={},gagal=0,st=kabar('⏳ Menunggu unduhan selesai di laptop… (biarkan aplikasi ini terbuka)');
+  while(!tugas.batal){
+    if(Date.now()-mulai>CFG.batas)throw new Error('30 menit belum ada file baru. Cek folder unduhan Chrome sama dengan folder yang dibagikan.');
+    await tidur(CFG.jeda);
+    var l;try{l=berkas(await R.ls(''));gagal=0}catch(e){if(++gagal>=5)throw e;continue}
+    var proses=Object.keys(l).filter(function(n){return !(n in awal)&&lama_(n)});
+    var baru=Object.keys(l).filter(function(n){return !(n in awal)&&!lama_(n)});
+    /* selesai = tidak ada file sementara, dan ukuran tidak berubah 3 kali cek */
+    var siap=null;
+    baru.forEach(function(n){var u=ukur[n];if(u&&u.s===l[n])u.k++;else ukur[n]={s:l[n],k:0};if(!siap&&!proses.length&&l[n]>0&&ukur[n].k>=2)siap=n});
+    if(siap){st.textContent='✓ Unduhan selesai: '+siap+'. Mengirim ke HP…';await R.pull(siap);return}
+    if(proses.length)st.textContent='⏳ Sedang diunduh di laptop… '+Math.round((Date.now()-mulai)/1000)+' detik';
+  }
+  st.textContent='Dibatalkan menunggu unduhan.';
+}
+async function unduh(a){
+  var R=window.__xRtcApi;if(!R)throw new Error('modul "Ambil file laptop" tidak aktif');
+  if(jalan)throw new Error('masih menunggu unduhan sebelumnya (ketik: laptop batal unduhan)');
+  var isi=null;
+  if(a.url){if(!/^https?:\/\/[^\s"|]+$/i.test(a.url))throw new Error('alamat harus diawali http:// atau https:// tanpa spasi');isi='app chrome '+a.url}
+  else if(a.klik)isi='klikpintar '+String(a.klik).replace(/[\r\n]+/g,' ');
+  var tugas=jalan={batal:false};
+  try{
+    var awal=berkas(await R.ls(''));          /* dicatat SEBELUM unduhan dimulai */
+    if(isi)await B.macro(isi,'unduh');
+    pantau(awal,tugas).catch(function(e){kabar('✗ '+((e&&e.message)||e),true)}).then(function(){if(jalan===tugas)jalan=null});
+  }catch(e){jalan=null;throw e}
+  return {teks:'✓ Siap. File baru di laptop akan dikirim otomatis ke chat ini.'};
+}
+var lamaT=XT.laptop;
+XT.laptop=async function(a){
+  var ak=String((a&&a.aksi)||'').toLowerCase();
+  if(ak==='unduh_kirim')return await unduh(a);
+  if(ak==='unduh_batal'){if(jalan){jalan.batal=true;jalan=null}return {teks:'✓ berhenti menunggu unduhan.'}}
+  return lamaT.apply(this,arguments);
+};
+var lamaU=LM.urai;
+LM.urai=function(q){
+  var t=String(q||'').trim().replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'').replace(/^tolong\s+/i,''),m;
+  if((m=/^(?:unduh|download)\s+(https?:\/\/\S+)(?:\s+(?:lalu|dan|kemudian)\s+kirim(?:kan)?.*)?$/i.exec(t)))return [{aksi:'unduh_kirim',url:m[1]}];
+  if((m=/^klik\s+(.+?)\s+(?:lalu|dan|kemudian)\s+kirim(?:kan)?\s+(?:hasil\s+)?(?:unduhan(?:nya)?|download(?:an)?(?:nya)?|file(?:nya)?)$/i.exec(t)))return [{aksi:'unduh_kirim',klik:m[1]}];
+  if(/^(?:tunggu|kirim(?:kan)?)\s+(?:hasil\s+)?(?:unduhan|download(?:an)?)(?:\s+baru)?$/i.test(t))return [{aksi:'unduh_kirim'}];
+  if(/^(?:batal(?:kan)?|stop)\s+(?:unduhan|download)$/i.test(t))return [{aksi:'unduh_batal'}];
+  return lamaU.apply(this,arguments);
+};
+var MK='[Unduh & kirim]';
+var ps=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof ps==='function'?(ps.apply(this,arguments)||''):''}catch(e){}
+  var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+  if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s+='\n\n'+MK+' Aksi unduh_kirim {"url":"https://..."} mengunduh di laptop, menunggu selesai, lalu mengirim filenya ke chat pengguna secara otomatis (atau {"klik":"Download"} untuk mengklik tombol unduh di halaman yang sedang terbuka). unduh_batal menghentikan menunggu. Setelah memanggilnya, jangan panggil kirim_file.';
+  return s;
+};
+if(typeof LM.bantuan==='string')LM.bantuan+='\n\nUnduh & kirim:\n\n- laptop unduh https://alamat/file.pdf\n- laptop klik Download lalu kirim hasil unduhan\n- laptop tunggu unduhan\n- laptop batal unduhan';
+window.__xUnduhCfg=CFG;
+}catch(e){try{console.warn('Unduh & kirim tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN UNDUH & KIRIM ===== -->
+
+
 </body>
 </html>
