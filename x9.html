@@ -1462,8 +1462,8 @@ async function send(){
   const needV=DOC.hasImg(cur); if(needV)chain=chain.filter(DOC.isVision);
   try{
     if(needV&&!chain.length)throw new Error('Untuk membaca gambar/video, isi API key Gemini atau OpenRouter di menu → Pengaturan API (mode Manual/Groq tidak bisa membaca gambar).');
-    const LM=window.__LAPMODE, lmode=(LM&&/\blaptop\b/i.test(q))?LM.get():'api';
-    const lok=lmode!=='api'?LM.urai(q):null; var tanpaJudul=lmode!=='api';
+    const LM=window.__LAPMODE, skr=(LM&&window.__LAP)?LM.skrip(q):null, lmode=(LM&&/\blaptop\b/i.test(q))?LM.get():'api';
+    const lok=skr?[skr]:lmode!=='api'?LM.urai(q):null; var tanpaJudul=!!skr||lmode!=='api';
     if(lok||lmode==='tanpa'){ // [LAPTOP] dikerjakan aplikasi sendiri, tanpa memanggil AI
       if(!lok){ui.text(LM.bantuan);await idle()}
       else{
@@ -5540,7 +5540,16 @@ function urai(q){
   for(var i=0;i<parts.length;i++){var c=satu(parts[i]);if(!c)return null;out.push(c)}
   return out.length?out:null;
 }
-window.__LAPMODE={get:get,set:set,urai:urai,
+/* pesan yang SELURUHNYA berupa skrip (minimal 3 baris) langsung dijalankan tanpa AI */
+var CMD=/^(app|buka|tunggu|ketik|ketikmanusia|ketikberkas|tombol|klik|klikkanan|dobelklik|pindah|gulir|ulang|akhir|selama|jika|lain|coba|abaikan|keluar|selesai|set|tambah|catat|tunggusampai|fokus|maksimal|minimal|pulihkan|tutup|salin|tempel|drag|klikelemen|layar|bacalayar)(\s|$)/i;
+function skrip(q){
+  var t=String(q||'').replace(/\r/g,'').trim().replace(/^```\w*\n/,'').replace(/\n```$/,'');
+  var L=t.split('\n').map(function(x){return x.trim()}).filter(function(x){return x&&x.charAt(0)!=='#'});
+  if(L.length<3||!L.every(function(x){return CMD.test(x)}))return null;
+  if(!L.some(function(x){return /^(abaikan\s+)?(app|klik|klikelemen|tombol|ketik|tunggusampai)\s/i.test(x)}))return null;
+  return {aksi:'skrip_jalan',isi:t};
+}
+window.__LAPMODE={get:get,set:set,urai:urai,skrip:skrip,
   bantuan:'Mode **tanpa API** aktif, dan perintah itu belum saya pahami. Contoh:\n\n- laptop buka notepad lalu ketik halo\n- laptop lihat layar\n- laptop daftar jendela\n- laptop daftar file\n- laptop buka https://google.com\n- laptop tekan ctrl+s\n- laptop tutup Notepad\n- laptop klik 500 300\n\nUntuk perintah bebas, ganti ke mode hemat atau penuh di Pengaturan API.'};
 var prev=window.galeriSysFor;
 window.galeriSysFor=function(b){
