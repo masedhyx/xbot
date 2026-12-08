@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script>/* alamat relay HP<->laptop; kosong = ntfy.sh */
+try{var u=(localStorage.getItem('edhyx_relay')||'https://edhyx-relay.edhymaster70.workers.dev').trim().replace(/\/+$/,'');if(/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(u))window.__xRelay=u+'/'}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#020200">
@@ -4026,7 +4028,7 @@ window.XLIVE={halus:{on:halusOn,off:()=>{try{localStorage.setItem(K_HALUS,'0')}c
    Di laptop, buka halaman ini dengan ?agent=1 supaya meneruskan permintaan dari HP ke jembatan. */
 (function(){
   if(!window.XT) return;
-  var KEY='edhyx_bridge_token', BASE='http://127.0.0.1:8787', RELAY='https://ntfy.sh/', enc=encodeURIComponent;
+  var KEY='edhyx_bridge_token', BASE='http://127.0.0.1:8787', RELAY=window.__xRelay||'https://ntfy.sh/', enc=encodeURIComponent;
   var CH=2000, MAXB=48000, te=new TextEncoder(), td=new TextDecoder();
   var IS_AGENT=/[?&]agent=1(&|$)/.test(location.search);
   function tok(){ try{ return localStorage.getItem(KEY)||'' }catch(e){ return '' } }
@@ -5001,7 +5003,7 @@ window.galeriSysFor=function(b){
 <script>
 (function(){try{
 if(window.__xRtc)return;window.__xRtc=1;
-var KEY='edhyx_bridge_token',RELAY='https://ntfy.sh/',enc=encodeURIComponent,te=new TextEncoder(),td=new TextDecoder();
+var KEY='edhyx_bridge_token',RELAY=window.__xRelay||'https://ntfy.sh/',enc=encodeURIComponent,te=new TextEncoder(),td=new TextDecoder();
 var IS_AGENT=/[?&]agent=1(&|$)/.test(location.search);
 var CH=1400,PCK=16384,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)),MAXMEM=(IOS?300:800)*1024*1024;
 function $(i){return document.getElementById(i)}
@@ -6069,14 +6071,14 @@ P.aturan=aturanTersimpan;P.simpanAturan=simpanAturan;
 (function(){try{
 var B=window.edhyxBridge,P=window.__xPlus;
 if(!B||!P||P.lapor)return;
-var KEY='edhyx_bridge_token',RELAY='https://ntfy.sh/',CH=2000,MAXB=48000,MAXIMG=24000,te=new TextEncoder(),td=new TextDecoder();
+var KEY='edhyx_bridge_token',RELAY=window.__xRelay||'https://ntfy.sh/',CH=2000,MAXB=48000,MAXIMG=24000,te=new TextEncoder(),td=new TextDecoder();
 var IS_AGENT=/[?&]agent=1(&|$)/.test(location.search);
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function jx(t){try{return JSON.parse(t)}catch(e){return null}}
 function tok(){return ls(KEY)||''}
-function mode(){var v=ls('xbot_lapor');return v==='gagal'||v==='mati'?v:'semua'}
-function img(){return ls('xbot_lapor_img')!=='0'}
+function mode(){var v=ls('xbot_lapor');return v==='semua'||v==='mati'?v:'gagal'}
+function img(){return ls('xbot_lapor_img')==='1'}
 function b64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
@@ -6497,6 +6499,37 @@ window.__xUnduhCfg=CFG;
 }catch(e){try{console.warn('Unduh & kirim tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR TAMBAHAN UNDUH & KIRIM ===== -->
+<!-- ===== TAMBAHAN: ALAMAT RELAY SENDIRI di Pengaturan (isi SAMA di HP dan di laptop) ===== -->
+<script>
+(function(){try{
+function pasang(){
+  var sb=document.getElementById('setBody');if(!sb||sb.querySelector('#xrelay'))return;
+  var d=document.createElement('div');d.id='xrelay';d.style.cssText='margin:14px 0;padding:12px;border:1px solid #3a3d41;border-radius:14px';
+  var h=document.createElement('b');h.textContent='Relay HP ke laptop';
+  var i=document.createElement('input');i.type='url';i.placeholder='https://edhyx-relay.NAMAMU.workers.dev';
+  i.style.cssText='display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid #3a3d41;border-radius:10px;background:none;color:inherit;font:inherit;font-size:16px';
+  try{i.value=localStorage.getItem('edhyx_relay')||''}catch(e){}
+  var b=document.createElement('button');b.type='button';b.textContent='Tes & simpan';
+  b.style.cssText='padding:8px 14px;border:1px solid #3a3d41;border-radius:10px;background:none;color:inherit;font:inherit';
+  var n=document.createElement('small');n.style.cssText='display:block;margin-top:6px;opacity:.75';
+  n.textContent=(window.__xRelay?'Sekarang: relay sendiri ('+window.__xRelay.replace(/\/$/,'')+').':'Sekarang: ntfy.sh (gratis, jatah harian).')+' Sudah terisi otomatis di HP dan laptop. Isi alamat lain hanya jika ingin mengganti.';
+  b.onclick=async function(){
+    var u=i.value.trim().replace(/\/+$/,'');
+    try{
+      if(u){
+        if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(u))throw new Error('alamat harus https://... tanpa tambahan di belakang');
+        var j=await (await fetch(u+'/')).json();if(j.relay!=='edhyx')throw new Error('alamat ini bukan relay EdhyX');
+        localStorage.setItem('edhyx_relay',u);
+      }else localStorage.removeItem('edhyx_relay');
+      n.textContent='Tersimpan, memuat ulang…';setTimeout(function(){location.reload()},600);
+    }catch(e){n.textContent='✗ Gagal: '+((e&&e.message)||e)}
+  };
+  d.appendChild(h);d.appendChild(i);d.appendChild(b);d.appendChild(n);sb.prepend(d);
+}
+var sb=document.getElementById('setBody');if(sb){new MutationObserver(pasang).observe(sb,{childList:true});pasang()}
+}catch(e){console.warn('Pengaturan relay tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN ALAMAT RELAY ===== -->
 
 
 </body>
