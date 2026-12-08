@@ -5618,8 +5618,8 @@ window.galeriSysFor=function(b){
 var LM=window.__LAPMODE;
 if(LM&&typeof LM.skrip==='function'&&!LM.__baru7){
   var orig=LM.skrip;
-  var CMD2=/^(app|buka|tunggu|ketik|ketikmanusia|ketikberkas|tombol|klik|klikkanan|dobelklik|pindah|gulir|ulang|akhir|selama|jika|lain|coba|abaikan|keluar|selesai|set|tambah|catat|tunggusampai|fokus|maksimal|minimal|pulihkan|tutup|salin|tempel|drag|klikelemen|layar|bacalayar|klikpintar|cekurl|ocr|jendela|tutuppaksa|volume|kunci|tidur|restart|matikan|batalmati|jalankan|hapus|buatfolder|salinberkas|pindahberkas|matikanproses)(\s|$)/i;
-  var PICU=/^(abaikan\s+)?(klikpintar|jalankan|buatfolder|salinberkas|pindahberkas|matikanproses|volume|cekurl)\s/i;
+  var CMD2=/^(app|buka|tunggu|ketik|ketikmanusia|ketikberkas|tombol|klik|klikkanan|dobelklik|pindah|gulir|ulang|akhir|selama|jika|lain|coba|abaikan|keluar|selesai|set|tambah|catat|tunggusampai|fokus|maksimal|minimal|pulihkan|tutup|salin|tempel|drag|klikelemen|layar|bacalayar|klikpintar|cekurl|ocr|jendela|tutuppaksa|volume|kunci|tidur|restart|matikan|batalmati|jalankan|hapus|buatfolder|salinberkas|pindahberkas|matikanproses|klikatautup|dobelklikteks|klikkananteks|pindahteks|geser|gantiberkas)(\s|$)/i;
+  var PICU=/^(abaikan\s+)?(klikpintar|klikatautup|dobelklikteks|klikkananteks|pindahteks|geser|gantiberkas|jalankan|buatfolder|salinberkas|pindahberkas|matikanproses|volume|cekurl)\s/i;
   LM.skrip=function(q){
     var r=orig.apply(this,arguments);
     if(r)return r;
