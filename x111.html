@@ -9574,10 +9574,10 @@ function ultra(au){
   try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:au?false:{facingMode:'user'}})}catch(e){done('Izin kamera/mikrofon ditolak atau tidak tersedia.');return}
   const vd=o.querySelector('video');if(vd){vd.srcObject=ms;vd.play().catch(()=>{})}
   try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume()}catch(e){done('Audio tidak didukung browser ini.');return}
-  let fmt=0,ok=false;function open(){try{ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key))}catch(e){done('Tidak bisa membuka koneksi.');return}
+  let fmt=0,ok=false,vi=0,e1='';const VS=['v1alpha','v1beta'];function open(){try{ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1'+(vi===0?'alpha':'beta')+'.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key))}catch(e){done('Tidak bisa membuka koneksi.');return}
   ws.onopen=()=>{const su={model:'models/'+model,systemInstruction:{parts:[{text:au?'Kamu sedang menelepon pengguna dalam bahasa Indonesia. Bicara santai dan singkat seperti telepon biasa. Berhenti bicara saat pengguna memotong.':'Kamu asisten video call berbahasa Indonesia. Jawab singkat dan santai. Kamu bisa melihat kamera pengguna.'}]}};if(fmt===0)su.generationConfig={responseModalities:['AUDIO']};else su.responseModalities=['AUDIO'];ws.send(JSON.stringify({setup:su}))};
   ws.onerror=()=>{};
-  ws.onclose=e=>{if(alive&&!ok&&fmt===0){fmt=1;setTimeout(()=>{if(alive)open()},150);return}done(alive?'Koneksi terputus (kode '+e.code+(e.reason?': '+String(e.reason).slice(0,200):'')+'). Cek API key dan nama model "'+model+'".':'')};
+  ws.onclose=e=>{const er='(kode '+e.code+(e.reason?': '+String(e.reason).slice(0,200):'')+')';if(alive&&!ok){if(!e1)e1=er;if(vi<VS.length-1){vi++;setTimeout(()=>{if(alive)open()},150);return}if(fmt===0){fmt=1;vi=1;setTimeout(()=>{if(alive)open()},150);return}done('Koneksi terputus '+e1+'. Cek API key dan nama model "'+model+'".');return}done(alive?'Koneksi terputus '+er+'.':'')};
   ws.onmessage=async e=>{let d;try{d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
    if(d.setupComplete){ok=true;st('Terhubung. Bicara saja.');start();return}
    const sc=d.serverContent;if(!sc)return;
@@ -16858,7 +16858,7 @@ try{const bl=new Blob(['setInterval(function(){postMessage(1)},1000)'],{type:'te
 if(!tw)setInterval(tick,1000);
 
 /* ============================ TELEPON OTOMATIS ============================ */
-const WSURL='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+const WSURL='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=',WSV=['v1alpha','v1beta'];
 /* urutan percobaan: dari paling lengkap ke paling sederhana, kalau model/server menolak salah satu bagian */
 const ATTEMPTS=[{lv:0,tx:'rt'},{lv:1,tx:'rt'},{lv:2,tx:'rt'},{lv:2,tx:'cc'},{lv:3,tx:'cc'}];
 const TOOLS=[{functionDeclarations:[
@@ -16966,7 +16966,7 @@ function buildSetup(){
 function connect(){
  if(!C||!C.alive)return;
  let ws;
- try{ws=new WebSocket(WSURL+encodeURIComponent(C.keys[C.keyIdx]))}catch(e){endCall('Tidak bisa membuka koneksi.');return}
+ if(C.ver==null){C.ver=Math.min(WSV.length-1,Math.max(0,+LS('xbot_ws_ver','0')||0))}try{ws=new WebSocket(WSURL.replace('.v1beta.','.'+WSV[C.ver]+'.')+encodeURIComponent(C.keys[C.keyIdx]))}catch(e){endCall('Tidak bisa membuka koneksi.');return}
  C.ws=ws;C.gotSetup=false;
  ws.onopen=()=>{if(C&&C.ws===ws){try{ws.send(JSON.stringify({setup:buildSetup()}))}catch(e){}}};
  ws.onmessage=e=>{if(!C||C.ws!==ws)return;C.q=C.q.then(async()=>{let d;try{d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}if(C&&C.ws===ws&&C.alive)onMsg(d)})};
@@ -16980,6 +16980,7 @@ function onClose(ev,ws){
  if(!C.gotSetup){
   if(/key|quota|permission|exhaust|429|403|billing/i.test(why)&&C.keyIdx<C.keys.length-1){C.keyIdx++;setTimeout(connect,150);return}
   if(C.attempt<ATTEMPTS.length-1){C.attempt++;setTimeout(connect,150);return}
+  if((C.ver||0)<WSV.length-1){C.ver=(C.ver||0)+1;C.attempt=0;setTimeout(connect,150);return}
   endCall('Koneksi gagal (kode '+ev.code+(why?': '+why.slice(0,160):'')+'). Cek API key Gemini dan model "'+liveModel()+'" di Pengaturan.');return;
  }
  if(C.openingAt&&!C.healthy&&Date.now()-C.openingAt<5000&&C.attempt<ATTEMPTS.length-1){C.attempt++;restartFresh();return}
@@ -16996,7 +16997,7 @@ function sendText(t){
  return sendRaw(A.tx==='cc'?{clientContent:{turns:[{role:'user',parts:[{text:t}]}],turnComplete:true}}:{realtimeInput:{text:t}});
 }
 function onSetup(){
- C.gotSetup=true;
+ C.gotSetup=true;try{localStorage.setItem('xbot_ws_ver',String(C.ver||0))}catch(e){}
  if(!C.t0){C.t0=Date.now();startMic();C.ui.o.classList.add('live');startLoop()}
  if(!C.opened){
   C.opened=true;
