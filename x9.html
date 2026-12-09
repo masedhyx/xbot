@@ -6532,5 +6532,53 @@ var sb=document.getElementById('setBody');if(sb){new MutationObserver(pasang).ob
 <!-- ===== AKHIR TAMBAHAN ALAMAT RELAY ===== -->
 
 
+<!-- ===== TAMBAHAN: PERBAIKAN & OTOMASI LAPTOP (diagnosa/perbaiki software, tugas berulang, langkah-demi-langkah dengan cek hasil). Hanya MENAMBAH: kode lama tidak diubah. Berisi (1) petunjuk tambahan untuk AI, (2) perintah "laptop diagnosa", (3) contoh di teks bantuan. Dibungkus try/catch; hapus dari komentar ini sampai AKHIR TAMBAHAN PERBAIKAN untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xFixer)return;window.__xFixer=1;
+var MK='[Perbaikan & Otomasi]';
+var BS='\\\\';
+var SYS='\n\n'+MK+' Tiga cara kerja untuk laptop pengguna.\n'
++'1) PERBAIKI MASALAH SOFTWARE (aplikasi hang, setelan salah, berkas salah tempat, berkas sementara menumpuk, error di layar): '
++'a. Pahami gejala dulu; tanya satu hal bila belum jelas. '
++'b. Kumpulkan fakta tanpa mengubah apa pun: aksi jendela (apa yang terbuka), layar atau bacalayar atau ocr (isi error), daftar atau folder (berkas), cekurl (internet atau situs). Untuk diagnosa lebih dalam, tulis berkas .bat berisi perintah BACA-SAJA (mis. ipconfig /all, tasklist, systeminfo, dir) yang hasilnya dialihkan ke berkas di EdhyX, jalankan dengan jalankan EdhyX'+BS+BS+'diag.bat, lalu baca hasilnya dengan aksi baca. Bila alat menolak, katakan apa adanya. '
++'c. Sebutkan dugaan penyebab dan rencana singkat ke pengguna sebelum bertindak. '
++'d. Mulai dari langkah paling ringan dan bisa dibatalkan: tutup jendela biasa, buka ulang aplikasi, ganti setelan lewat klik; matikanproses atau tutuppaksa hanya bila cara ringan gagal. '
++'e. Bersih-bersih: tampilkan dulu DAFTAR berkas yang akan dihapus (hanya di Downloads, Desktop, atau folder yang pengguna sebut), minta persetujuan, lalu pakai hapus (masuk Recycle Bin). Jangan sentuh folder sistem, Program Files, atau registry. '
++'f. Sebelum menimpa atau mengubah berkas penting, salin cadangannya dengan salinberkas. '
++'g. Setelah bertindak, VERIFIKASI (layar, bacalayar, jendela) bahwa masalah benar-benar hilang. Jangan bilang beres sebelum terbukti.\n'
++'2) TUGAS BERULANG (mengetik, mengklik, memindahkan berkas, mengunduh, memantau jendela): tulis SATU skrip lengkap dengan ulang N, selama KONDISI, tunggusampai ... batas DETIK, dan coba N; selalu beri batas supaya tidak berjalan tanpa akhir. Simpan dengan skrip_simpan bila akan dipakai lagi. Untuk memantau jendela pakai pengawas (hentikan dengan pengawas_stop). Pindah atau salin banyak berkas dengan pindahberkas dan salinberkas, unduh dengan unduh_kirim.\n'
++'3) LANGKAH DEMI LANGKAH DENGAN CEK HASIL: kerjakan satu langkah kecil, lihat hasilnya (layar, bacalayar, jendela, ocr), bandingkan dengan yang diharapkan, lalu lanjut atau perbaiki. Bila gagal, ganti cara: klikelemen, lalu klikpintar, lalu pintasan keyboard, lalu koordinat. Maksimal 3 percobaan per langkah; sesudah itu BERHENTI, laporkan apa yang terjadi, dan tanya pengguna. Bila hasil alat tidak dikirim kembali kepadamu (mode hemat atau tanpa API), masukkan pengecekan ke dalam skrip (jika, tunggusampai, coba) dan laporkan keterbatasan itu.\n'
++'Aturan keselamatan: restart, matikan, tidur, hapus, ubah setelan sistem, dan menjalankan program HANYA bila pengguna jelas memintanya atau menyetujui rencanamu. Jangan menebak. Berhenti seketika bila pengguna menolak atau menekan HENTIKAN SEMUA. Di luar kemampuan lewat jembatan ini: kerusakan perangkat keras (baterai, SSD, layar, kipas), laptop yang mati atau tidak bisa booting, dan tindakan yang butuh hak administrator yang tidak diberikan; katakan terus terang bila masalahnya di sana.';
+
+var pS=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';
+  try{s=typeof pS==='function'?(pS.apply(this,arguments)||''):''}catch(e){s=''}
+  try{
+    var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS;
+  }catch(e){}
+  return s;
+};
+
+/* perintah tanpa API: "laptop diagnosa" = daftar jendela + lihat layar (hanya membaca, tidak mengubah apa pun) */
+var LM=window.__LAPMODE;
+if(LM&&typeof LM.urai==='function'&&!LM.__fixer){
+  var lama=LM.urai;
+  LM.urai=function(q){
+    try{
+      var t=String(q||'').trim().replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'').replace(/^tolong\s+/i,'').replace(/[.!]+$/,'');
+      if(/^(diagnosa|periksa|cek kondisi|cek masalah)(\s+laptop)?$/i.test(t))return [{aksi:'jendela'},{aksi:'layar',__lokal:true}];
+    }catch(e){}
+    return lama.apply(this,arguments);
+  };
+  if(typeof LM.bantuan==='string')LM.bantuan+='\n\nPerbaikan:\n\n- laptop diagnosa (daftar jendela + lihat layar)\n- laptop Chrome hang, tolong perbaiki (perlu mode hemat atau penuh)\n- laptop bersihkan file lama di Downloads (AI menampilkan daftar dulu)';
+  LM.__fixer=1;
+}
+}catch(e){try{console.warn('Perbaikan & Otomasi tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN PERBAIKAN & OTOMASI ===== -->
+
 </body>
 </html>
