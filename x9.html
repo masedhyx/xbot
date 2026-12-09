@@ -6580,5 +6580,357 @@ if(LM&&typeof LM.urai==='function'&&!LM.__fixer){
 </script>
 <!-- ===== AKHIR TAMBAHAN PERBAIKAN & OTOMASI ===== -->
 
+<!-- ===== TAMBAHAN: KEJUJURAN, DETEKSI DIALOG, MENUTUP, MENGETIK PANJANG. Hanya MENAMBAH petunjuk untuk AI; kode lama tidak diubah. Hapus dari komentar ini sampai AKHIR TAMBAHAN KEJUJURAN untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xJujur)return;window.__xJujur=1;
+var MK='[Kejujuran & Penutupan]',BS='\\\\';
+var SYS='\n\n'+MK+' ATURAN WAJIB untuk laptop pengguna.\n'
++'1) Tanda skrip jalan atau selesai hanya berarti perintah dikirim dan dijalankan, BUKAN bukti hasilnya. Teks catat tidak kembali kepadamu, dan skrip yang hanya mengetik teks tidak menjalankan pengecekan apa pun.\n'
++'2) Jangan menyimpulkan "tidak ada masalah" atau "tidak ada error" kecuali pada giliran ini kamu sudah punya bukti: daftar judul dari aksi jendela dan isi layar dari aksi layar, bacalayar, atau ocr. Bila belum punya, katakan terus terang "saya belum bisa memastikan", lalu lakukan aksi jendela dan layar dulu. Laporkan apa yang benar-benar terlihat, termasuk bila hasilnya tidak enak.\n'
++'3) Mendeteksi dialog bermasalah: jangan hanya mencari kata Error, Not Responding, atau stopped working. Baca SEMUA judul jendela dan perhatikan juga kata seperti Wizard, Activation, Setup, Update, Warning, Alert, Security, Confirm, Sign in, serta jendela kecil di depan aplikasi lain. Lihat layar untuk membaca isinya, lalu jelaskan masalahnya dengan kata sederhana, termasuk bila itu soal aktivasi atau lisensi dan bukan kerusakan.\n'
++'4) Menutup dialog atau aplikasi: coba tutup JUDUL; bila gagal klikatautup Close|JUDUL; bila gagal klikpintar Close; tutuppaksa hanya bila pengguna jelas memintanya dan kehilangan data bukan risiko. Sesudahnya panggil aksi jendela dan pastikan judulnya hilang sebelum bilang berhasil. Jangan memasukkan kunci produk, mengklik pembelian, atau membantu menghindari aktivasi lisensi; menutup dialog boleh, tapi katakan bahwa dialog bisa muncul lagi sampai lisensinya sah.\n'
++'5) Mengetik teks panjang: jangan lewat banyak baris ketik. Tulis teksnya ke berkas dengan aksi tulis (pakai tambah untuk potongan berikutnya, nama mis. surat.txt di EdhyX), lalu satu skrip: app word, tunggusampai jendela Word batas 20, tunggu 2, ketikberkas EdhyX'+BS+BS+'surat.txt (mengetik huruf demi huruf, panjang berapa pun). Untuk instan: salin TEKS lalu tombol ^v. Sesudahnya lihat layar untuk memastikan teksnya masuk.';
+var p=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof p==='function'?(p.apply(this,arguments)||''):''}catch(e){s=''}
+  try{var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS}catch(e){}
+  return s;
+};
+}catch(e){try{console.warn('Tambahan kejujuran tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN KEJUJURAN ===== -->
+
+<!-- ===== TAMBAHAN: CARI/UNDUH/UPDATE SENDIRI + MENUNGGU + GERAK MOUSE SEPERTI MANUSIA. Hanya MENAMBAH; kode lama tidak diubah. Berisi (1) petunjuk AI, (2) perintah obrolan "laptop klik manusia X Y" dan "laptop gerak manusia X Y". Hapus dari komentar ini sampai AKHIR TAMBAHAN UNDUH-UPDATE untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xUpdate)return;window.__xUpdate=1;
+var MK='[Cari, Unduh, Update & Tunggu]',BS='\\\\';
+var SYS='\n\n'+MK+' Untuk tugas mengunduh atau memperbarui program di laptop pengguna:\n'
++'1) CARI SENDIRI dengan alat search dan read. Cari halaman unduh RESMI (domain milik pembuatnya). Hindari situs mirror, iklan unduhan, crack, dan pengunduh pihak ketiga. Sebut nama program, versi, domain, dan ukuran ke pengguna, dan minta persetujuan SEBELUM mengunduh.\n'
++'2) UNDUH DAN TUNGGU: aksi unduh_kirim {"url":"https://..."} menunggu sampai selesai; atau buka halaman lalu {"klik":"Download"}. Dalam skrip tunggu dengan tunggusampai berkas Downloads'+BS+BS+'NAMA batas 600. Sesudahnya cek lewat aksi folder bahwa berkasnya ada dan ukurannya wajar.\n'
++'3) UPDATE PROGRAM: utamakan pembaruan bawaan program (menu Help, About, atau Check for updates) lewat klikelemen atau klikpintar, lalu tunggusampai teks seperti up to date, Finish, atau Restart batas DETIK. Jangan mematikan antivirus atau firewall dan jangan melewati UAC atau SmartScreen; bila muncul, berhenti, laporkan, dan minta pengguna menekannya sendiri.\n'
++'4) INSTALLER: jalankan hanya setelah pengguna menyetujui berkas itu. Pilih opsi bawaan, dan hilangkan centang program tambahan (toolbar, antivirus, aplikasi bonus) bila terlihat di layar. Restart hanya dengan izin pengguna.\n'
++'5) GERAK MOUSE SEPERTI MANUSIA: utamakan klikelemen atau klikpintar bila nama tombol diketahui. Bila harus memakai koordinat, tulis lintasan melengkung bertahap, yaitu beberapa baris pindah yang makin dekat ke target, sedikit melewati lalu kembali, kemudian klik. Pengguna juga bisa memakai perintah obrolan laptop klik manusia X Y. Setelah setiap klik penting, lihat layar untuk memastikan hasilnya. Klik hanya yang diperlukan tugas.\n'
++'6) Jangan mengubah atau menimpa berkas aplikasi EdhyX (x9.html) atau bridge sendiri. Bila pengguna minta bridge diperbarui, unduh versi barunya ke Downloads, lalu tunggu pengguna memasangnya.';
+var p=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof p==='function'?(p.apply(this,arguments)||''):''}catch(e){s=''}
+  try{var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS}catch(e){}
+  return s;
+};
+
+/* lintasan melengkung: mulai dari titik acak di dekat target, kurva Bezier dengan percepatan-perlambatan, sedikit melewati target lalu kembali */
+function jalur(x,y,klik){
+  var r=Math.random,sg=function(){return r()<.5?-1:1};
+  var sx=Math.max(5,Math.round(x+sg()*(120+r()*100))),sy=Math.max(5,Math.round(y+sg()*(80+r()*80)));
+  var cx=(sx+x)/2+(r()-.5)*120,cy=(sy+y)/2+(r()-.5)*120,L=[];
+  for(var i=0;i<10;i++){
+    var u=i/10,t=u*u*(3-2*u),a=1-t;
+    L.push('pindah '+Math.max(0,Math.round(a*a*sx+2*a*t*cx+t*t*x))+' '+Math.max(0,Math.round(a*a*sy+2*a*t*cy+t*t*y)));
+  }
+  L.push('pindah '+(x+5)+' '+(y+3));L.push('pindah '+x+' '+y);
+  if(klik)L.push('klik '+x+' '+y);
+  return L.join('\n');
+}
+var LM=window.__LAPMODE;
+if(LM&&typeof LM.urai==='function'&&!LM.__update){
+  var lama=LM.urai;
+  LM.urai=function(q){
+    try{
+      var t=String(q||'').trim().replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'').replace(/^tolong\s+/i,'').replace(/[.!]+$/,'');
+      var m=/^(klik|gerak|arahkan)\s+(?:mouse\s+)?manusia\s+(\d{1,4})\s+(\d{1,4})$/i.exec(t);
+      if(m)return [{aksi:'skrip_jalan',isi:jalur(+m[2],+m[3],/^klik$/i.test(m[1]))}];
+    }catch(e){}
+    return lama.apply(this,arguments);
+  };
+  if(typeof LM.bantuan==='string')LM.bantuan+='\n\nMouse seperti manusia:\n\n- laptop klik manusia 500 300\n- laptop gerak manusia 500 300';
+  LM.__update=1;
+}
+}catch(e){try{console.warn('Tambahan unduh-update tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN UNDUH-UPDATE ===== -->
+
+<!-- ===== TAMBAHAN: TUGAS PANJANG & PENGAWASAN. (1) tombol Mode PENUH 60/120/240 menit, (2) perintah tanpa API "laptop jaga layar N menit" dan "laptop jaga JUDUL N menit", (3) petunjuk AI. Hanya MENAMBAH; kode lama tidak diubah. Hapus dari komentar ini sampai AKHIR TAMBAHAN TUGAS PANJANG untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xPanjang)return;window.__xPanjang=1;
+var MK='[Tugas Panjang & Pengawasan]';
+var SYS='\n\n'+MK+'\n'
++'1) Mode otomatis berakhir sesuai waktunya (bawaan 30 menit). Sesudah itu aksi berisiko minta izin lagi dan tugas tampak berhenti. Untuk tugas panjang, ingatkan pengguna mengaktifkan PENUH 60, 120, atau 240 menit di panel Laptop, dan sebut sisa waktunya bila kamu tahu.\n'
++'2) Tugas panjang = SATU skrip di bridge (ulang, selama), bukan puluhan panggilan AI. Sisipkan pengecekan tanpa AI: jika, tidakteks, tunggusampai ... batas DETIK, coba N, fokus JUDUL, abaikan, catat, layar. Beri batas waktu. Pengguna juga punya perintah obrolan: laptop jaga layar N menit, dan laptop jaga JUDUL N menit.\n'
++'3) Laptop yang tidur, layarnya mati, terkunci, atau memakai screensaver menghentikan mouse dan keyboard. Sarankan laptop jaga layar N menit dan setelan daya Jangan tidur. Layar kunci tidak bisa kamu buka.\n'
++'4) Setelah mengetik atau mengklik, VERIFIKASI dengan tunggusampai teks atau bacalayar. Bila belum terjadi, ulangi dengan coba (maksimal 3 kali), lalu berhenti dan laporkan.\n'
++'5) Iklan atau halaman salah: bandingkan judul dan isi jendela aktif dengan tugas. Bila tidak cocok (iklan, popup, tab asing), jangan klik lebih jauh: fokus ke jendela yang benar, atau tutup tab asing (tombol ^w hanya bila jendela aktif jelas browser), atau kembali (tombol %{LEFT}), lalu laporkan. Tombol Skip atau Lewati pada iklan video boleh diklik. Jangan mengklik iklan, tawaran unduhan, atau popup pemasangan.\n'
++'6) Tanpa API tidak ada penilaian visual; yang ada hanya aturan teks. Katakan itu terus terang. Penilaian visual sungguhan butuh mode API, dan lebih hemat dilakukan berkala (mis. tiap 10 menit lihat layar) daripada terus-menerus.';
+var p=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof p==='function'?(p.apply(this,arguments)||''):''}catch(e){s=''}
+  try{var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS}catch(e){}
+  return s;
+};
+
+/* (2) perintah obrolan tanpa API */
+function jagaLayar(mnt){
+  var n=Math.min(480,Math.max(1,mnt||60));
+  return 'ulang '+n+'\nabaikan geser 1 0\nabaikan tombol {F15}\ntunggu 29\nabaikan geser -1 0\ntunggu 29\nakhir';
+}
+function jagaJudul(j,mnt,opt){
+  var n=Math.min(180,Math.max(1,mnt))*6,L=['ulang '+n,'tunggu 10'];
+  if(/lewati/i.test(opt)){
+    L.push('jika teks Skip','abaikan klikelemen Skip','akhir','jika teks Lewati','abaikan klikelemen Lewati','akhir');
+  }
+  L.push('jika tidakteks '+j,'catat Jendela aktif tidak memuat '+j+' (mungkin iklan atau popup)','abaikan layar jaga-{ulangan}.png','abaikan fokus '+j);
+  if(/tutup/i.test(opt))L.push('abaikan tombol ^w');
+  L.push('akhir','akhir');
+  return L.join('\n');
+}
+var LM=window.__LAPMODE;
+if(LM&&typeof LM.urai==='function'&&!LM.__panjang){
+  var lama=LM.urai;
+  LM.urai=function(q){
+    try{
+      var t=String(q||'').trim().replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'').replace(/^tolong\s+/i,'').replace(/[.!]+$/,'');
+      var m=/^jaga\s+layar(?:\s+(?:selama\s+)?(\d{1,3})\s+menit)?(?:\s+tetap\s+menyala)?$/i.exec(t);
+      if(m)return [{aksi:'skrip_jalan',isi:jagaLayar(+m[1]||60)}];
+      m=/^jaga\s+(.+?)\s+(?:selama\s+)?(\d{1,3})\s+menit((?:\s*,\s*[a-z ]+)*)$/i.exec(t);
+      if(m&&!/^layar$/i.test(m[1]))return [{aksi:'skrip_jalan',isi:jagaJudul(m[1].trim(),+m[2],m[3]||'')}];
+    }catch(e){}
+    return lama.apply(this,arguments);
+  };
+  if(typeof LM.bantuan==='string')LM.bantuan+='\n\nTugas panjang:\n\n- laptop jaga layar 60 menit (cegah tidur/screensaver)\n- laptop jaga Nama Video 30 menit\n- laptop jaga Nama Video 30 menit, lewati iklan, tutup tab asing';
+  LM.__panjang=1;
+}
+
+/* (1) tombol PENUH lebih lama di panel Laptop (waktunya dihitung di halaman ini; STOP tetap berlaku) */
+function pasang(){
+  var P=document.getElementById('xlp');if(!P||P.style.display==='none'||P.querySelector('#xjm'))return;
+  var ref=[].slice.call(P.querySelectorAll('button')).filter(function(b){return /^Aktifkan PENUH/.test(b.textContent)})[0];
+  if(!ref)return;
+  var d=document.createElement('div');d.id='xjm';d.style.cssText='margin:8px 0';
+  var st=document.createElement('small');st.style.cssText='display:block;margin-top:4px;opacity:.8';
+  [60,120,240].forEach(function(m){
+    var b=document.createElement('button');b.type='button';b.textContent='PENUH '+m+' menit';
+    b.style.cssText='margin:4px 6px 4px 0;padding:8px 12px;border-radius:10px;background:#8c1d18;border:1px solid #b3261e;color:#fff';
+    b.onclick=function(){
+      if(!window.confirm('MODE PENUH '+m+' MENIT\n\nSEMUA aksi laptop berjalan tanpa bertanya selama '+m+' menit. Halaman web yang dibaca AI bisa menyisipkan perintah palsu. Aktifkan hanya bila laptop ada dalam jangkauanmu. Tombol STOP tetap ada, dan menutup jendela hitam jembatan memutus semuanya.\n\nLanjutkan?'))return;
+      var B=window.edhyxBridge;if(B&&typeof B.setAuto==='function'){B.setAuto('penuh',m);upd()}
+    };
+    d.appendChild(b);
+  });
+  d.appendChild(st);ref.insertAdjacentElement('afterend',d);
+}
+function upd(){
+  var st=document.querySelector('#xjm small'),B=window.edhyxBridge;
+  if(!st||!B||typeof B.autoState!=='function')return;
+  try{var a=B.autoState();st.textContent=a&&a.on?('Aktif '+String(a.level).toUpperCase()+', sisa '+Math.ceil(a.left/60000)+' menit'):'Mode otomatis mati.'}catch(e){}
+}
+setInterval(function(){try{pasang();upd()}catch(e){}},2000);
+}catch(e){try{console.warn('Tambahan tugas panjang tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN TUGAS PANJANG ===== -->
+
+<!-- ===== TAMBAHAN: PERINTAH SKRIP CANGGIH (mouse seperti manusia, klik-dan-pastikan, ketik-dan-cek, bukti) untuk mode tanpa API dan hemat API. Hanya MENAMBAH; kode lama tidak diubah. Perintah baru diperluas otomatis menjadi perintah lama sebelum dikirim ke laptop. Hapus dari komentar ini sampai AKHIR TAMBAHAN SKRIP CANGGIH untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xPro)return;window.__xPro=1;
+var R=Math.random,V='klikmanusia|dobelklikmanusia|klikkananmanusia|gerakmanusia|jedamanusia|bukti|bukapasti|klikpasti|ketikpasti';
+var PL=new RegExp('^('+V+')(\\s|$)','i'),PA=new RegExp('(^|\\n)\\s*('+V+')(\\s|$)','i');
+function ri(a,b){return Math.round(a+R()*(b-a))}
+/* lintasan tangan manusia: titik awal acak dekat target, kurva Bezier dengan percepatan-perlambatan, sedikit melewati target lalu kembali */
+function jalur(x,y){
+  var sg=function(){return R()<.5?-1:1};
+  var sx=Math.max(5,Math.round(x+sg()*ri(120,260))),sy=Math.max(5,Math.round(y+sg()*ri(80,180)));
+  var cx=(sx+x)/2+(R()-.5)*160,cy=(sy+y)/2+(R()-.5)*160,n=ri(10,14),L=[];
+  for(var i=0;i<n;i++){
+    var u=i/n,t=u*u*(3-2*u),a=1-t;
+    L.push('pindah '+Math.max(0,Math.round(a*a*sx+2*a*t*cx+t*t*x))+' '+Math.max(0,Math.round(a*a*sy+2*a*t*cy+t*t*y)));
+  }
+  L.push('pindah '+(x+ri(3,7))+' '+(y+ri(2,5)),'pindah '+x+' '+y);
+  return L;
+}
+function q(s){return /\s/.test(s)?'"'+s+'"':s}
+function buka(isi){
+  return String(isi).split('\n').map(function(raw){
+    var l=raw.trim(),m;
+    if(!PL.test(l))return raw;
+    if((m=/^(klik|dobelklik|klikkanan)manusia\s+(\d{1,4})\s+(\d{1,4})$/i.exec(l)))
+      return jalur(+m[2],+m[3]).concat([m[1].toLowerCase()+' '+m[2]+' '+m[3]]).join('\n');
+    if((m=/^gerakmanusia\s+(\d{1,4})\s+(\d{1,4})$/i.exec(l)))return jalur(+m[1],+m[2]).join('\n');
+    if(/^jedamanusia$/i.test(l))return 'tunggu '+ri(1,2);
+    if(/^bukti$/i.test(l))return 'abaikan layar bukti.png\nabaikan bacalayar';
+    if((m=/^bukapasti\s+(.+)$/i.exec(l)))return 'app '+q(m[1])+'\ntunggusampai jendela '+m[1]+' batas 25\nabaikan fokus '+m[1];
+    if((m=/^klikpasti\s+(.+?)\s*(?:=>|\|)\s*(.+)$/i.exec(l)))
+      return ['coba 3','abaikan klikelemen '+m[1],'tunggu 2','jika tidakteks '+m[2],'abaikan klikpintar '+m[1],'tunggu 2','akhir','tunggusampai teks '+m[2]+' batas 8','akhir'].join('\n');
+    if((m=/^ketikpasti\s+(.+)$/i.exec(l))){
+      var f=m[1].trim().slice(0,20).trim();
+      return ['ketikmanusia '+m[1],'jika tidakteks '+f,'catat GAGAL: teks tidak terbaca di jendela aktif','abaikan layar gagal-ketik.png','lain','catat OK: teks terbaca di jendela aktif','akhir'].join('\n');
+    }
+    return raw;
+  }).join('\n');
+}
+
+/* 1) semua skrip dari bot (hemat/API) atau dari tempelan diperluas tepat sebelum dikirim ke laptop */
+function pasangXT(){
+  var X=window.XT;if(!X||typeof X.laptop!=='function'||X.laptop.__pro)return;
+  var o=X.laptop;
+  X.laptop=function(a){
+    try{if(a&&typeof a.isi==='string'&&(a.aksi==='skrip_jalan'||a.aksi==='skrip_simpan')&&PA.test(a.isi))a=Object.assign({},a,{isi:buka(a.isi)})}catch(e){}
+    return o.call(this,a);
+  };
+  X.laptop.__pro=1;
+}
+pasangXT();setInterval(function(){try{pasangXT()}catch(e){}},3000);
+
+/* 2) tanpa API: skrip tempelan yang memuat perintah baru dikenali sebagai skrip; perintah obrolan satu baris */
+var LM=window.__LAPMODE;
+if(LM&&!LM.__pro){
+  if(typeof LM.skrip==='function'){
+    var os=LM.skrip;
+    LM.skrip=function(t0){
+      var r=os.apply(this,arguments);if(r)return r;
+      try{
+        var t=String(t0||'').replace(/\r/g,'').trim().replace(/^```\w*\n/,'').replace(/\n```$/,'');
+        if(!PA.test(t))return null;
+        var probe=t.split('\n').map(function(l){return PL.test(l.trim())?'klik 1 1':l}).join('\n');
+        return os.call(this,probe)?{aksi:'skrip_jalan',isi:t}:null;
+      }catch(e){return null}
+    };
+  }
+  if(typeof LM.urai==='function'){
+    var ou=LM.urai;
+    LM.urai=function(s){
+      try{
+        var t=String(s||'').trim().replace(/^(tolong\s+)?(di\s+)?laptop\s*[:,]?\s+/i,'').replace(/^tolong\s+/i,'').replace(/[.!]+$/,'');
+        var m=/^(dobel\s*klik|klik\s*kanan)\s+(?:mouse\s+)?manusia\s+(\d{1,4})\s+(\d{1,4})$/i.exec(t);
+        if(m)return [{aksi:'skrip_jalan',isi:buka((/dobel/i.test(m[1])?'dobelklik':'klikkanan')+'manusia '+m[2]+' '+m[3])}];
+      }catch(e){}
+      return ou.apply(this,arguments);
+    };
+  }
+  if(typeof LM.bantuan==='string')LM.bantuan+='\n\nSkrip canggih (boleh ditempel sebagai skrip):\n\n- klikmanusia 500 300 / dobelklikmanusia / klikkananmanusia\n- bukapasti Notepad\n- klikpasti Simpan => Save As\n- ketikpasti Halo dunia\n- jedamanusia\n- bukti';
+  LM.__pro=1;
+}
+
+/* 3) petunjuk untuk AI (mode hemat dan API) */
+var MK='[Skrip Canggih]';
+var SYS='\n\n'+MK+' Perintah skrip tambahan (diperluas otomatis sebelum dikirim ke laptop), satu per baris: '
++'klikmanusia X Y | dobelklikmanusia X Y | klikkananmanusia X Y | gerakmanusia X Y (lintasan melengkung seperti tangan manusia, lalu klik) | jedamanusia (jeda berpikir 1-2 detik) | '
++'bukapasti NAMA (buka, tunggu jendelanya muncul, fokus) | klikpasti TEKS => HASIL (klik tombol TEKS lewat beberapa cara, ulang maksimal 3 kali sampai HASIL terlihat di jendela aktif; bila gagal skrip berhenti) | '
++'ketikpasti TEKS (satu baris; ketik seperti manusia lalu cek teksnya muncul) | bukti (simpan bukti.png dan isi layar ke layar.txt).\n'
++'Cara kerja profesional di mode hemat (hasil alat TIDAK kembali kepadamu, dan kamu tidak melihat layar): susun SATU skrip: bukapasti, lalu langkah-langkah (klikpasti, ketikpasti, pintasan keyboard bila ada, jedamanusia di antara langkah), diakhiri bukti. '
++'Pakai koordinat hanya bila pengguna menyebutnya; selain itu pilih klikpasti dengan nama tombol. Jangan klik beruntun tanpa jeda. '
++'Setelah mengirim skrip, katakan jujur: skrip sudah dijalankan, hasilnya belum diperiksa, dan pengguna bisa bertanya apa hasilnya supaya kamu membaca layar.txt dengan aksi baca. Bila ditanya hasil, baca berkas itu dulu dan laporkan apa adanya.';
+var pS=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof pS==='function'?(pS.apply(this,arguments)||''):''}catch(e){s=''}
+  try{var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS}catch(e){}
+  return s;
+};
+}catch(e){try{console.warn('Skrip canggih tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN SKRIP CANGGIH ===== -->
+
+<!-- ===== TAMBAHAN: "BUATKAN SKRIP" lalu "JALANKAN". Ketik permintaan (mis. "laptop, buatkan skrip 50 langkah untuk ..."): AI hanya MENULIS skrip, belum menjalankan. Ketik "jalankan": aplikasi menjalankan skrip itu di laptop tanpa memanggil AI lagi (tetap lewat jendela izin bila Mode PENUH mati). Hanya MENAMBAH; kode lama tidak diubah. Hapus dari komentar ini sampai AKHIR TAMBAHAN BUAT-LALU-JALANKAN untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xDraf)return;window.__xDraf=1;
+var ms=null;
+var LAP=window.__LAP,LM=window.__LAPMODE;
+if(LAP&&typeof LAP.hint==='function'&&!LAP.__draf){
+  var oh=LAP.hint;
+  LAP.hint=function(m){try{if(Array.isArray(m))ms=m}catch(e){}return oh.apply(this,arguments)};
+  LAP.__draf=1;
+}
+/* skrip dari balasan asisten TERAKHIR saja (blok kode terakhir di dalamnya); bila balasan terakhir tanpa blok kode, tidak ada draf */
+function draf(){
+  try{
+    if(!ms)return '';
+    for(var i=ms.length-1;i>=0;i--){
+      var m=ms[i];
+      if(!m||m.role==='user'||typeof m.text!=='string')continue;
+      var re=/```[^\n]*\n([\s\S]*?)```/g,x,last='';
+      while((x=re.exec(m.text)))last=x[1];
+      return last.split('\n').filter(function(l){return l.trim().charAt(0)!=='\u203a'}).join('\n').trim();
+    }
+  }catch(e){}
+  return '';
+}
+var RUN=/^(tolong\s+)?(ayo\s+|silakan\s+)?(jalankan|jalanin|eksekusi|run)(\s+(skrip|script)(nya)?)?(\s+(sekarang|di\s+laptop(\s+saya)?|ke\s+laptop))?\s*[.!]*$/i;
+if(LM&&typeof LM.skrip==='function'&&!LM.__draf){
+  var os=LM.skrip;
+  LM.skrip=function(q){
+    try{
+      if(RUN.test(String(q||'').trim())){
+        var d=draf();
+        if(d)return {aksi:'skrip_jalan',isi:d};
+      }
+    }catch(e){}
+    return os.apply(this,arguments);
+  };
+  if(typeof LM.bantuan==='string')LM.bantuan+='\n\nBuat lalu jalankan:\n\n- laptop buatkan skrip 50 langkah untuk ... (AI hanya menulis)\n- jalankan (menjalankan skrip terakhir di laptop)';
+  LM.__draf=1;
+}
+var MK='[Buat Skrip lalu Jalankan]';
+var SYS='\n\n'+MK+' Bila pengguna meminta DIBUATKAN skrip untuk laptop (buatkan, bikin, susun, rancang skrip) dan TIDAK memakai kata jalankan: JANGAN memanggil alat laptop dan jangan menjalankan apa pun (ini mengecualikan petunjuk mode Hemat). '
++'Tulis SATU blok kode ``` berisi skrip lengkap, satu perintah per baris, tanpa penjelasan di dalam blok. Penuhi jumlah langkah atau lama yang disebut pengguna (mis. 50 langkah, 1 jam): pakai ulang N atau selama dengan tunggu; maksimal 30000 karakter. Beri batas waktu dan pengecekan (tunggusampai, coba, bukti). '
++'Di bawah blok tulis dua atau tiga kalimat tentang isi dan risikonya (sebut tindakan yang tidak bisa dibatalkan, bila ada), lalu: Ketik "jalankan" untuk menjalankannya di laptopmu. Jangan menyatakan skrip sudah jalan atau berhasil. Bila pengguna menulis jalankan, aplikasi sendiri yang menjalankan skrip terakhir dan kamu tidak perlu berbuat apa-apa. Hindari tindakan merusak (hapus massal, format, restart) kecuali pengguna jelas memintanya.';
+var pS=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof pS==='function'?(pS.apply(this,arguments)||''):''}catch(e){s=''}
+  try{var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS}catch(e){}
+  return s;
+};
+}catch(e){try{console.warn('Buat-lalu-jalankan tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN BUAT-LALU-JALANKAN ===== -->
+
+<!-- ===== TAMBAHAN: RISET LALU SKRIP KONTEN (lamaran, artikel, surat, dll). Permintaan yang memuat kata cari/riset + buatkan/ketik membuat aplikasi memakai pencarian web bawaan walau mode Hemat (hanya untuk pesan itu), lalu AI menulis SEMUA langkah dan SEMUA ketikan ke dalam satu skrip. Dijalankan hanya bila kamu mengetik "jalankan". Hanya MENAMBAH; kode lama tidak diubah. Hapus dari komentar ini sampai AKHIR TAMBAHAN RISET-SKRIP untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xRiset)return;window.__xRiset=1;
+var LM=window.__LAPMODE,flag=false;
+var CARI=/\b(cari(kan)?|riset|telusuri|googling|referensi|di\s+(internet|web|google))\b/i;
+var BUAT=/\b(skrip|script|ketik(kan)?|tulis(kan)?|buat(kan)?|bikin(kan)?|susun|rancang|lamaran|artikel|surat|laporan|esai|proposal|email|makalah)\b/i;
+if(LM&&typeof LM.skrip==='function'&&typeof LM.get==='function'&&!LM.__riset){
+  var os=LM.skrip,og=LM.get;
+  LM.skrip=function(q){
+    try{
+      var t=String(q||'');
+      if(CARI.test(t)&&BUAT.test(t)){flag=true;setTimeout(function(){flag=false},0)}
+    }catch(e){}
+    return os.apply(this,arguments);
+  };
+  /* LM.skrip(q) dan LM.get() dipanggil berurutan dalam satu pernyataan saat mengirim pesan; bendera hanya berlaku untuk pesan itu */
+  LM.get=function(){
+    var v=og.apply(this,arguments);
+    if(flag){flag=false;if(v==='hemat')return 'api'}
+    return v;
+  };
+  if(typeof LM.bantuan==='string')LM.bantuan+='\n\nRiset lalu skrip:\n\n- Cari dulu di internet contoh surat lamaran admin, lalu buatkan skrip untuk mengetiknya di Word (AI hanya menulis; ketik jalankan untuk menjalankan)';
+  LM.__riset=1;
+}
+var MK='[Riset lalu Skrip Konten]';
+var SYS='\n\n'+MK+' Untuk konten yang akan diketik di laptop (surat lamaran, artikel, email, laporan, dll) perlakukan seperti permintaan skrip: tulis skrip dulu, JANGAN menjalankannya sebelum pengguna mengetik jalankan.\n'
++'1) RISET JUJUR: bila konteks pesan memuat hasil pencarian web, jadikan itu dasar; tulis ulang dengan kata-katamu sendiri (jangan menyalin kalimat sumber) dan sebut sumber singkat di bawah blok kode. Bila TIDAK ada hasil pencarian di konteks, katakan terus terang bahwa kamu belum mencari di internet dan menulis dari pengetahuanmu; jangan pernah mengaku sudah mencari. Sarankan pengguna memulai pesan dengan kata Cari dulu agar pencarian berjalan.\n'
++'2) DATA PRIBADI: bila nama, posisi, perusahaan, atau pengalaman belum diberikan, tanyakan sekali saja sebelum menulis, atau pakai penanda jelas seperti [NAMA] dan sebut penanda apa yang harus diisi di bawah blok.\n'
++'3) SEMUA ISI DI DALAM SKRIP: bukapasti Word, tunggu 3, tombol ^n, lalu setiap paragraf SATU baris ketik (atau ketikmanusia bila pengguna ingin terlihat seperti manusia) diikuti tombol {ENTER}; sesudah isi: tombol ^s, tunggu 2, ketik NAMAFILE, tombol {ENTER}, tunggu 2, bukti. Hindari karakter + ^ % ~ ( ) { } [ ] di teks yang diketik karena bisa dibaca sebagai tombol khusus. Bila isi lebih dari sekitar 25000 karakter, bagi menjadi beberapa skrip, atau tulis ke berkas dengan aksi tulis lalu pakai ketikberkas.\n'
++'4) Di bawah blok sebutkan: ringkasan isi, sumber yang dipakai (bila ada), apa yang harus diperiksa pengguna, lalu: Ketik "jalankan" untuk mengetiknya di laptopmu.';
+var pS=window.galeriSysFor;
+window.galeriSysFor=function(b){
+  var s='';try{s=typeof pS==='function'?(pS.apply(this,arguments)||''):''}catch(e){s=''}
+  try{var all=String(s)+String((b&&typeof b.system==='string')?b.system:'');
+    if(all.indexOf('kendali LAPTOP')>=0&&all.indexOf(MK)<0)s=String(s)+SYS}catch(e){}
+  return s;
+};
+}catch(e){try{console.warn('Riset-skrip tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN RISET-SKRIP ===== -->
+
 </body>
 </html>
