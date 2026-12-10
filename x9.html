@@ -1154,7 +1154,7 @@ const partial=(s,tag)=>{for(let k=Math.min(tag.length-1,s.length);k>0;k--)if(tag
 async function streamAPI(c,ui,sig,t,cfg,ctx){
   const msgs=c.msgs.filter(m=>m.text).map(m=>({role:m.role==='user'?'user':'assistant',content:DOC.wrap(m)})); // [DOC]
   DOC.cap(msgs);
-  const sys=[(store.get('master2','')||'').trim(),nowCtx(),IDENT.trim(),'Tulis rumus matematika dengan LaTeX: $...$ untuk dalam baris dan $$...$$ untuk rumus tersendiri. Untuk tanda dolar mata uang tulis \\$.','Jangan menjawab dengan tabel markdown, kecuali pengguna secara eksplisit meminta tabel. Gunakan paragraf atau daftar poin biasa.',ctx,TERM.on()?TERM.prompt():'',(window.__MUSIK&&window.__MUSIK.hint)?window.__MUSIK.hint(msgs):'',window.__LAP?window.__LAP.hint(c.msgs):''].filter(Boolean).join('\n\n');
+  const sys=[(store.get('master2','')||'').trim(),nowCtx(),IDENT.trim(),'Tulis rumus matematika dengan LaTeX: $...$ untuk dalam baris dan $$...$$ untuk rumus tersendiri. Untuk tanda dolar mata uang tulis \\$.','Jangan menjawab dengan tabel markdown, kecuali pengguna secara eksplisit meminta tabel. Gunakan paragraf atau daftar poin biasa.',ctx,TERM.on()?TERM.prompt():'',(window.__MUSIK&&window.__MUSIK.hint)?window.__MUSIK.hint(msgs):'',window.__LAP?window.__LAP.hint(c.msgs):'',window.__VRHINT?window.__VRHINT(c.msgs):''].filter(Boolean).join('\n\n');
   if(window.__LAP&&window.__LAP.follow)msgs.push({role:'user',content:window.__LAP.follow});
   if(TERM.follow&&msgs.length&&msgs[msgs.length-1].role==='assistant')msgs.push({role:'user',content:'Lanjutkan berdasarkan hasil terminal di atas. Kalau sudah cukup, jelaskan hasilnya ke pengguna tanpa blok term lagi.'});
   if(sys)msgs.unshift({role:'system',content:sys});
@@ -2114,7 +2114,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
     '<button class="o" data-m="plus"><b>Plus</b><small>Bicara bebas seperti telepon biasa: kamu bisa memotong bot kapan saja. Maks. 10 menit. Disarankan pakai earphone.</small></button>'+
     '<button class="x" id="tel-cancel">Batal</button></div>';
   document.body.appendChild(sheet);
-  const getKey=()=>{let k=LS('tel_gkey').trim();if(!k){try{k=((JSON.parse(localStorage.getItem('cfg2'))||{}).gemini||'').trim()}catch(e){}}return k};
+  const getKey=()=>{let k=LS('tel_gkey').trim();if(!k){try{k=((JSON.parse(localStorage.getItem('cfg2'))||{}).gemini||'').trim()}catch(e){}}return String(k||'').split(/[,\s]+/).filter(Boolean)[0]||''};
 
   /* tombol Telephone di kolom kosong drawer, tepat di atas "+ Obrolan baru" */
   const tb=document.createElement('button'); tb.className='dbtn'; tb.id='dTel'; tb.textContent='Telephone';
@@ -2234,7 +2234,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
 (function(){
   const LIVE_MODEL_DEF='gemini-3.8-live', LIM=600;
   const LS=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
-  const getKey=()=>{let k=LS('tel_gkey').trim();if(!k){try{k=((JSON.parse(localStorage.getItem('cfg2'))||{}).gemini||'').trim()}catch(e){}}return k};
+  const getKey=()=>{let k=LS('tel_gkey').trim();if(!k){try{k=((JSON.parse(localStorage.getItem('cfg2'))||{}).gemini||'').trim()}catch(e){}}return String(k||'').split(/[,\s]+/).filter(Boolean)[0]||''};
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
   const css=document.createElement('style');
@@ -3542,6 +3542,7 @@ window.xGlobe=function(cv){
  };
  window.xGVoice.keys=keys;
  const clean=t=>String(t||'').replace(/https?:\/\/\S+/g,' ').replace(/[*`#_~>|]/g,'').replace(/\s+/g,' ').trim();
+ const gfail=m=>{try{const I=window.__ISLAND;if(I&&I.notify&&I.on())I.notify(m,'talk',4000)}catch(e){}try{window._xVRfail&&window._xVRfail()}catch(e){}};
  let nTm=0;
  const note=m=>{try{if(Date.now()-nTm<20000)return;nTm=Date.now();const I=window.__ISLAND;if(I&&I.notify&&I.on())I.notify(m,'talk',3500)}catch(e){}};
 
@@ -3620,10 +3621,17 @@ window.xGlobe=function(cv){
   try{
    while(Q.length){
     const j=Q[0];
-    if(Date.now()<down){await viaNative(j);if(Q[0]===j)Q.shift();continue}
+    if(!j.g&&Date.now()<down){await viaNative(j);if(Q[0]===j)Q.shift();continue}
     let url=null,err=null;
     try{url=await Promise.race([j.p,j.killed])}catch(e){err=e}
     if(Q[0]!==j)continue;                       /* dibatalkan */
+    if((err||!url)&&j.g){                        /* balasan suara: hanya Gemini, coba ulang, tanpa suara browser */
+     j.tries=(j.tries||0)+1;
+     window.GTTS.lastError=String(err&&err.message||err||'gagal');
+     try{console.warn('[Gemini TTS balasan suara]',window.GTTS.lastError)}catch(e){}
+     if(j.tries<3){await new Promise(r=>setTimeout(r,800*j.tries));if(Q[0]!==j)continue;j.p=synth(j.text);j.p.catch(()=>{});continue}
+     Q.shift();gfail('Suara Gemini gagal: '+window.GTTS.lastError.slice(0,80));fire(j.u,'error');continue;
+    }
     if(err||!url){
      fails++;down=Date.now()+Math.min(120000,15000*Math.pow(2,fails-1));
      window.GTTS.lastError=String(err&&err.message||err||'gagal');
@@ -3636,7 +3644,7 @@ window.xGlobe=function(cv){
     if(Q[0]!==j)continue;                       /* dibatalkan saat diputar */
     Q.shift();
     if(r==='ok'){fails=0;fire(j.u,'end')}
-    else{fails++;down=Date.now()+15000;window.GTTS.lastError='audio tidak bisa diputar';fire(j.u,'error')}
+    else{window.GTTS.lastError='audio tidak bisa diputar';if(j.g){gfail('Audio Gemini tidak bisa diputar')}else{fails++;down=Date.now()+15000}fire(j.u,'error')}
    }
   }finally{running=false}
  }
@@ -3645,10 +3653,13 @@ window.xGlobe=function(cv){
   try{
    const text=clean(u&&u.text).slice(0,MAXCH);
    if(!u||!text||u.volume===0){unlock();return nat.speak(u)}      /* pancingan iOS senyap */
-   if(!on()||!keys().length||(Date.now()<down&&!Q.length))return nat.speak(u);
-   const j={u,text,native:0};
+   if(u._gonly){
+    if(!on()){gfail('Suara Gemini OFF, nyalakan di Pengaturan');return}
+    if(!keys().length){gfail('Isi key Gemini di Pengaturan untuk balasan suara');return}
+   }else if(!on()||!keys().length||(Date.now()<down&&!Q.length))return nat.speak(u);
+   const j={u,text,native:0,g:!!u._gonly};
    j.killed=new Promise(r=>{j.kill=()=>r(null)});
-   j.p=Date.now()<down?Promise.resolve(null):synth(text);
+   j.p=(!j.g&&Date.now()<down)?Promise.resolve(null):synth(text);
    j.p.catch(()=>{});
    Q.push(j);pump();
   }catch(e){try{nat.speak(u)}catch(_){}}
@@ -3693,7 +3704,7 @@ const pasang=()=>{
  /* saklar */
  const r=document.createElement('div');r.className='xdi-r xtt-sw';r.style.cssText='border-top:0;padding:14px 0 0';
  const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
- const label=()=>{b.textContent='Suara Gemini ('+(G.on()?'ON':'OFF')+')';s.textContent=G.on()?'ON: suara Aoede dari Gemini untuk balasan suara, Telephone Plus, dan Video Call. Kalau gagal otomatis pindah ke suara cadangan browser.':'OFF: semua suara memakai suara bawaan browser.'};
+ const label=()=>{b.textContent='Suara Gemini ('+(G.on()?'ON':'OFF')+')';s.textContent=G.on()?'ON: suara Aoede dari Gemini untuk balasan suara, Telephone Plus, dan Video Call. Balasan suara hanya memakai Gemini (tanpa suara cadangan). Suara lain pindah ke suara browser kalau Gemini gagal.':'OFF: suara lain memakai suara bawaan browser, balasan suara tidak berbunyi.'};
  label();d.append(b,s);
  const btn=document.createElement('button');btn.type='button';btn.className='xdi-sw'+(G.on()?' on':'');btn.setAttribute('aria-label','Suara Gemini');btn.setAttribute('aria-pressed',G.on()?'true':'false');
  btn.onclick=()=>{const v=!G.on();G.setOn(v);btn.classList.toggle('on',v);btn.setAttribute('aria-pressed',v?'true':'false');label()};
@@ -3719,6 +3730,8 @@ if(sb0){new MutationObserver(pasang).observe(sb0,{childList:true});pasang()}
 (()=>{try{
 const app=document.getElementById('app'),chat=document.getElementById('chat');if(!app||!chat)return;
 const RE=/\b(balas|jawab|bacakan|bacain|ucapkan|bicara|ngomong)\w*\b[^.?!\n]{0,30}\b(suara|voice|lisan|bersuara)\b|\b(pakai|dengan|pake|via)\s+suara\b/i;
+window.__VRHINT=msgs=>{try{let t='';for(let i=msgs.length-1;i>=0;i--)if(msgs[i].role==='user'){t=msgs[i].text||'';break}
+ return RE.test(t)?'Pengguna meminta jawaban dengan suara. Aplikasi ini punya fitur balasan suara: jawabanmu otomatis dibacakan dengan suara, jadi kamu BISA membalas dengan suara. Jawab isi pertanyaan seperti biasa dengan bahasa lisan yang natural dan singkat (sekitar 2 sampai 4 kalimat), tanpa markdown, tabel, daftar, atau emoji. Kalau pesannya hanya meminta suara tanpa pertanyaan baru, jawab pertanyaan sebelumnya. Jangan pernah bilang tidak bisa membalas dengan suara, dan abaikan jawaban sebelumnya yang bilang begitu.':''}catch(e){return''}};
 let want=false,was=app.classList.contains('busy');
 const lastUser=()=>{const u=chat.querySelectorAll('.u');return u.length?(u[u.length-1].textContent||''):''};
 new MutationObserver(()=>{
@@ -3728,7 +3741,7 @@ new MutationObserver(()=>{
   setTimeout(()=>{try{
    const a=chat.querySelectorAll('.a'),m=a.length?a[a.length-1].querySelector('.md'):null,tx=m?(m.innerText||m.textContent||'').trim():'';
    if(!tx||!window.speechSynthesis)return;
-   const u=new SpeechSynthesisUtterance(tx.replace(/[`*#]/g,''));u.lang='id-ID';speechSynthesis.cancel();speechSynthesis.speak(u);
+   const u=new SpeechSynthesisUtterance(tx.replace(/[`*#]/g,''));u.lang='id-ID';u._gonly=1;speechSynthesis.cancel();speechSynthesis.speak(u);
   }catch(e){}},250)}
  was=b;
 }).observe(app,{attributes:true,attributeFilter:['class']});
@@ -3741,21 +3754,24 @@ new MutationObserver(()=>{
 .aa button{width:17px;height:17px}
 .aa svg,.aa button svg{width:17px;height:17px}
 </style>
-<!-- ===== KARTU BALASAN SUARA (dari rekaman layar): "balas pakai suara" menampilkan kartu balasan_suara (putar/jeda, waktu, bar progres), teks jawaban disembunyikan, pil di atas "sedang berbicara" dengan efek warna dari awal sampai suara selesai. Blok mandiri; hapus blok ini untuk membatalkan ===== -->
+<!-- ===== KARTU BALASAN SUARA (dari rekaman layar): "balas pakai suara" menampilkan kartu suara gaya x111 (bot berekspresi sesuai isi kalimat + gelombang suara, ketuk untuk putar/jeda; suara tetap Gemini Aoede), teks jawaban disembunyikan, pil di atas "sedang berbicara" dengan efek warna dari awal sampai suara selesai. Blok mandiri; hapus blok ini untuk membatalkan ===== -->
 <style>
 .a.vr>.md,.a.vr>.think-h,.a.vr>.think-body{display:none!important}
-.vc{margin:2px 0 0;border:1px solid var(--line);border-radius:16px;background:#121012;overflow:hidden;max-width:100%;animation:fi .35s ease-out both}
-.vc-h{display:flex;align-items:center;gap:8px;padding:11px 14px;font-size:15px;line-height:20px;color:#fff;border-bottom:1px solid var(--line)}
-.vc-h b{font-weight:600}
-.vc-h svg{flex:none;width:16px;height:16px;color:#9a989c}
-.vc-b{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:12px;line-height:16px;color:#9a989c;font-variant-numeric:tabular-nums}
-.vc-p{flex:none;width:36px;height:36px;border-radius:50%;background:#3a3d46;color:#d6defc;display:grid;place-items:center}
-.vc-p svg{width:18px;height:18px}
-.vc-p:active{transform:scale(.94)}
-.vc-t,.vc-r{flex:none;min-width:30px}
-.vc-r{text-align:right}
-.vc-bar{flex:1;min-width:0;height:4px;border-radius:2px;background:#3a383b;position:relative;overflow:hidden}
-.vc-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:#fff;transition:width .25s linear}
+.vc{margin:8px 0;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 14px;border:1px solid #2c2c2e;border-radius:32px;background:#141416;max-width:min(100%,370px);box-sizing:border-box;animation:fi .35s ease-out both}
+.vc .vo{flex:none;position:relative;width:36px;height:36px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:0}
+.vc .vbt,.vc .vmc{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .25s ease,transform .25s ease}
+.vc .vbt svg{width:34px;height:34px;display:block;overflow:visible}
+.vc .vbt .e{fill:var(--ey,#000)}
+.vc .vmc{color:#fff}.vc .vmc svg{width:26px;height:26px;display:block}
+.vc.on .vmc{opacity:0;transform:scale(.55) rotate(-20deg);pointer-events:none}
+.vc:not(.on) .vbt{opacity:0;transform:scale(.55);pointer-events:none}
+.vc .vw{flex:1;min-width:50px;height:28px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.vc .vw i{display:block;flex:none;width:4px;height:4px;border-radius:2px;background:#0a84ff}
+.vc .vx{flex:none;display:flex;gap:6px;align-items:center}
+.vc .vx button{flex:none;width:32px;height:32px;border-radius:50%;background:#2c2c2e;color:#e5e5e7;display:grid;place-items:center;padding:0;border:0;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vc .vx button svg{width:17px;height:17px;display:block}
+.vc .vx button.on{color:#0a84ff}
+.a.vr .aa [data-k="copy"],.a.vr .aa [data-k="spk"],.a.vr .aa [data-k="shr"]{display:none!important}
 </style>
 <script>
 (()=>{try{
@@ -3770,30 +3786,79 @@ const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const lastUser=()=>{const u=chat.querySelectorAll('.u');return u.length?(u[u.length-1].textContent||''):''};
 const mark=()=>{const as=chat.querySelectorAll('.a');if(!as.length)return;S.a=as[as.length-1];S.a.classList.add('vr')};
 const giveUp=()=>{S.pend=false;if(!S.bound&&S.a)S.a.classList.remove('vr')};
+window._xVRfail=()=>{clearTimeout(S.fb);giveUp()};
 const reset=()=>{clearTimeout(S.fb);S.pend=false;S.playing=false;S.done=false;S.bound=false};
 
-/* kartu suara: mengikuti elemen audio Gemini yang sedang memutar balasan */
+/* kartu suara (gaya x111): pil dengan bot berekspresi + gelombang suara; audio tetap suara Gemini Aoede, kartu mengikuti elemen audio yang sedang memutar balasan */
+const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+const cap=(cx,cy,hh,a,r)=>{a*=Math.PI/180;const dx=Math.sin(a)*hh,dy=Math.cos(a)*hh;return[cx-dx,cy-dy,r,cx+dx,cy+dy,r]};
+const EY=(b,o)=>{o=o||{};const s=o.s||1,sL=o.sL||s,sR=o.sR||s,al=o.a||0,ar=o.ar===undefined?-al:o.ar,dx=o.dx||0,dy=o.dy||0;
+ return{b,L:cap(255.1+b[0]+dx,227.6+b[1]+dy,32.6*sL,al,25*sL),R:cap(383.9+b[0]+dx,227.2+b[1]+dy,32.6*sR,ar,25*sR)}};
+const RD=(e,T)=>{const ln=Math.floor(e/T)%4,p=(e%T)/T;return{x:p<.8?-30+60*(p/.8):30-60*sm((p-.8)/.2),y:-12+ln*8}};
+const AR=(sw,y)=>({a:28,R:32,sr:10.5,x:[258+sw,381+sw],y:y});
+try{const X=window.XENG;if(X&&X.SFX&&!X.SFX.vm_santai)Object.assign(X.SFX,{
+ vm_santai:e=>{const r=RD(e,.9);return{b:[0,2],L:cap(256+r.x,226+r.y,22,0,23),R:cap(384+r.x,226+r.y,22,0,23)}},
+ vm_senang:e=>{const r=RD(e,1.2);return{b:[0,-3*Math.abs(Math.sin(e*4))],L:cap(258,226,28,90,10.5),R:cap(381,226,28,90,10.5),arc:AR(r.x*.5,224+r.y*.3)}},
+ vm_sedih:e=>{const r=RD(e,1.4);return EY([0,4],{dx:r.x*.55,dy:10+r.y*.35,a:-14,sL:.94,sR:.94})},
+ vm_serius:e=>{const r=RD(e,1.1);return{b:[0,0],L:cap(262+r.x*.5,235+r.y*.3,21,24,25),R:cap(377+r.x*.5,235+r.y*.3,21,-24,25)}},
+ vm_genit:e=>{const q=e%2.6,wk=q>1.1&&q<1.65,sw=10*Math.sin(e*1.6);
+  return wk?{b:[0,-2],L:cap(258+sw,226,22,0,23),R:cap(381+sw,226,28,90,10.5)}
+          :{b:[0,-3*Math.abs(Math.sin(e*4))],L:cap(258,226,28,90,10.5),R:cap(381,226,28,90,10.5),arc:AR(sw,226)}}
+})}catch(e){}
+/* ekspresi sesuai isi kalimat yang sedang dibacakan */
+const vcMood=t=>{t=String(t).toLowerCase();const C=[['sedih',/sedih|maaf|sayang sekali|sayangnya|kasihan|berduka|kecewa|menyesal|kehilangan|menangis|nangis|patah hati|lelah|putus asa|kesepian|hiks|[😢😭😞😔🥺☹]/gu],
+ ['serius',/peringatan|waspada|hati-hati|bahaya|berbahaya|penting|wajib|dilarang|tidak boleh|\bawas\b|risiko|ilegal|tegas|serius|segera|darurat|kritis|salah besar|perhatikan|perhatian|jangan (?!khawatir|sedih|takut|ragu|lupa|sungkan|panik)|[⚠😠😡🚫]/gu],
+ ['genit',/haha|hehe|wkwk|hihi|ciee|\bcie\b|ehem|godain|menggoda|gombal|sayangku|manis|ganteng|cantik|kangen|bercanda|becanda|\bcanda|lucu|nakal|centil|[😉😜😘😏😋🤭😝]/gu],
+ ['senang',/senang|bahagia|selamat|hore|\byay\b|keren|mantap|bagus|hebat|asyik|asik|seru|suka|bangga|sukses|berhasil|terima kasih|makasih|\bwah\b|menyenangkan|luar biasa|\btop\b|sempurna|[😊😄😁😃🥰😍🎉👍✨]/gu]];
+ let b='santai',n=0;for(const[k,re]of C){const c=(t.match(re)||[]).length;if(c>n){n=c;b=k}}return b};
+const vcSegs=t=>{const r=[],re=/[^.!?\n]+[.!?…]*\s*/g;let m;while((m=re.exec(t)))r.push({s:m.index,m:vcMood(m[0])});return r.length?r:[{s:0,m:'santai'}]};
+const vcMoodAt=(g,p)=>{let m=g[0].m;for(const x of g){if(x.s<=p)m=x.m;else break}return m};
+const VS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+const VI={c:VS+'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>',
+ s:VS+'<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+ p:VS+'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>'};
+const tst=m=>{try{if(typeof toast==='function')toast(m)}catch(e){}};
 const build=au=>{
  const a=S.a;if(!a||!a.isConnected)return;
  const url=au.src;let el=au;
- const c=document.createElement('div');c.className='vc';
- c.innerHTML='<div class="vc-h">'+MIC+'<b>balasan_suara</b></div><div class="vc-b"><button type="button" class="vc-p" aria-label="Putar atau jeda"></button><span class="vc-t">0:00</span><div class="vc-bar"><i></i></div><span class="vc-r">-0:00</span></div>';
- const btn=c.querySelector('.vc-p'),t=c.querySelector('.vc-t'),r=c.querySelector('.vc-r'),bar=c.querySelector('.vc-bar i');
+ const md=a.querySelector('.md');
+ const text=String(md?(md.innerText||md.textContent||''):'').replace(/[*`#_]/g,'').trim();
+ const segs=vcSegs(text||' ');
+ const N=12,c=document.createElement('div');c.className='vc';
+ c.innerHTML='<div class="vo" role="button" tabindex="0" aria-label="Putar atau jeda suara"><span class="vbt">'+(window.XENG?XENG.bot('#fff'):'')+'</span><span class="vmc">'+MIC+'</span></div><div class="vw">'+'<i></i>'.repeat(N)+'</div><div class="vx"><button type="button" data-v="c" aria-label="Salin">'+VI.c+'</button><button type="button" data-v="s" aria-label="Bagikan">'+VI.s+'</button><button type="button" data-v="p" aria-label="Putar atau jeda suara">'+VI.p+'</button></div>';
+ let eh=null;try{const sv=c.querySelector('.vbt svg');if(sv&&window.XENG)eh=XENG.mk(sv,true,0,undefined,true)}catch(e){}
+ const vo=c.querySelector('.vo'),vw=c.querySelector('.vw'),dots=[].slice.call(vw.children);
+ let play=0,raf=0,ek='';
+ const setEye=pos=>{const k=play?'vm_'+vcMoodAt(segs,pos):'idle';if(k===ek)return;ek=k;try{if(eh)eh.set(k)}catch(e){}};
+ const posNow=()=>{const d=isFinite(el.duration)?el.duration:0;return d&&text?(el.currentTime||0)/d*text.length:0};
+ const reset=()=>{for(const d of dots)d.style.height=''};
+ const loop=n=>{
+  if(!play||!c.isConnected){raf=0;reset();return}
+  const t=n/1000;
+  for(let i=0;i<N;i++){const k=1-Math.abs(i-(N-1)/2)/((N-1)/2)*.5,v=(Math.sin(t*9+i*.85)*.5+.5)*(Math.sin(t*5.3-i*.5)*.5+.5),L=.55+.45*Math.abs(Math.sin(t*3.1)*Math.sin(t*1.7+1));
+   dots[i].style.height=(4+L*k*(.2+.8*v)*30).toFixed(1)+'px'}
+  setEye(posNow());
+  raf=requestAnimationFrame(loop)};
  const ui=ev=>{
   if(ev&&ev.target!==el)return;
-  const d=isFinite(el.duration)?el.duration:0,cu=el.currentTime||0,pl=!el.paused&&!el.ended;
-  t.textContent=fmt(cu);r.textContent='-'+fmt(d-cu);
-  bar.style.width=(d?Math.min(100,cu/d*100):0)+'%';
-  btn.innerHTML=pl?PAUSE:PLAY;S.playing=pl;
+  const pl=!el.paused&&!el.ended;play=pl?1:0;S.playing=pl;
+  c.classList.toggle('on',pl);const pb=c.querySelector('[data-v=p]');if(pb)pb.classList.toggle('on',pl);setEye(posNow());
+  if(pl){if(!raf)raf=requestAnimationFrame(loop)}else{if(raf){cancelAnimationFrame(raf);raf=0}reset()}
  };
- const wire=e=>['loadedmetadata','durationchange','timeupdate','play','playing','pause','ended'].forEach(n=>e.addEventListener(n,ui));
+ const wire=e=>['loadedmetadata','durationchange','play','playing','pause','ended'].forEach(n=>e.addEventListener(n,ui));
  wire(au);
- btn.onclick=()=>{try{
+ const tog=e=>{try{
+  if(e){e.stopPropagation();e.preventDefault&&e.preventDefault()}
   if(el.ended||(el===au&&au.src!==url)){el=new Audio(url);el.setAttribute('playsinline','');wire(el)}
   if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{})}else el.pause();
   ui();
- }catch(e){}};
- const md=a.querySelector('.md');
+ }catch(x){}};
+ vo.onclick=tog;vw.onclick=tog;
+ const act=k=>{const b=a.querySelector('.aa [data-k="'+k+'"]');if(b){b.click();return true}return false};
+ c.querySelector('[data-v=c]').onclick=e=>{e.stopPropagation();if(act('copy'))return;try{if(typeof copyText==='function')copyText(text);else navigator.clipboard.writeText(text);tst('Tersalin')}catch(x){}};
+ c.querySelector('[data-v=s]').onclick=e=>{e.stopPropagation();if(act('shr'))return;try{if(navigator.share)navigator.share({text:text}).catch(()=>{});else{if(typeof copyText==='function')copyText(text);else navigator.clipboard.writeText(text);tst('Tersalin')}}catch(x){}};
+ c.querySelector('[data-v=p]').onclick=tog;
+ vo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){tog(e)}};
  a.insertBefore(c,md||null);
  ui();setTimeout(ui,0);
 };
@@ -7325,6 +7390,114 @@ tombol();setTimeout(tombol,1500);
 }catch(e){try{console.warn('Video Call Plus tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR VIDEO CALL PLUS ===== -->
+
+<!-- ===== PEMAKAIAN KUOTA PER KEY: ikon kecil + persen di samping tiap kolom API key di Pengaturan. Dihitung dari pemakaian di aplikasi ini (Google/Groq/dll tidak memberi sisa kuota lewat key). Ketuk persen untuk ubah batas atau atur ulang. Hapus blok ini untuk membatalkan ===== -->
+<style>
+.xu{flex:none;display:inline-flex;align-items:center;gap:5px;margin:0 auto 0 10px;padding:3px 9px 3px 7px;border-radius:999px;background:#1a171a;border:1px solid var(--line);color:#bdbbbe;font-size:12.5px;line-height:16px;font-variant-numeric:tabular-nums;cursor:pointer}
+.xu svg{width:14px;height:14px;flex:none}
+.xu.mid{color:#ffb020;border-color:#ffb02055}
+.xu.hi{color:#ff4d4f;border-color:#ff4d4f66}
+.xu.zero{color:#8d8a8f}
+.xu-pn{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#121012;font-size:13px;line-height:18px;color:#bdbbbe}
+.xu-pn b{color:#fff;font-weight:600}
+.xu-pn .xu-r{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.xu-pn input{width:92px;margin:0;padding:6px 8px;font-size:14px}
+.xu-pn button{border:1px solid var(--line);background:#1b181b;color:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:13px}
+.xu-pn small{display:block;margin-top:8px;font-size:12px;line-height:16px;color:#8d8a8f}
+</style>
+<script>
+(()=>{try{
+if(window._xUse)return;
+const LSK='xusage',ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 18a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/></svg>';
+/* batas bawaan = perkiraan paket gratis; period: d harian, m bulanan, t total sejak mulai dihitung */
+const SV={gemini:{lim:250,per:'d',tz:'America/Los_Angeles'},openrouter:{lim:50,per:'d'},groq:{lim:1000,per:'d'},tavily:{lim:1000,per:'m'},serper:{lim:2500,per:'t'},firecrawl:{lim:500,per:'t'}};
+const FIELD={k_openrouter:'openrouter',k_gemini:'gemini',k_groq:'groq',k_serper:'serper',k_tavily:'tavily',k_firecrawl:'firecrawl',k_tel:'gemini',k_ttsg:'gemini'};
+const PER={d:'hari ini',m:'bulan ini',t:'total'};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(LSK));if(o&&typeof o==='object')return {k:o.k||{},lim:o.lim||{}}}catch(e){}return {k:{},lim:{}}};
+let D=load();
+const save=()=>{try{localStorage.setItem(LSK,JSON.stringify(D))}catch(e){}};
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const pk=(sv,now)=>{const c=SV[sv];if(!c)return 't';if(c.per==='t')return 't';
+ let y,m,d;
+ if(c.tz){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:c.tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(now).split('-');y=p[0];m=p[1];d=p[2]}catch(e){}}
+ if(!y){y=String(now.getUTCFullYear());m=String(now.getUTCMonth()+1).padStart(2,'0');d=String(now.getUTCDate()).padStart(2,'0')}
+ return c.per==='m'?y+'-'+m:y+'-'+m+'-'+d};
+const limOf=sv=>{const v=D.lim[sv];return (v>0)?v:(SV[sv]?SV[sv].lim:0)};
+const rec=(id,sv)=>{let r=D.k[id];if(!r||r.s!==sv){r=D.k[id]={s:sv,p:'',n:0}}const p=pk(sv,new Date());if(r.p!==p){r.p=p;r.n=0}return r};
+const bump=(key,sv)=>{try{if(!key||!SV[sv])return;const r=rec(hash(key),sv);r.n++;save()}catch(e){}};
+window._xUse={bump,get:()=>D,limOf};
+
+/* ---- kenali key dari permintaan keluar ---- */
+const hostSv=h=>/(^|\.)generativelanguage\.googleapis\.com$/.test(h)?'gemini':/(^|\.)openrouter\.ai$/.test(h)?'openrouter':/(^|\.)groq\.com$/.test(h)?'groq':/(^|\.)tavily\.com$/.test(h)?'tavily':/(^|\.)firecrawl\.dev$/.test(h)?'firecrawl':/(^|\.)serper\.dev$/.test(h)?'serper':'';
+const hdr=(i,o)=>{const m={};const add=h=>{if(!h)return;try{if(typeof Headers!=='undefined'&&h instanceof Headers){h.forEach((v,k)=>m[k.toLowerCase()]=v)}else if(Array.isArray(h)){h.forEach(p=>{if(p&&p.length>1)m[String(p[0]).toLowerCase()]=p[1]})}else{Object.keys(h).forEach(k=>m[k.toLowerCase()]=h[k])}}catch(e){}};
+ try{if(typeof Request!=='undefined'&&i instanceof Request)add(i.headers)}catch(e){}add(o&&o.headers);return m};
+const ident=(i,o)=>{let u=null;try{u=new URL(typeof i==='string'?i:(i&&i.url)||String(i),location.href)}catch(e){return null}
+ const sv=hostSv(u.hostname);if(!sv)return null;
+ let meth='GET';try{meth=String((o&&o.method)||(typeof Request!=='undefined'&&i instanceof Request&&i.method)||'GET').toUpperCase()}catch(e){}
+ if(meth!=='POST')return null;
+ const h=hdr(i,o);let k=u.searchParams.get('key')||h['x-goog-api-key']||h['x-api-key']||'';
+ if(!k){const a=h['authorization']||'';const mm=/^Bearer\s+(.+)$/i.exec(a);if(mm)k=mm[1]}
+ k=String(k||'').trim();return k?{key:k,sv}:null};
+const F0=window.fetch;
+if(typeof F0==='function'&&!F0.__xu){
+ const W=function(i,o){let t=null;try{t=ident(i,o)}catch(e){}
+  const p=F0.apply(this,arguments);
+  if(t&&p&&typeof p.then==='function')p.then(r=>{try{if(!r||r.status!==429)bump(t.key,t.sv)}catch(e){}},()=>{});
+  return p};
+ W.__xu=1;window.fetch=W}
+/* Gemini Live (Telephone Plus / Video Call): hitung 1 per sambungan */
+try{const WS0=window.WebSocket;if(typeof WS0==='function'&&!WS0.__xu){
+ const P=new Proxy(WS0,{construct(t,a,nt){try{const u=new URL(String(a[0]),location.href);if(hostSv(u.hostname)==='gemini'){const k=u.searchParams.get('key');if(k)bump(k,'gemini')}}catch(e){}return Reflect.construct(t,a,nt)}});
+ P.__xu=1;window.WebSocket=P}}catch(e){}
+
+/* ---- tampilan di Pengaturan ---- */
+const keysOf=v=>String(v||'').split(/[,\s]+/).filter(Boolean);
+const stat=(fid,val)=>{const sv=FIELD[fid];const ks=keysOf(val);if(!sv||!ks.length)return null;
+ const lim=limOf(sv)*ks.length;let n=0;const p=pk(sv,new Date());
+ ks.forEach(k=>{const r=D.k[hash(k)];if(r&&r.s===sv&&r.p===p)n+=r.n});
+ const pct=lim?n/lim*100:0;return {sv,n,lim,pct,ks}};
+const fmt=s=>{if(!s)return '';if(s.n===0)return '0%';if(s.pct<1)return '<1%';return Math.round(s.pct)+'%'};
+const cls=s=>!s||s.n===0?'xu zero':s.pct>=90?'xu hi':s.pct>=70?'xu mid':'xu';
+const inputOf=fid=>document.getElementById(fid);
+const rowOf=fid=>{const lb=document.querySelector('#setBody label[for="'+fid+'"]');return lb?lb.parentNode:null};
+const paint=()=>{const sb=document.getElementById('setBody');if(!sb)return;
+ Object.keys(FIELD).forEach(fid=>{const inp=inputOf(fid),row=rowOf(fid);if(!inp||!row)return;
+  const s=stat(fid,inp.value);let chip=row.querySelector('.xu');
+  if(!s){if(chip)chip.remove();return}
+  if(!chip){chip=document.createElement('button');chip.type='button';chip.className='xu';chip.dataset.f=fid;
+   chip.setAttribute('aria-label','Pemakaian kuota key');
+   const lab=row.querySelector('label');(lab?lab.after.bind(lab):row.appendChild.bind(row))(chip)}
+  chip.className=cls(s);chip.dataset.f=fid;
+  const t=fmt(s);if(chip.dataset.t!==t){chip.innerHTML=ICON+'<span>'+t+'</span>';chip.dataset.t=t}
+  chip.title=s.n+' dari '+s.lim+' permintaan '+PER[SV[s.sv].per];
+  const pn=document.getElementById('xu-pn-'+fid);if(pn&&!pn.contains(document.activeElement))fillPanel(pn,fid,s)})};
+const fillPanel=(pn,fid,s)=>{const c=SV[s.sv];
+ pn.innerHTML='<div>Terpakai <b>'+s.n+'</b> dari <b>'+s.lim+'</b> permintaan ('+PER[c.per]+(s.ks.length>1?', '+s.ks.length+' key':'')+').</div>'+
+ '<div class="xu-r"><span>Batas per key</span><input type="number" min="1" inputmode="numeric" value="'+limOf(s.sv)+'" data-lim="'+s.sv+'"><button type="button" data-a="set">Simpan</button><button type="button" data-a="reset">Atur ulang hitungan</button></div>'+
+ '<small>Dihitung dari pemakaian di aplikasi ini saja, bukan angka resmi dari penyedia. Batas bawaan hanya perkiraan paket gratis, ubah sesuai paketmu.'+(s.sv==='gemini'?' Kuota Gemini sebenarnya dihitung per proyek Google dan per model, bukan per key.':'')+'</small>'};
+document.addEventListener('click',e=>{
+ const chip=e.target.closest&&e.target.closest('.xu');
+ if(chip){e.preventDefault();e.stopPropagation();const fid=chip.dataset.f,row=rowOf(fid),inp=inputOf(fid);if(!row||!inp)return;
+  let pn=document.getElementById('xu-pn-'+fid);
+  if(pn){pn.remove();return}
+  const s=stat(fid,inp.value);if(!s)return;
+  pn=document.createElement('div');pn.className='xu-pn';pn.id='xu-pn-'+fid;fillPanel(pn,fid,s);
+  const after=inp.closest('.pw')||inp.closest('.xtt-row')||inp;after.after(pn);return}
+ const b=e.target.closest&&e.target.closest('.xu-pn button');
+ if(b){e.preventDefault();e.stopPropagation();const pn=b.closest('.xu-pn'),fid=pn.id.slice(6),inp=inputOf(fid);if(!inp)return;
+  const sv=FIELD[fid];
+  if(b.dataset.a==='set'){const v=parseInt(pn.querySelector('input[data-lim]').value,10);if(v>0){D.lim[sv]=v;save()}}
+  if(b.dataset.a==='reset'){keysOf(inp.value).forEach(k=>{const r=D.k[hash(k)];if(r&&r.s===sv){r.n=0;r.p=pk(sv,new Date())}});save()}
+  const s=stat(fid,inp.value);if(s){fillPanel(pn,fid,s)}paint()}
+},true);
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id&&FIELD[t.id])paint()},true);
+const sb0=document.getElementById('setBody');
+if(sb0){new MutationObserver(()=>{try{paint()}catch(e){}}).observe(sb0,{childList:true});}
+setInterval(()=>{try{const sh=document.getElementById('setBody');if(sh&&sh.offsetParent!==null){D=load();paint()}}catch(e){}},2500);
+window._xUse.paint=paint;
+}catch(e){try{console.warn('Pemakaian kuota tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR PEMAKAIAN KUOTA PER KEY ===== -->
 
 </body>
 </html>
