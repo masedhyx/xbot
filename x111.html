@@ -22651,4 +22651,146 @@ setInterval(()=>{
 </script>
 <!-- ===== AKHIR BOT DI PIL MENGIKUTI KOTAK KETIK ===== -->
 
+<!-- ===== TAMBAHAN: BOT DI PIL MENGANGGUK / MENGGELENG SAAT DITANYA. Blok mandiri di akhir; kode lama TIDAK diubah. 1) Chat utama: pesanmu mengandung tanda tanya (?) -> setelah bot selesai menjawab, bot di pil #xdi mengangguk (bot tahu/bisa) atau menggeleng (bot tidak tahu). Tanpa tanda tanya: tidak ada efek. 2) Telepon (Reguler/Plus) & Video Call (Reguler/Medium/Ultra): pertanyaan lisan seperti "kamu tau saya lagi dimana?" -> bot di pil status #xst mengangguk/menggeleng sesuai jawabannya. Untuk Plus/Ultra blok ini ikut menyalakan transkrip suara (inputAudioTranscription/outputAudioTranscription) di pesan setup Gemini Live bila belum aktif. Hapus dari sini sampai AKHIR untuk membatalkan ===== -->
+<style>
+/* chat utama: bot di pil #xdi (struktur sama dengan demo: svg > g > dua .e) */
+#xdi.xag-nod svg>g{animation:xag-nod 1s ease-in-out}
+#xdi.xag-nod svg>g>.e{animation:xdiblink 6s ease-in-out infinite,xag-sip1 1s ease-in-out}
+#xdi.xag-geleng svg>g{animation:xag-geleng .9s ease-in-out}
+#xdi.xag-geleng svg>g>.e{animation:xdiblink 6s ease-in-out infinite,xag-sip2 .9s ease-in-out}
+@keyframes xag-nod{0%,100%{transform:translate(0,0) scale(1)}20%{transform:translate(0,1.8px) scale(1.04)}40%{transform:translate(0,0) scale(1)}60%{transform:translate(0,1.8px) scale(1.04)}80%{transform:translate(0,0) scale(1)}}
+@keyframes xag-sip1{0%,40%,80%,100%{scale:1 1}20%,60%{scale:1 .7}}
+@keyframes xag-geleng{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(-1.8px,0) rotate(-9deg)}35%{transform:translate(1.8px,0) rotate(9deg)}55%{transform:translate(-1.4px,0) rotate(-7deg)}75%{transform:translate(1.2px,0) rotate(6deg)}}
+@keyframes xag-sip2{0%,100%{scale:1 1}20%,80%{scale:1 .6}}
+/* telepon & video call: bot di pil status #xst (mata digambar mesin; hanya properti translate/rotate/scale yang dipakai agar atribut transform lama tetap utuh; ruang gambar 411 unit = 20px) */
+#xst.xag-nod .e{transform-box:view-box;transform-origin:320.1px 227.05px;animation:xag-nod-s 1s ease-in-out}
+#xst.xag-geleng .e{transform-box:view-box;transform-origin:320.1px 227.05px;animation:xag-geleng-s .9s ease-in-out}
+@keyframes xag-nod-s{0%,40%,80%,100%{translate:0 0;scale:1 1}20%,60%{translate:0 37px;scale:1 .7}}
+@keyframes xag-geleng-s{0%,100%{translate:0 0;rotate:0deg;scale:1 1}15%{translate:-37px 0;rotate:-9deg;scale:1 .6}35%{translate:37px 0;rotate:9deg;scale:1 .6}55%{translate:-29px 0;rotate:-7deg;scale:1 .6}75%{translate:25px 0;rotate:6deg;scale:1 .8}}
+@media (prefers-reduced-motion:reduce){#xdi.xag-nod svg>g,#xdi.xag-geleng svg>g,#xdi.xag-nod svg>g>.e,#xdi.xag-geleng svg>g>.e,#xst.xag-nod .e,#xst.xag-geleng .e{animation:none}}
+</style>
+<script>
+(()=>{try{
+if(window._xAngGel)return;window._xAngGel=1;
+
+/* ---------- 1) pertanyaan? ---------- */
+/* chat ketik: HANYA tanda tanya. Suara (telepon/video call): tanda tanya ATAU kata tanya, karena transkrip suara jarang memuat "?" */
+const VQ=/\b(apa|apakah|siapa|dimana|di mana|kemana|ke mana|darimana|dari mana|kapan|kenapa|mengapa|bagaimana|gimana|berapa|yang mana|mana|tau (?:nggak|gak|ga|ngga|tidak|kah)|tahu (?:nggak|gak|ga|ngga|tidak|kah)|kamu (?:tau|tahu|bisa|ingat|kenal|lihat)|bisa (?:nggak|gak|ga|ngga|tidak)|bukan)\b|\w{3,}kah\b/i;
+const isQ=(t,voice)=>{t=String(t||'');if(t.indexOf('?')>=0)return true;return !!voice&&VQ.test(t)};
+
+/* ---------- 2) bot tahu (angguk) atau tidak tahu (geleng)? ---------- */
+const NEG0=/^(tidak|nggak|enggak|ngga|gak|ga|belum|bukan|maaf|sayangnya|entah|entahlah)\b(?!\s+(apa\s+apa|masalah|usah|perlu|salah))/;
+const POS0=/^(ya|iya|yap|yup|betul|benar|tentu|pasti|tahu|tau|oke|ok|bisa|boleh|sudah|udah)\b/;
+const NOTKNOW=[
+ /\b(tidak|nggak|enggak|ngga|gak|ga|belum|kurang)\s+(bisa\s+)?(tahu|tau|ngerti|mengerti|paham|yakin|dapat|mampu|punya|memiliki|menemukan|kenal|ingat|melihat|mengetahui|sanggup|akses|menentukan|memastikan|melacak|mengakses|menjawab)\b/,
+ /\b(tidak|nggak|gak|belum)\s+(ada|punya|memiliki)\s+(informasi|info|data|akses|petunjuk|jawaban)\b/,
+ /\bmana\s+(aku|saya|gue)\s+(tahu|tau)\b/,
+ /\bentah(lah)?\b/,/\bsayangnya\b/,/\bmaaf\b/
+];
+const classify=t=>{
+ t=String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().slice(0,320);
+ const s=t.replace(/^((hmm+|hm+|oh|ah|eh|wah|aduh|waduh|nah|hehe|haha|hai|halo|mas|mbak|kak)\s+)+/,'');
+ if(NEG0.test(s))return 'geleng';
+ const pos=POS0.test(s)&&!/\btapi\b/.test(s);
+ if(!pos&&NOTKNOW.some(r=>r.test(t)))return 'geleng';
+ return 'nod';
+};
+
+/* ---------- 3) mainkan efek di pil yang sedang tampil ---------- */
+let lastPlay=0,wsLive=0;
+const pilih=()=>{
+ const s=document.getElementById('xst'),d=document.getElementById('xdi');
+ if(s&&!s.hidden){const t=(s.querySelector('.xst-t')||{}).textContent||'';return /menelpon|melihat|memanggil/i.test(t)?s:null}/* status lain (mencari, berpikir): tunggu selesai */
+ return d&&!d.hidden?d:null;
+};
+const main=(kind,tries)=>{
+ const el=pilih();
+ if(!el){if((tries||0)<20)setTimeout(()=>main(kind,(tries||0)+1),200);return}
+ const c='xag-'+kind;
+ ['xdi','xst'].forEach(i=>{const x=document.getElementById(i);if(x)x.classList.remove('xag-nod','xag-geleng')});
+ void el.offsetWidth;el.classList.add(c);
+ setTimeout(()=>el.classList.remove(c),1150);
+};
+const play=kind=>{const n=Date.now();if(n-lastPlay<2500)return;lastPlay=n;main(kind,0)};
+window.xAngGel={angguk:()=>play('nod'),geleng:()=>play('geleng'),klasifikasi:classify,tanya:isQ};
+
+/* ---------- 4) chat utama + telepon/video call Reguler & Medium (lewat gelembung #ms) ---------- */
+const ms=document.getElementById('ms');
+if(ms){
+ let pend=null;
+ const inCall=()=>!!(window.__vcMode||document.querySelector('#xvoice.on,#vcu'));
+ new MutationObserver(list=>{
+  for(const m of list)for(const n of m.addedNodes){
+   if(n.nodeType!==1)continue;
+   const u=n.matches&&n.matches('.um')?n:(n.querySelector?n.querySelector('.um'):null);
+   if(!u)continue;
+   if(Date.now()-wsLive<8000){pend=null;continue}/* Plus/Ultra sudah ditangani lewat transkrip */
+   if(isQ(u.textContent,inCall()))pend={t:Date.now(),n:ms.querySelectorAll('.bm').length,last:'',ts:0};else pend=null;
+  }
+ }).observe(ms,{childList:true});
+ setInterval(()=>{
+  if(!pend)return;
+  const now=Date.now();if(now-pend.t>120000){pend=null;return}
+  const sd=document.getElementById('sd');if(sd&&sd.dataset.b)return;/* bot masih menjawab */
+  const b=ms.querySelectorAll('.bm');if(b.length<=pend.n)return;
+  const txt=(b[b.length-1].textContent||'').trim();if(!txt)return;
+  if(txt!==pend.last){pend.last=txt;pend.ts=now;return}
+  if(now-pend.ts<700)return;/* teks sudah diam */
+  pend=null;play(classify(txt));
+ },250);
+}
+
+/* ---------- 5) Telephone Plus & Video Call Ultra (Gemini Live, lewat transkrip suara) ---------- */
+const Base=window.WebSocket;
+if(Base){
+ class XAG extends Base{
+  constructor(u,p){
+   p===undefined?super(u):super(u,p);
+   if(!/generativelanguage\.googleapis\.com.*BidiGenerateContent/.test(String(u)))return;
+   const S={inT:'',outT:'',out:false,q:false,dec:false,tm:0};
+   const reset=()=>{clearTimeout(S.tm);S.inT='';S.outT='';S.out=false;S.q=false;S.dec=false};
+   const decide=force=>{
+    if(S.dec||!S.q||!S.outT)return;
+    if(!force&&S.outT.length<28&&!/[.!?]\s*$/.test(S.outT))return;
+    S.dec=true;play(classify(S.outT));
+   };
+   this.addEventListener('message',async e=>{
+    let d;try{d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
+    const sc=d&&d.serverContent;if(!sc)return;
+    wsLive=Date.now();
+    if(sc.interrupted){reset();return}
+    if(sc.inputTranscription&&sc.inputTranscription.text){
+     if(S.out)reset();/* giliran bicara baru dari pengguna */
+     S.inT+=sc.inputTranscription.text;
+    }
+    if(sc.outputTranscription&&sc.outputTranscription.text){
+     if(!S.out){S.out=true;S.q=isQ(S.inT,true);S.dec=false;S.outT='';clearTimeout(S.tm);S.tm=setTimeout(()=>decide(true),1800)}
+     S.outT+=sc.outputTranscription.text;
+     decide(false);
+    }
+    if(sc.turnComplete){decide(true);reset()}
+   });
+  }
+  send(data){
+   try{
+    if(typeof data==='string'&&data.charCodeAt(0)===123&&data.indexOf('"setup"')>0&&/generativelanguage\.googleapis\.com.*BidiGenerateContent/.test(String(this.url))){
+     const j=JSON.parse(data),su=j&&j.setup;
+     if(su){
+      let ch=false;
+      if(!su.inputAudioTranscription){su.inputAudioTranscription={};ch=true}
+      if(!su.outputAudioTranscription){su.outputAudioTranscription={};ch=true}
+      if(ch)data=JSON.stringify(j);
+     }
+    }
+   }catch(e){}
+   return super.send(data);
+  }
+ }
+ window.WebSocket=XAG;
+}
+}catch(e){try{console.warn('Bot di pil mengangguk/menggeleng tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR BOT DI PIL MENGANGGUK / MENGGELENG ===== -->
+
+
 </body></html>
