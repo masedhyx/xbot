@@ -22793,4 +22793,78 @@ if(Base){
 <!-- ===== AKHIR BOT DI PIL MENGANGGUK / MENGGELENG ===== -->
 
 
+<!-- ===== TOMBOL TAMPILKAN SEMUA KUNCI & SECRET (di paling atas Pengaturan). Hapus blok ini sampai AKHIR untuk membatalkan ===== -->
+<script id="xshowkeys-js">
+(()=>{try{
+const sm=document.getElementById('sm');if(!sm)return;
+const SEC=/key|token|secret|pass|auth|serper|tavily|gemini|groq|pixabay|pexels|unsplash|parallel|openrouter|orkey/i;
+const SKIP=/^xpw$/;
+const mk=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+function rows(){
+ const out=[];
+ const walk=(o,p,src)=>{
+  if(o==null)return;
+  if(typeof o==='string'){if(o.trim()&&SEC.test(p[p.length-1]||''))out.push([src+' › '+p.join(' › '),o]);return}
+  if(Array.isArray(o)){o.forEach((v,i)=>walk(v,p.concat(String(i)),src));return}
+  if(typeof o==='object'){for(const k in o)walk(o[k],p.concat(k),src)}
+ };
+ try{for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);if(SKIP.test(k))continue;
+  const v=localStorage.getItem(k);if(v==null)continue;
+  let j=null;try{j=JSON.parse(v)}catch(e){}
+  if(j&&typeof j==='object')walk(j,[],k);
+  else if(SEC.test(k)&&v.trim())out.push([k,v]);
+ }}catch(e){}
+ return out;
+}
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}};
+function bikin(){
+ let open=false;
+ const d=mk('div','margin:10px 0 14px;padding:12px;border:1px solid #2a3a55;border-radius:12px;background:#0d1626');
+ d.id='xshowkeys';
+ const b=mk('button','width:100%;padding:11px;border-radius:10px;border:0;background:#1f6feb;color:#fff;font-size:15px;font-weight:600');
+ b.type='button';
+ const box=mk('div','margin-top:10px;display:none');
+ const inputs=show=>sm.querySelectorAll('input[type=password],input[data-xsk]').forEach(i=>{
+  if(show&&i.type==='password'){i.type='text';i.setAttribute('data-xsk','1')}
+  else if(!show&&i.getAttribute('data-xsk')){i.type='password';i.removeAttribute('data-xsk')}
+ });
+ const btn=(txt,onclick)=>{const x=mk('button','padding:6px 12px;border-radius:8px;border:1px solid #2f4468;background:#14233b;color:#cfe0ff;font-size:12px',txt);x.type='button';x.onclick=onclick;return x};
+ const fill=()=>{
+  box.textContent='';
+  const r=rows();
+  box.append(mk('div','font-size:12px;color:#8aa4c8;margin-bottom:8px',r.length?('Tersimpan di browser ini: '+r.length+' nilai. Kolom password di bawah juga sudah dibuka.'):'Tidak ada kunci tersimpan di browser ini. Kolom password di bawah sudah dibuka.'));
+  if(r.length){
+   const all=btn('Salin semua',async e=>{const ok=await copy(r.map(x=>x[0]+' = '+x[1]).join('\n'));e.target.textContent=ok?'Tersalin ✓':'Gagal menyalin';setTimeout(()=>{e.target.textContent='Salin semua'},1500)});
+   box.append(all);
+  }
+  r.forEach(([n,v])=>{
+   const w=mk('div','margin:8px 0;padding:8px;border-radius:8px;background:#0a101c');
+   w.append(mk('div','font-size:11px;color:#7fa6d8;margin-bottom:3px;word-break:break-all',n));
+   w.append(mk('div','font:12px/1.4 ui-monospace,Menlo,monospace;color:#e8eefc;word-break:break-all;user-select:text;-webkit-user-select:text;margin-bottom:6px',v));
+   w.append(btn('Salin',async e=>{const ok=await copy(v);e.target.textContent=ok?'Tersalin ✓':'Gagal';setTimeout(()=>{e.target.textContent='Salin'},1500)}));
+   box.append(w);
+  });
+ };
+ const paint=()=>{b.textContent=open?'🙈 Sembunyikan semua kunci':'🔑 Tampilkan semua kunci & secret';box.style.display=open?'block':'none'};
+ b.onclick=()=>{open=!open;if(open)fill();else box.textContent='';inputs(open);paint()};
+ paint();d.append(b,box);return d;
+}
+let el=null;
+function pasang(){
+ try{
+  const ada=!sm.hidden&&sm.querySelector('#k_openrouter');
+  if(!ada){if(el&&el.parentNode)el.remove();el=null;return}
+  if(el&&sm.contains(el))return;
+  el=bikin();
+  const back=sm.querySelector('#x');
+  if(back&&back.parentNode===sm)back.after(el);else sm.insertBefore(el,sm.firstChild);
+ }catch(e){}
+}
+new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});
+setTimeout(pasang,800);
+}catch(e){try{console.warn('Tombol kunci tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TOMBOL TAMPILKAN KUNCI ===== -->
+
 </body></html>
