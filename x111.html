@@ -22614,4 +22614,41 @@ window.XPLUS_HUMAN={memLoad,memMerge,memPrompt,setEmo,emoKey,rel};
 <!-- ===== AKHIR TELEPHONE PLUS MANUSIAWI ===== -->
 
 
+<!-- ===== TAMBAHAN: BOT DI PIL MENGIKUTI KOTAK KETIK (melirik ke bawah saat mengetik, miring + satu mata menyipit saat menghapus, menyipit senang saat kirim). Blok mandiri di akhir; kode lama TIDAK diubah. Hanya menyentuh bot di pil #xdi; diam saat pil status (#xst) tampil. Hapus dari sini sampai AKHIR untuk membatalkan ===== -->
+<style>
+#xdi svg>g{transform-origin:10px 10px;transform:translate(var(--bl-x,0px),var(--bl-y,0px)) rotate(var(--bl-r,0deg)) scale(var(--bl-s,1));transition:transform .25s ease-out}
+#xdi svg>g>.e:first-child{scale:1 var(--bl-l,1);transition:scale .2s}
+#xdi svg>g>.e:last-child{scale:1 var(--bl-q,1);transition:scale .2s}
+@media (prefers-reduced-motion:reduce){#xdi svg>g,#xdi svg>g>.e{transition:none}}
+</style>
+<script>
+(()=>{try{
+if(window._xBotIkut)return;window._xBotIkut=1;
+const T=document.getElementById('tx');if(!T)return;
+const H=document.documentElement;
+let last=T.value.length,tm=0,moved=false;
+const set=(x,y,r,s,l,q)=>{moved=true;const S=(k,v)=>H.style.setProperty(k,v);S('--bl-x',x+'px');S('--bl-y',y+'px');S('--bl-r',r+'deg');S('--bl-s',s);S('--bl-l',l);S('--bl-q',q)};
+const rest=()=>{if(!moved)return;moved=false;['--bl-x','--bl-y','--bl-r','--bl-s','--bl-l','--bl-q'].forEach(k=>H.style.removeProperty(k))};
+const sibuk=()=>{const x=document.getElementById('xst');return !!(x&&!x.hidden)};
+const ok=()=>{const p=document.getElementById('xdi');return !!(p&&!p.hidden)&&!sibuk()};
+const tunda=ms=>{clearTimeout(tm);tm=setTimeout(rest,ms)};
+T.addEventListener('input',()=>{
+ const n=T.value.length,o=last;last=n;
+ if(!ok()){rest();return}
+ if(!n&&!o)return;
+ if(n<o)set(-1.4,1,-12,1,.45,1);else set(((n%12)-6)*.3,1.7,0,1.08,1,1);
+ tunda(1300);
+});
+/* kirim: aplikasi mengosongkan kotak tanpa peristiwa input, jadi dipantau ringan tiap 250 ms */
+setInterval(()=>{
+ const n=T.value.length;
+ if(sibuk()){if(moved)rest();last=n;return}
+ if(n===last)return;
+ const o=last;last=n;
+ if(n===0&&o>0&&ok()){set(0,-.4,6,1,.28,.28);tunda(1100)}
+},250);
+}catch(e){try{console.warn('Bot di pil mengikuti kotak ketik tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR BOT DI PIL MENGIKUTI KOTAK KETIK ===== -->
+
 </body></html>
