@@ -149,11 +149,11 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 /* composer */
 .composer{position:absolute;z-index:20;left:0;right:0;bottom:0;padding:0 12px max(10px,calc(env(safe-area-inset-bottom) - 34px));
   background:linear-gradient(rgba(2,2,0,0),var(--bg) 22%)}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:14px 16px 12px}
-#inp{width:100%;background:none;border:0;outline:0;resize:none;color:var(--text);font:inherit;font-size:17px;line-height:1.35;
+.box{border:1px solid var(--line)}
+#inp{width:100%;background:none;border:0;outline:0;resize:none;color:var(--text);font:inherit;
   height:26px;max-height:140px;display:block;padding:0}
 #inp::placeholder{color:#7b787c}
-.row{display:flex;align-items:center;justify-content:space-between;margin-top:17.5px}
+.row{display:flex;align-items:center;justify-content:space-between}
 .chips{display:flex;gap:8px}
 .chip{height:31px;padding:0 11px;border-radius:16px;background:var(--chip);color:#5b7bff;border:1px solid #27345f;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .chip svg{width:17px;height:17px}
@@ -3334,7 +3334,6 @@ html,body{position:fixed;left:0;top:0;width:100%;height:100%}
   function mandiri(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
   window.__ATAS=atas;window.__MANDIRI=mandiri;
   window.__FH=function(){var h=window.innerHeight,e=document.documentElement,b=document.body;if(mandiri()&&h>window.innerWidth&&atas()>0&&screen.height>h){h=screen.height;e.style.height=e.style.minHeight=h+'px';if(b)b.style.height=b.style.minHeight=h+'px';e.classList.add('xpenuh');e.style.setProperty('--dh',(h-window.innerHeight)+'px');return h}e.classList.remove('xpenuh');e.style.height=e.style.minHeight='';if(b)b.style.height=b.style.minHeight='';e.style.setProperty('--dh','0px');return h};
-  window.__VH=function(t){var f=window.__FH();return f-t<=60?f:t};
   window.addEventListener('orientationchange',function(){sat=0});
 })();
 </script>
@@ -3353,7 +3352,7 @@ const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
 /* hanya satu hal yang berubah tiap frame: --kb (dan --ko). Cek "dekat dasar" dihitung sekali di awal gerak, bukan tiap frame */
 const apply=k=>{set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');if(st)ms.scrollTop=1e9};
-const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
+const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t)};
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
 const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=mn.classList.contains('has-chat')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
@@ -3366,7 +3365,7 @@ const settle=()=>{const k=__FH()-v.height;
   if(Math.abs(k-last)>2){last=k;clearTimeout(sett);sett=setTimeout(settle,160);return}
   open=1;pend=0;store(k);if(Math.abs(k-tgt)>3)go(k)}
  else{if(foc()){if(tgt<1)go(guess())}else{open=0;if(!pend)go(0)}}};
-const fit=()=>{const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vh',__VH(v.height)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
+const fit=()=>{const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
 v.addEventListener('resize',()=>{pump();fit()});v.addEventListener('scroll',()=>{pin();pump(600)});window.addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
 /* naik langsung saat kolom ketik ditekan; kalau keyboard ternyata tidak muncul (keyboard fisik), turun lagi */
 tx.addEventListener('focus',()=>{pump();clearTimeout(pt);if(open){settle();return}pend=1;go(guess());pt=setTimeout(()=>{pend=0;settle()},900)});
