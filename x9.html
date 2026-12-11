@@ -6,6 +6,9 @@ try{var u=(localStorage.getItem('edhyx_relay')||'https://edhyx-relay.edhymaster7
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#020200">
+<style id="xboot">html:not(.xr) body{visibility:hidden}</style>
+<script>/* tahan tampilan sampai semua gaya & ukuran siap (mencegah kilatan keyboard lama + lompatan bot). Pengaman: otomatis tampil maksimal 3 detik */
+setTimeout(function(){document.documentElement.classList.add('xr')},3000);</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Obrolan baru</title>
@@ -7559,6 +7562,18 @@ document.addEventListener('touchmove',e=>{const t=e.target;if(t&&t.closest&&t.cl
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 sync();
 }catch(e){try{console.warn('Kunci header tidak aktif:',e)}catch(_){}}})();
+</script>
+<script>
+/* ===== SIAP TAMPIL: di aplikasi layar utama iOS, area aman (safe-area) kadang baru terbaca beberapa ms setelah dibuka, sehingga tinggi layar awal salah (kolom ketik terlalu tinggi sampai ditekan). Blok ini mengukur ulang sampai area aman terbaca, lalu baru menampilkan halaman. Hapus blok ini dan blok #xboot di <head> untuk membatalkan ===== */
+(function(){var R=document.documentElement,t0=Date.now(),done=0;
+function sudah(){try{return !(window.__MANDIRI&&__MANDIRI())||(window.__ATAS&&__ATAS()>0)}catch(e){return true}}
+function tampil(){if(done)return;done=1;try{if(window.visualViewport)visualViewport.dispatchEvent(new Event('resize'))}catch(e){}
+ try{if(window.__botTengah)__botTengah()}catch(e){}
+ requestAnimationFrame(function(){requestAnimationFrame(function(){R.classList.add('xr')})})}
+function cek(){if(done)return;if(sudah()||Date.now()-t0>900){tampil()}else setTimeout(cek,40)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cek);else cek();
+window.addEventListener('load',function(){if(!done)cek()});
+})();
 </script>
 </body>
 </html>
