@@ -3780,7 +3780,7 @@ new MutationObserver(()=>{
 if(window._xVR)return;window._xVR=1;
 const app=document.getElementById('app'),chat=document.getElementById('chat');if(!app||!chat)return;
 const RE=/\b(balas|jawab|bacakan|bacain|ucapkan|bicara|ngomong)\w*\b[^.?!\n]{0,30}\b(suara|voice|lisan|bersuara)\b|\b(pakai|dengan|pake|via)\s+suara\b/i;
-const S={pend:false,playing:false,done:false,bound:false,a:null,fb:0};
+const S={pend:false,playing:false,done:false,bound:false,a:null,fb:0,el:null};
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
@@ -3869,9 +3869,15 @@ const bind=au=>{S.bound=true;S.pend=false;clearTimeout(S.fb);build(au)};
 /* tangkap audio blob yang diputar pemutar Gemini TTS setelah jawaban selesai */
 const op=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(){
+ try{if(/^blob:/.test(this.src||''))S.el=this}catch(e){}
  try{if(S.pend&&S.done&&!S.bound&&/^blob:/.test(this.src||''))bind(this)}catch(e){}
  return op.apply(this,arguments);
 };
+
+/* obrolan baru / ganti obrolan / hapus riwayat: hentikan suara yang masih jalan dan bersihkan status kartu suara, supaya pil tidak tertahan "sedang berbicara" */
+window._xVRstop=()=>{try{reset();S.a=null;try{if(S.el)S.el.pause()}catch(e){}S.el=null}catch(e){}};
+document.addEventListener('click',e=>{try{const t=e.target&&e.target.closest&&e.target.closest('#new,#dNew,#hist .hi,#clrAll');if(!t)return;
+ try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}window._xVRstop()}catch(_){}},true);
 
 /* mulai: pesan pengguna meminta balasan suara */
 let was=app.classList.contains('busy');
