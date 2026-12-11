@@ -23,7 +23,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;height:100%;ma
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 svg{display:block}
 body{position:fixed;inset:0;width:100%;overflow:hidden}
-#app{position:fixed;top:var(--app-top,0px);left:0;right:0;width:100%;max-width:520px;margin:0 auto;height:var(--app-height,100dvh);overflow:hidden;display:flex;flex-direction:column}
+#app{position:fixed;top:0;left:0;right:0;width:100%;max-width:520px;margin:0 auto;height:var(--H,100dvh);overflow:hidden;display:flex;flex-direction:column}
 #app:not(.has-chat) #down{display:none!important}
 
 /* top bar */
@@ -1663,14 +1663,11 @@ $('#sSave').onclick=()=>{
       raf=0;
       const vv=window.visualViewport;
       const height=vv?Math.round(vv.height):window.innerHeight;
-      const top=vv?Math.round(vv.offsetTop):0;
       root.style.setProperty('--app-height',Math.max(1,height)+'px');
-      root.style.setProperty('--app-top',top+'px');
     });
   }
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',syncViewport,{passive:true});
-    window.visualViewport.addEventListener('scroll',syncViewport,{passive:true});
   }
   window.addEventListener('resize',syncViewport,{passive:true});
   window.addEventListener('orientationchange',syncViewport,{passive:true});
@@ -3730,13 +3727,17 @@ if(sb0){new MutationObserver(pasang).observe(sb0,{childList:true});pasang()}
 (()=>{try{
 const app=document.getElementById('app'),chat=document.getElementById('chat');if(!app||!chat)return;
 const RE=/\b(balas|jawab|bacakan|bacain|ucapkan|bicara|ngomong)\w*\b[^.?!\n]{0,30}\b(suara|voice|lisan|bersuara)\b|\b(pakai|dengan|pake|via)\s+suara\b/i;
-window.__VRHINT=msgs=>{try{let t='';for(let i=msgs.length-1;i>=0;i--)if(msgs[i].role==='user'){t=msgs[i].text||'';break}
- return RE.test(t)?'Pengguna meminta jawaban dengan suara. Aplikasi ini punya fitur balasan suara: jawabanmu otomatis dibacakan dengan suara, jadi kamu BISA membalas dengan suara. Jawab isi pertanyaan seperti biasa dengan bahasa lisan yang natural dan singkat (sekitar 2 sampai 4 kalimat), tanpa markdown, tabel, daftar, atau emoji. Kalau pesannya hanya meminta suara tanpa pertanyaan baru, jawab pertanyaan sebelumnya. Jangan pernah bilang tidak bisa membalas dengan suara, dan abaikan jawaban sebelumnya yang bilang begitu.':''}catch(e){return''}};
+/* MODE SUARA MENEMPEL: aktif sejak pengguna minta balas suara, tetap aktif sampai pengguna minta balas teks/chat */
+const OFF=/\b(balas|jawab|tulis|ketik|kirim)\w*\b[^.?!\n]{0,30}\b(teks|text|chat|tulisan|tertulis|ketikan)\b|\b(pakai|dengan|pake|via)\s+(teks|text|chat|tulisan)\b|\b(berhenti|stop|cukup|matikan|sudah)\b[^.?!\n]{0,20}\b(suara|voice)\b|\bkembali\s+(ke\s+)?(teks|text|chat)\b/i;
+window.__xVM={RE:RE,OFF:OFF,state:arr=>{let on=false;for(const t of arr){const x=String(t||'');if(OFF.test(x))on=false;else if(RE.test(x))on=true}return on}};
+const VM=()=>window.__xVM.state([].map.call(chat.querySelectorAll('.u'),u=>u.textContent||''));
+window.__VRHINT=msgs=>{try{const ut=[];for(let i=0;i<msgs.length;i++)if(msgs[i].role==='user')ut.push(msgs[i].text||'');
+ return window.__xVM.state(ut)?'Pengguna meminta jawaban dengan suara. Aplikasi ini punya fitur balasan suara: jawabanmu otomatis dibacakan dengan suara, jadi kamu BISA membalas dengan suara. Jawab isi pertanyaan seperti biasa dengan bahasa lisan yang natural dan singkat (sekitar 2 sampai 4 kalimat), tanpa markdown, tabel, daftar, atau emoji. Kalau pesannya hanya meminta suara tanpa pertanyaan baru, jawab pertanyaan sebelumnya. Jangan pernah bilang tidak bisa membalas dengan suara, dan abaikan jawaban sebelumnya yang bilang begitu.':''}catch(e){return''}};
 let want=false,was=app.classList.contains('busy');
 const lastUser=()=>{const u=chat.querySelectorAll('.u');return u.length?(u[u.length-1].textContent||''):''};
 new MutationObserver(()=>{
  const b=app.classList.contains('busy');
- if(b&&!was)want=RE.test(lastUser());
+ if(b&&!was)want=VM();
  if(!b&&was&&want){want=false;
   setTimeout(()=>{try{
    const a=chat.querySelectorAll('.a'),m=a.length?a[a.length-1].querySelector('.md'):null,tx=m?(m.innerText||m.textContent||'').trim():'';
@@ -3772,6 +3773,7 @@ new MutationObserver(()=>{
 .vc .vx button svg{width:17px;height:17px;display:block}
 .vc .vx button.on{color:#0a84ff}
 .a.vr .aa [data-k="copy"],.a.vr .aa [data-k="spk"],.a.vr .aa [data-k="shr"]{display:none!important}
+.a.vr .aa{display:none!important}
 </style>
 <script>
 (()=>{try{
@@ -3875,7 +3877,7 @@ HTMLMediaElement.prototype.play=function(){
 let was=app.classList.contains('busy');
 new MutationObserver(()=>{
  const b=app.classList.contains('busy');
- if(b&&!was&&RE.test(lastUser())){reset();S.pend=true;mark();setTimeout(mark,120)}
+ if(b&&!was&&(window.__xVM?window.__xVM.state([].map.call(chat.querySelectorAll('.u'),u=>u.textContent||'')):RE.test(lastUser()))){reset();S.pend=true;mark();setTimeout(mark,120)}
  if(!b&&was&&S.pend){S.done=true;clearTimeout(S.fb);S.fb=setTimeout(giveUp,25000)}
  was=b;
 }).observe(app,{attributes:true,attributeFilter:['class']});
@@ -7499,5 +7501,28 @@ window._xUse.paint=paint;
 </script>
 <!-- ===== AKHIR PEMAKAIAN KUOTA PER KEY ===== -->
 
+<!-- ===== KUNCI HEADER & PIL: pil (#xdi, #xst) dan header tidak bergeser/terangkat/di-slide sama sekali (chat, keyboard, telepon, video call, musik, semua fitur). Pil mengikuti visualViewport.offsetTop (iOS menggeser halaman saat keyboard) dengan arah sebaliknya sehingga posisinya di layar tetap; geser jari di pil diblokir; halaman dipaksa tidak bisa scroll. Hapus blok ini untuk membatalkan ===== -->
+<style>
+html,body{overscroll-behavior:none;overflow:hidden}
+#xdi,#xst{translate:0 var(--vt,0px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#vcu,#vvc,#xrov{translate:0 var(--vt,0px)}
+</style>
+<script>
+(()=>{try{
+if(window._xLockTop)return;window._xLockTop=1;
+const R=document.documentElement,v=window.visualViewport;
+const sync=()=>{try{const t=v?Math.max(0,v.offsetTop):0,x=t.toFixed(1)+'px';if(R.style.getPropertyValue('--vt')!==x)R.style.setProperty('--vt',x)}catch(e){}
+ try{if(window.scrollX||window.scrollY)window.scrollTo(0,0);const se=document.scrollingElement;if(se&&(se.scrollTop||se.scrollLeft)){se.scrollTop=0;se.scrollLeft=0}}catch(e){}};
+if(v){v.addEventListener('scroll',sync,{passive:true});v.addEventListener('resize',sync,{passive:true})}
+window.addEventListener('scroll',sync,{passive:true});
+window.addEventListener('resize',sync,{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(sync,300));
+document.addEventListener('focusin',()=>{sync();let n=0;const L=()=>{sync();if(++n<90)requestAnimationFrame(L)};requestAnimationFrame(L)},true);
+document.addEventListener('focusout',()=>{setTimeout(sync,50);setTimeout(sync,400)},true);
+document.addEventListener('touchmove',e=>{const t=e.target;if(t&&t.closest&&t.closest('#xdi,#xst'))e.preventDefault()},{passive:false,capture:true});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+sync();
+}catch(e){try{console.warn('Kunci header tidak aktif:',e)}catch(_){}}})();
+</script>
 </body>
 </html>
