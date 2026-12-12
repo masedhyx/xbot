@@ -1026,7 +1026,10 @@ const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
 /* hanya satu hal yang berubah tiap frame: --kb (dan --ko). Cek "dekat dasar" dihitung sekali di awal gerak, bukan tiap frame */
 /* PERBAIKAN HENTAKAN: tinggi #ms berubah tiap frame saat keyboard bergerak (margin-bottom = --kb). Dulu ruang kosong bawah (--pb) baru dihitung ulang SESUDAH ukuran berubah, jadi gulir sempat terjepit lalu dikoreksi = isi chat turun lalu menghentak naik, dan ikon jawaban lama sekilas muncul di atas. Sekarang --pb dihitung dari tinggi #ms yang AKAN terjadi dan ditulis bersamaan dengan --kb dalam satu langkah (sebelum browser menghitung layout), sehingga posisi gulir tidak pernah terjepit. */
-const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,nh=ms.clientHeight+(wl?0:pk-k);if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy};
+const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,nh=ms.clientHeight+(wl?0:pk-k);if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');set(R,'--sck',k.toFixed(1)+'px');set(R,'--sco',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
+/* jarak panel Super Computer ke keyboard diukur dari posisi kolom ketik yang sebenarnya (selalu serapat mungkin, tidak menutupi kolom ketik walau kolomnya jadi beberapa baris) */
+const scg=()=>{const so=parseFloat(R.getPropertyValue('--sco'))||0;if(so<.99)return;const g=Math.round(window.innerHeight-(parseFloat(R.getPropertyValue('--sck'))||0)-card.getBoundingClientRect().top)+2;if(g>30&&g<260)set(R,'--scg',g+'px')};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(tgt>0&&Math.abs(cur-tgt)<.5)scg()}).observe(card);
 const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
@@ -1066,6 +1069,15 @@ card.addEventListener('click',e=>{if(e.target.closest('button'))return;tx.focus(
 window.kbClose=()=>{sdTap=0;ns=Date.now()+900;clearTimeout(ho);ho=0;clearTimeout(pt);pend=0;try{kp.blur()}catch(e){}try{tx.blur()}catch(e){}};
 })();
 </script>
+<!-- PERBAIKAN Super Computer + keyboard: saat keyboard terbuka, bagian bawah taskbar yang kosong (jatah garis home iPhone) dipotong, dan tepi bawah panel berhenti ±3 baris (57px) di atas keyboard. Ikut bergerak mulus bersama keyboard lewat --sck / --sco. Tidak berpengaruh saat keyboard tertutup atau panel diperbesar (⤡). -->
+<style>
+@property --scg{syntax:'<length>';inherits:true;initial-value:57px}
+:root{transition:--scg .16s ease-out}
+html #sc:not(.sc-max){height:auto!important;max-height:400px;min-height:180px;bottom:calc(var(--sck,0px) + var(--scg,57px))!important}
+html #sc.sc-max{min-height:180px;bottom:max(calc(var(--sck,0px) + var(--scg,57px)),calc(env(safe-area-inset-bottom,0px) + 151px))!important}
+html #sc .tk{height:calc(var(--tkh) + env(safe-area-inset-bottom,0px)*(1 - var(--sco,0)))!important;padding-bottom:calc(env(safe-area-inset-bottom,0px)*(1 - var(--sco,0)))!important}
+html #sc .pn{bottom:calc(var(--tkh) + 8px + env(safe-area-inset-bottom,0px)*(1 - var(--sco,0)))!important}
+</style>
 <!-- TAMBAHAN 4: teks putih murni + warna lebih tajam (hanya CSS, fungsi tidak diubah) -->
 <style>
 body,.bt,.um,#tx,.mi,.bi,.u,#wl h2{color:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
