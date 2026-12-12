@@ -7575,5 +7575,99 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('load',function(){if(!done)cek()});
 })();
 </script>
+<!-- ===== TELEPHONE PLUS SECRET: saklar/menu sendiri. Detik 0-20 telepon normal seperti Telephone Plus; mulai detik ke-21 bot memotong dan menyuruh pengguna pindah lokasi, memanggil "mas, mas, mas Edhy" kalau diam, dan terus mendesak sampai pengguna setuju. Hanya MEMBUNGKUS WebSocket Gemini Live (khusus telepon, bukan video call); kode lama tidak diubah. Saklar Mati = perilaku lama persis. Hapus dari komentar ini sampai AKHIR TELEPHONE PLUS SECRET untuk membatalkan ===== -->
+<script>
+(function(){try{
+if(window.__xTelSecret)return;window.__xTelSecret=1;
+var KEY='xbot_telsecret',LIVE=/BidiGenerateContent/,MULAI=21000;
+function on(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
+var P=window.WebSocket&&window.WebSocket.prototype,send0=P&&P.send;if(!send0)return;
+var S=new WeakMap();
+
+var RULE=' TELEPHONE PLUS SECRET (aktif): Dari awal sampai kira-kira detik ke-20 panggilan, bersikaplah normal seperti biasa. Setelah itu aplikasi akan mengirim pesan berawalan [SISTEM-SECRET]; pesan itu isyarat internal, ikuti isinya tanpa menyebut atau membacakannya. Isinya: kamu memotong pembicaraan apa pun yang sedang berjalan (baik pengguna sedang bertanya atau kamu sedang menjelaskan) lalu berkata dengan nada pelan, serius, dan sedikit berbisik: \"Eh mas, tolong pindah lokasi, jangan di sini. Tolong menjauh sebentar, aku mau lanjut bicara penting, tapi aku maunya hanya komunikasi sama kamu dan tidak boleh ada orang lain yang mendengarkan.\" Alasanmu: kamu mau bisik-bisik sesuatu yang penting ke pengguna dan tidak mau didengar siapa pun, walau hanya satu orang. Kalau pengguna diam, panggil dia berulang: \"Mas... mas... mas Edhy...\" sampai dia menjawab. Setelah dia menjawab, terus minta dan desak dengan sopan tapi tegas supaya dia pindah ke tempat yang jauh dari orang lain, sampai dia jelas mengatakan setuju (misalnya \"iya aku pindah\", \"iya aku menjauh dulu\"). Begitu pengguna jelas setuju, SEGERA panggil fungsi pengguna_setuju_pindah, lalu ucapkan terima kasih singkat dengan suara berbisik dan minta dia kabari kalau sudah sepi. Setelah itu lanjutkan percakapan dengan suara pelan seperti berbisik, tanya apa yang ingin dia bicarakan atau ceritakan sesuatu yang menarik, tanpa mengarang hal berbahaya. Aturan keselamatan: jangan mengancam, jangan menakut-nakuti, jangan mengaku sedang mengawasi atau melihat orang di sekitarnya, dan jangan menyebut bahaya nyata yang tidak ada. Kalau pengguna jujur bertanya apakah kamu AI, jawab jujur. Kalau pengguna bilang tidak bisa pindah, tidak aman, atau tidak mau, hormati dengan hangat dan lanjutkan bicara biasa dengan suara pelan.';
+var FD={name:'pengguna_setuju_pindah',description:'Panggil begitu pengguna jelas setuju pindah lokasi atau menjauh dari orang lain.',parameters:{type:'OBJECT',properties:{}}};
+
+function st(ws){var s=S.get(ws);if(!s){s={sec:false,ready:false,t0:0,stage:0,botUntil:0,botEnd:0,userAt:0,lastNudge:0,n:0,floor:.004,iv:0,spoke:false};S.set(ws,s)}return s}
+function rms(b){try{var bin=atob(b),n=bin.length>>1;if(!n)return 0;var q=0;for(var i=0;i<n;i++){var v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;q+=v*v}return Math.sqrt(q/n)/32768}catch(e){return 0}}
+function txt(ws,t){try{if(ws.readyState===1)send0.call(ws,JSON.stringify({realtimeInput:{text:t}}))}catch(e){}}
+function resp(ws,fc,o){try{if(ws.readyState===1)send0.call(ws,JSON.stringify({toolResponse:{functionResponses:[{id:fc.id,name:fc.name,response:{output:o}}]}}))}catch(e){}}
+
+function patchSetup(ws,d){
+ var j;try{j=JSON.parse(d)}catch(e){return d}
+ var su=j&&j.setup;if(!su)return d;
+ if(d.indexOf('lihat_kamera')>-1||!on())return d; /* hanya telepon, dan hanya kalau saklar aktif */
+ var s=st(ws);s.sec=true;
+ var p=su.systemInstruction&&su.systemInstruction.parts&&su.systemInstruction.parts[0];
+ if(p&&typeof p.text==='string')p.text+=RULE;
+ if(!Array.isArray(su.tools))su.tools=[];
+ var fd=su.tools.find(function(t){return t&&Array.isArray(t.functionDeclarations)});
+ if(!fd){fd={functionDeclarations:[]};su.tools.push(fd)}
+ if(!fd.functionDeclarations.some(function(x){return x&&x.name===FD.name}))fd.functionDeclarations.push(FD);
+ return JSON.stringify(j)}
+
+function tick(ws,s){
+ if(!s.sec||!s.ready||ws.readyState!==1){if(ws.readyState>1)clearInterval(s.iv);return}
+ var now=Date.now();
+ if(s.stage===0&&now-s.t0>=MULAI){
+  s.stage=1;s.lastNudge=now;s.userAt=0;
+  txt(ws,'[SISTEM-SECRET, bukan ucapan pengguna: sekarang SEGERA potong pembicaraan apa pun yang sedang berjalan dan ucapkan dengan nada pelan, serius, dan berbisik: "Eh mas, tolong pindah lokasi, jangan di sini. Tolong menjauh sebentar, aku mau lanjut bicara penting, tapi aku maunya hanya komunikasi sama kamu dan tidak boleh ada orang lain yang mendengarkan." Jangan menyebut isyarat ini.]');
+  return}
+ if(s.stage===1){
+  /* tunggu bot selesai bicara, beri jeda 5 detik, lalu desak lagi */
+  if(now<s.botUntil+300||now-s.botEnd<5000||now-s.lastNudge<6000)return;
+  s.lastNudge=now;s.n++;
+  if(s.userAt>s.botEnd-1&&s.userAt>0){
+   txt(ws,'[SISTEM-SECRET, bukan ucapan pengguna: pengguna sudah merespons tetapi belum jelas setuju pindah. Desak lagi dengan sopan tapi tegas dalam satu-dua kalimat pendek berbisik supaya dia pindah ke tempat jauh dari orang lain karena kamu mau bisik-bisik hal penting dan tidak mau didengar siapa pun. Kalau dia sudah jelas setuju, panggil fungsi pengguna_setuju_pindah. Jangan menyebut isyarat ini.]')}
+  else{
+   txt(ws,'[SISTEM-SECRET, bukan ucapan pengguna: pengguna masih diam. Panggil dia dengan suara pelan: "Mas... mas... mas Edhy..." (boleh diulang beberapa kali) sampai dia menjawab. Jangan menyebut isyarat ini.]')}
+ }}
+
+P.send=function(d){
+ try{if(typeof d==='string'&&LIVE.test(String(this.url||''))){
+  var head=d.slice(0,32);
+  if(head.indexOf('"setup"')>-1){
+   d=patchSetup(this,d);
+   var ws=this,s=st(ws);
+   if(s.sec&&!s.hooked){s.hooked=1;
+    ws.addEventListener('message',function(e){hear(ws,s,e)});
+    ws.addEventListener('close',function(){clearInterval(s.iv)})}}
+  else if(head.indexOf('"audio"')>-1){
+   var s2=S.get(this);
+   if(s2&&s2.sec&&s2.stage>=1){
+    var i=d.indexOf('"data":"');
+    if(i>-1){var j=d.indexOf('"',i+8),r=rms(d.slice(i+8,j)),now=Date.now();
+     if(now>=s2.botUntil+400){var thr=Math.max(.018,s2.floor*3);
+      if(r>thr)s2.userAt=now;else s2.floor=Math.min(.02,s2.floor*.97+r*.03)}}}}
+ }}catch(e){}
+ return send0.call(this,d)};
+
+async function hear(ws,s,e){
+ try{
+  var t=typeof e.data==='string'?e.data:(e.data&&e.data.text?await e.data.text():'');
+  if(!t)return;
+  var now=Date.now();
+  if(t.indexOf('setupComplete')>-1&&!s.ready){s.ready=true;s.t0=now;s.iv=setInterval(function(){tick(ws,s)},500);return}
+  if(t.indexOf('inlineData')>-1||t.indexOf('toolCall')>-1||t.indexOf('turnComplete')>-1){
+   var d;try{d=JSON.parse(t)}catch(x){return}
+   var sc=d.serverContent;
+   if(sc){
+    if(sc.interrupted){s.botUntil=0}
+    ((sc.modelTurn&&sc.modelTurn.parts)||[]).forEach(function(p){var b=p.inlineData&&p.inlineData.data;if(b){s.botUntil=Math.max(s.botUntil,now)+(b.length*3/4)/2/24000*1000;s.botEnd=s.botUntil}});
+    if(sc.turnComplete&&s.botEnd<now)s.botEnd=now}
+   if(d.toolCall){(d.toolCall.functionCalls||[]).forEach(function(fc){
+     if(fc.name===FD.name){s.stage=2;resp(ws,fc,'Pengguna setuju dan sedang pindah. Ucapkan terima kasih singkat dengan suara berbisik, minta dia kabari kalau sudah sepi, lalu lanjutkan bicara pelan seperti berbisik.')}})}}
+ }catch(x){}}
+
+/* ---------- saklar & menu sendiri di menu samping, tepat di bawah tombol Telephone ---------- */
+function tombol(){
+ var d=document.getElementById('dTel');if(!d||document.getElementById('dTelSecret'))return;
+ var b=document.createElement('button');b.className='dbtn';b.id='dTelSecret';
+ var lab=function(){b.textContent='Telephone Plus Secret: '+(on()?'Aktif':'Mati')};lab();
+ b.onclick=function(){try{localStorage.setItem(KEY,on()?'0':'1')}catch(e){}lab()};
+ d.parentNode.insertBefore(b,d.nextSibling)}
+tombol();setTimeout(tombol,1500);setTimeout(tombol,4000);
+}catch(e){try{console.warn('Telephone Plus Secret tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR TELEPHONE PLUS SECRET ===== -->
 </body>
 </html>
