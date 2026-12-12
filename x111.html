@@ -1025,7 +1025,8 @@ const guess=()=>{const e=getE();return e>100?e:Math.round(land()?window.innerHei
 const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.setProperty(n,val)};
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
 /* hanya satu hal yang berubah tiap frame: --kb (dan --ko). Cek "dekat dasar" dihitung sekali di awal gerak, bukan tiap frame */
-const apply=k=>{set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');if(st)ms.scrollTop=1e9};
+/* PERBAIKAN HENTAKAN: tinggi #ms berubah tiap frame saat keyboard bergerak (margin-bottom = --kb). Dulu ruang kosong bawah (--pb) baru dihitung ulang SESUDAH ukuran berubah, jadi gulir sempat terjepit lalu dikoreksi = isi chat turun lalu menghentak naik, dan ikon jawaban lama sekilas muncul di atas. Sekarang --pb dihitung dari tinggi #ms yang AKAN terjadi dan ditulis bersamaan dengan --kb dalam satu langkah (sebelum browser menghitung layout), sehingga posisi gulir tidak pernah terjepit. */
+const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,nh=ms.clientHeight+(wl?0:pk-k);if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy};
 const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
@@ -1106,6 +1107,9 @@ const endY=()=>{let l=ms.lastElementChild;while(l&&!l.getClientRects().length)l=
 const anchorT=()=>AN&&AN.isConnected?Math.max(0,ms.scrollTop+AN.getBoundingClientRect().top-top0()-10):0;
 /* ruang kosong di bawah supaya pertanyaan bisa tetap di atas walau jawaban masih pendek */
 const pad=()=>{let need=12;if(AN&&AN.isConnected)need=Math.max(12,Math.min(ms.clientHeight-40,Math.ceil(ms.clientHeight-(endY()-anchorT()))));if(need!==PB){PB=need;ms.style.setProperty('--pb',(need-12)+'px')}};
+/* dipakai skrip keyboard: hitung --pb untuk tinggi #ms (ch) yang akan datang, tanpa menunggu layout */
+window.sbAnch=()=>!!(AN&&AN.isConnected);
+window.sbPad=ch=>{if(!(AN&&AN.isConnected))return;const need=Math.max(12,Math.min(ch-40,Math.ceil(ch-(endY()-anchorT()))));if(need!==PB){PB=need;ms.style.setProperty('--pb',(need-12)+'px')}};
 const tgt=()=>Math.max(0,endY()+12-ms.clientHeight);
 const upd=()=>btn.classList.toggle('on',endY()-(ms.scrollTop+ms.clientHeight)>40);
 const run=()=>{raf=0;pad();if(pinT&&AN&&AN.isConnected){const d=anchorT()-ms.scrollTop;if(Math.abs(d)>1){ms.scrollTop+=Math.abs(d)<3?d:d*.3;raf=requestAnimationFrame(run)}atA=Math.abs(anchorT()-ms.scrollTop)<2}else if(follow){const d=tgt()-ms.scrollTop;if(d>1){ms.scrollTop+=d<3?d:d*.3;raf=requestAnimationFrame(run)}}upd()};
