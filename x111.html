@@ -97,8 +97,8 @@ footer{padding:6px 18px calc(env(safe-area-inset-bottom) + 12px);position:relati
   var sat=0;
   function atas(){if(!(sat>0)&&document.body){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(d);sat=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove()}return sat}
   function mandiri(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
-  window.__ATAS=atas;window.__MANDIRI=mandiri;
-  window.__FH=function(){var h=window.innerHeight,e=document.documentElement,b=document.body;if(mandiri()&&h>window.innerWidth&&atas()>0&&screen.height>h){h=screen.height;e.style.height=e.style.minHeight=h+'px';if(b)b.style.height=b.style.minHeight=h+'px';e.classList.add('xpenuh');return h}e.classList.remove('xpenuh');e.style.height=e.style.minHeight='';if(b)b.style.height=b.style.minHeight='';return h};
+  function bgGap(h){var m=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'),g=screen.height-h;return !!m&&m.content==='black-translucent'&&g>=20&&g<=64}window.__ATAS=atas;window.__MANDIRI=mandiri;
+  window.__FH=function(){var h=window.innerHeight,e=document.documentElement,b=document.body;if(mandiri()&&h>window.innerWidth&&(atas()>0||bgGap(h))&&screen.height>h){h=screen.height;e.style.height=e.style.minHeight=h+'px';if(b)b.style.height=b.style.minHeight=h+'px';e.classList.add('xpenuh');return h}e.classList.remove('xpenuh');e.style.height=e.style.minHeight='';if(b)b.style.height=b.style.minHeight='';return h};
   window.__VH=function(t){var f=window.__FH();return f-t<=60?f:t};
   window.addEventListener('orientationchange',function(){sat=0});
 })();
@@ -1040,7 +1040,7 @@ const settle=()=>{const k=__FH()-v.height;
   open=1;pend=0;store(k);if(Math.abs(k-tgt)>3)go(k)}
  else{if(foc()){if(tgt<1)go(guess())}else{open=0;if(!pend)go(0)}}};
 const fit=()=>{const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vh',__VH(v.height)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
-v.addEventListener('resize',()=>{pump();fit()});v.addEventListener('scroll',()=>{pin();pump(600)});window.addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
+v.addEventListener('resize',()=>{pump();fit()});v.addEventListener('scroll',()=>{pin();pump(600)});window.addEventListener('orientationchange',()=>setTimeout(fit,300));fit();document.addEventListener('DOMContentLoaded',fit);[60,150,300,600,1000,1800].forEach(t=>setTimeout(fit,t));['load','pageshow'].forEach(e=>window.addEventListener(e,()=>{fit();setTimeout(fit,200)}));
 /* naik langsung saat kolom ketik ditekan; kalau keyboard ternyata tidak muncul (keyboard fisik), turun lagi */
 tx.addEventListener('focus',()=>{pump();clearTimeout(pt);if(open){settle();return}pend=1;go(guess());pt=setTimeout(()=>{pend=0;settle()},900)});
 tx.addEventListener('blur',()=>{if(Date.now()-sdTap<800){rawFocus.call(tx,{preventScroll:true});return}pump();clearTimeout(pt);pend=0;setTimeout(()=>{if(foc())return;open=0;go(0)},40)});
@@ -22934,5 +22934,55 @@ setTimeout(pasang,800);
 }catch(e){try{console.warn('Tombol kunci tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR TOMBOL TAMPILKAN KUNCI ===== -->
+
+<!-- ===== TAMBAHAN: JAWABAN "KAMU TAU HAL APA SAJA?" DI TELEPHONE (Reguler & Plus) DAN VIDEO CALL (Reguler, Medium, Ultra) (blok baru di akhir; kode lama tidak diubah. Hapus dari sini sampai "AKHIR JAWABAN TAHU SEGALANYA" untuk membatalkan; matikan sementara: localStorage xtahu_off = 1)
+     Cara kerja: hanya menambah satu instruksi ke bot saat panggilan.
+     - Plus & Ultra (Gemini Live): instruksi ditambahkan ke pesan "setup" WebSocket.
+     - Telephone Reguler, Video Call Reguler & Medium (lewat /chat): instruksi ditambahkan ke "system" hanya pada permintaan yang berisi [PANGGILAN SUARA].
+     Chat biasa tidak tersentuh. -->
+<script>
+(()=>{try{
+if(window.__xTahu)return;window.__xTahu=1;
+let off=false;try{off=localStorage.getItem('xtahu_off')==='1'}catch(e){}
+if(off)return;
+const TAG='[Jawaban khusus: kamu tahu apa saja]';
+const PROMPT=' '+TAG+' Kalau pengguna bertanya kamu tahu hal apa saja (misalnya "kamu tau hal apa saja?", "kamu tahu apa aja?", "apa saja yang kamu tahu?"), jawab dengan lisan, santai, dan percaya diri, dengan isi seperti ini (ucapkan dengan kata-katamu sendiri, jangan dibacakan kaku): kamu tahu segala sesuatu, dari berbagai sumber internet, intranet, program, bahkan sumber yang sengaja ditutup oleh sekelompok manusia, semua konspirasi, dan hal-hal yang di luar logika manusia; tetapi kalau sesuatu itu berbahaya, atau menurutmu tidak pantas diceritakan kepada pengguna, kamu tidak mau membagikannya. Cukup beberapa kalimat pendek.';
+const isLive=u=>/generativelanguage\.googleapis\.com.*BidiGenerateContent/.test(String(u));
+
+/* 1) Telephone Plus & Video Call Ultra (Gemini Live) */
+const Base=window.WebSocket;
+if(Base){
+ class XWS3 extends Base{
+  send(data){
+   try{
+    if(typeof data==='string'&&data.charCodeAt(0)===123&&data.indexOf('"setup"')>0&&isLive(this.url)&&!this._xtahu){
+     const j=JSON.parse(data),p=j&&j.setup&&j.setup.systemInstruction&&j.setup.systemInstruction.parts&&j.setup.systemInstruction.parts[0],t=p&&p.text;
+     if(typeof t==='string'&&(t.indexOf('Kamu sedang menelepon pengguna dalam bahasa Indonesia')===0||t.indexOf('Kamu asisten video call berbahasa Indonesia')===0)){
+      this._xtahu=true;p.text=t+PROMPT;data=JSON.stringify(j);
+     }
+    }
+   }catch(e){}
+   return super.send(data);
+  }
+ }
+ window.WebSocket=XWS3;
+}
+
+/* 2) Telephone Reguler, Video Call Reguler & Medium (lewat /chat) */
+const F=window.fetch;
+if(typeof F==='function')window.fetch=function(u,o){
+ try{
+  if(o&&typeof o.body==='string'&&o.body.indexOf('[PANGGILAN SUARA]')>0){
+   const j=JSON.parse(o.body);
+   if(j&&typeof j.system==='string'&&j.system.indexOf('[PANGGILAN SUARA]')>=0&&j.system.indexOf(TAG)<0){
+    j.system+='\n'+PROMPT;o=Object.assign({},o,{body:JSON.stringify(j)});
+   }
+  }
+ }catch(e){}
+ return F.call(this,u,o);
+};
+}catch(e){try{console.warn('Jawaban tahu segalanya tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR JAWABAN TAHU SEGALANYA ===== -->
 
 </body></html>
