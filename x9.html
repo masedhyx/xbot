@@ -491,8 +491,9 @@ function fadeTail(root,log){
   const now=performance.now();
   while(log.length&&now-log[0].t>700)log.shift();
   if(!log.length)return;
-  const first=log[0].a, w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), todo=[]; let pos=0;
-  while(w.nextNode()){const n=w.currentNode,len=n.nodeValue.length; if(pos+len>first&&!n.parentNode.closest('pre,.katex,.mj'))todo.push([n,pos]); pos+=len}
+  /* [RINGAN] telusuri node teks dari belakang dan berhenti begitu melewati bagian yang baru */
+  const first=log[0].a, w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), todo=[]; let end=root.textContent.length, n=w.lastChild();
+  while(n){const len=n.nodeValue.length, pos=end-len; if(pos+len<=first)break; if(!n.parentNode.closest('pre,.katex,.mj'))todo.push([n,pos]); end=pos; n=w.previousNode()}
   const at=g=>log.find(x=>g>=x.a&&g<x.b);
   for(const [n,p] of todo){
     const txt=n.nodeValue, frag=document.createDocumentFragment(); let i=0;
@@ -1389,13 +1390,19 @@ async function send(){
     const L=md.textContent.length; if(L>prevL)flog.push({a:prevL,b:L,t:performance.now()}); prevL=L;
     fadeTail(md,flog);
   };
+  /* [RINGAN] jawaban pendek tetap digambar tiap frame; jawaban panjang dibatasi (maks ~110 ms) supaya tidak makin berat */
+  let pT=0,pLast=0;
+  const paintNow=()=>{pT=0;pLast=performance.now();paint()};
+  const paintSoon=()=>{
+    const L=ansTxt.length,gap=L<1500?0:Math.min(110,30+(L-1500)/30),d=performance.now()-pLast;
+    if(d>=gap){clearTimeout(pT);paintNow()}else if(!pT)pT=setTimeout(paintNow,gap-d)};
   const raw={
     think(t){
       begin(); if(!t)return;
       th.classList.add('has-t');
       { // satu span per huruf, muncul berurutan dalam 1 frame => aliran huruf kontinu, bukan blok
         const fr=document.createDocumentFragment(), L=t.length;
-        for(let i=0;i<L;i++){const sp=document.createElement('span'); sp.className='fc'; sp.style.animationDelay=(i/L*16)+'ms'; sp.textContent=t[i]; fr.appendChild(sp)}
+        { const sp=document.createElement('span'); sp.className='fc'; sp.textContent=t; fr.appendChild(sp) } /* [RINGAN] satu span per potongan, bukan per huruf */
         ti.appendChild(fr); thinkTxt+=t;
       }
       const needMask=tv.scrollHeight>tv.clientHeight+1;
@@ -1419,7 +1426,7 @@ async function send(){
       th.innerHTML=`<span>Berpikir selama ${secs} detik</span>${CHEV_R}`;
       tb.classList.remove('live'); collapseThink(tb);
     },
-    text(t){begin();ansTxt+=t;msg.text=ansTxt;paint()},
+    text(t){begin();ansTxt+=t;msg.text=ansTxt;paintSoon()},
     got(){return ansTxt.length>0},
     any(){return ansTxt.length>0||thinkTxt.length>0},
     reset(){thinkTxt='';ti.textContent=''}
@@ -1547,6 +1554,7 @@ async function send(){
   }
   await idle(); raw.endThink(); if(dots.parentNode)dots.remove();
   msg.think=thinkTxt||(useThink?'':null);
+  clearTimeout(pT);pT=0;
   if(shown!==ansTxt)md.innerHTML=render(ansTxt||'',false);
   if(msg.sources&&ansTxt)md.insertAdjacentHTML('afterend',srcHTML(msg.sources));
   busy=false;abort=null;syncState();persist();renderHist();
