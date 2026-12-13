@@ -49,7 +49,7 @@ html,body{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
 .empty{position:fixed;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,520px);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;pointer-events:none;
   translate:0 calc((var(--kb,0px) + 2px*var(--ko,0))*-.5);will-change:translate}
-.empty h1{margin:-14px 24px 0;font:400 27px/1.25 ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif;
+.empty h1{margin:-14px 24px 0;font:400 13.5px/1.25 ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif;
   letter-spacing:-.01em;text-align:center;color:var(--text);animation:fi .6s ease-out both}
 .has-chat .empty{display:none}
 .logo{width:120px;height:120px;display:block;margin:0;touch-action:manipulation;transform:translateZ(0);backface-visibility:hidden}
@@ -343,12 +343,9 @@ html.xpenuh #comp.composer{padding-bottom:calc(10px + (env(safe-area-inset-botto
 
   <div class="empty">
     <div class="logo" id="botc" aria-label="Bot" role="img"></div>
-    <h1 id="gr"></h1>
   </div>
 
   <script>
-(function(){try{var g=document.getElementById('gr');if(!g)return;var h=new Date().getHours(),n='Mas Edhy';
-g.textContent=(h>=23||h<5)?'Begadang, '+n+'?':(h<11?'Selamat pagi, ':h<15?'Selamat siang, ':h<18?'Selamat sore, ':'Selamat malam, ')+n;}catch(e){}})();
 </script>
 <div id="chat"></div>
 
@@ -3169,7 +3166,7 @@ const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
 /* hanya satu hal yang berubah tiap frame: --kb (dan --ko). Cek "dekat dasar" dihitung sekali di awal gerak, bukan tiap frame */
 const apply=k=>{set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');if(st)ms.scrollTop=1e9};
-const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t)};
+const pin=()=>{const t=Math.max(0,v.offsetTop).toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t)};
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*CV(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
 const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=mn.classList.contains('has-chat')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;DUR=k>cur?400:430;CV=k>cur?BO:BC;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
@@ -3182,7 +3179,7 @@ const settle=()=>{const k=__FH()-v.height;
   if(Math.abs(k-last)>2){last=k;clearTimeout(sett);sett=setTimeout(settle,160);return}
   open=1;pend=0;store(k);if(Math.abs(k-tgt)>3)go(k)}
  else{if(foc()){if(tgt<1)go(guess())}else{open=0;if(!pend)go(0)}}};
-const fit=()=>{const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
+const fit=()=>{const H=__FH(),top=Math.max(0,v.offsetTop);set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
 v.addEventListener('resize',()=>{pump();fit()});v.addEventListener('scroll',()=>{pin();pump(600)});window.addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
 /* naik langsung saat kolom ketik ditekan; kalau keyboard ternyata tidak muncul (keyboard fisik), turun lagi */
 tx.addEventListener('focus',()=>{pump();clearTimeout(pt);if(open){settle();return}pend=1;go(guess());pt=setTimeout(()=>{pend=0;settle()},900)});
@@ -7385,6 +7382,10 @@ tombol();setTimeout(tombol,1500);setTimeout(tombol,4000);
 .box.xf #inp{order:-1;flex:0 0 100%;padding:8px 10px 2px!important}
 .box.xf #voice{margin-left:auto!important}
 .box{overflow:hidden}
+/* FIX: saat mengetik, mik tetap tampil dan panah kirim tetap di kanan */
+.typing #voice{display:flex!important}
+.box.xf #plus{margin-right:auto!important}
+.box.xf #voice{margin-left:0!important}
 </style>
 <script id="x-claude-js">
 (function(){try{
