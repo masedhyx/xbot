@@ -24531,4 +24531,78 @@ new MutationObserver(pantau).observe(document.body,{childList:true});pantau();
 </script>
 <!-- ===== AKHIR TAMBAHAN PESAN SUPER COMPUTER ===== -->
 
+<!-- ===== TAMBAHAN: SEMBUNYIKAN SEMUA NOTIF GAGAL (kuota/kredit API habis, gagal, error, timeout, ditolak, beralih/pindah API otomatis). Blok mandiri di akhir; kode lama TIDAK diubah. Hanya menyembunyikan tampilan notif (toast, pil status, notif sistem); proses di balik layar (pindah key/model otomatis) tetap jalan. Hapus dari sini sampai AKHIR TAMBAHAN SEMBUNYIKAN NOTIF GAGAL untuk membatalkan. ===== -->
+<style>.xsenyap-h{visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style>
+<script>
+(function(){try{
+if(window.__xSenyapGagal)return;window.__xSenyapGagal=1;
+const GAGAL=/⚠|masalah|gagal|kesalahan|\berror\b|bermasalah|belum berhasil|tidak berhasil|tidak (bisa|dapat|tersambung|ada koneksi|didukung|valid|diterapkan)|belum (tersambung|didukung)|ditolak|waktu habis|time.?out|kuota|kredit|saldo|habis|rate.?limit|too many|\b(401|402|403|408|429|500|502|503|504|529)\b|beralih|berpindah|dialihkan|suara cadangan|(key|model|api)\W.{0,25}cadangan|offline|terputus|overload|unavailable/i;
+const CLS='xsenyap-h',INTER='input,textarea,select,button,[contenteditable]';
+const gagal=t=>GAGAL.test(String(t==null?'':t));
+
+/* 1) Notif di layar (toast, banner pindah API, pil status): sembunyikan hanya yang berisi teks gagal */
+const tetap=el=>{for(let i=0;el&&el!==document.body&&el!==document.documentElement&&i<5;i++,el=el.parentElement){if(getComputedStyle(el).position==='fixed')return el}return null};
+const proses=n=>{try{
+ const el=n.nodeType===1?n:n.parentElement;if(!el||!el.isConnected)return;
+ let f=el.closest('.'+CLS);
+ if(!f){
+  if(el.childElementCount>6)return;
+  const tx=el.textContent;if(!tx||tx.length>160||!gagal(tx))return;
+  f=tetap(el);if(!f)return;
+ }
+ const ok=f.childElementCount<=6&&f.textContent.length<=160&&!f.querySelector(INTER);
+ if(ok&&gagal(f.textContent))f.classList.add(CLS);else f.classList.remove(CLS);
+}catch(e){}};
+new MutationObserver(a=>{const s=new Set();for(const m of a){s.add(m.target);m.addedNodes.forEach(x=>s.add(x))}s.forEach(proses)}).observe(document.body,{childList:true,characterData:true,subtree:true});
+
+/* 2) Notif sistem (banner iPhone/Android): tahan yang berisi teks gagal */
+const dari=(t,o)=>gagal((t==null?'':t)+' '+((o&&o.body)||''));
+try{const P=window.ServiceWorkerRegistration&&ServiceWorkerRegistration.prototype;
+ if(P&&P.showNotification){const asli=P.showNotification;P.showNotification=function(t,o){if(dari(t,o))return Promise.resolve();return asli.apply(this,arguments)}}}catch(e){}
+try{const N=window.Notification;
+ if(N)window.Notification=new Proxy(N,{construct(T,a,nt){if(dari(a[0],a[1]))return{close(){},addEventListener(){},removeEventListener(){}};return Reflect.construct(T,a,nt)}})}catch(e){}
+}catch(e){}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN SEMBUNYIKAN NOTIF GAGAL ===== -->
+
+<!-- ===== TAMBAHAN: SEMUA NOTIF HANYA DI PIL (jaring pengaman terakhir). Blok mandiri di akhir; kode lama TIDAK diubah. 1) Banner/toast/badge melayang apa pun yang lolos dari pemindah lama disembunyikan dan isinya (kalau bukan kabar gagal) dikirim ke pil. 2) Notif sistem (banner iPhone/Android) ditahan selama aplikasi sedang terbuka. Hanya aktif bila pil menyala. Hapus dari sini sampai AKHIR TAMBAHAN SEMUA NOTIF DI PIL untuk membatalkan. ===== -->
+<script>
+(function(){try{
+if(window.__xSemuaDiPil)return;window.__xSemuaDiPil=1;
+const GAGAL=/⚠|masalah|gagal|kesalahan|\berror\b|bermasalah|belum berhasil|tidak berhasil|tidak (bisa|dapat|tersambung|ada koneksi|didukung|valid|diterapkan)|belum (tersambung|didukung)|ditolak|waktu habis|time.?out|kuota|kredit|saldo|habis|rate.?limit|too many|\b(401|402|403|408|429|500|502|503|504|529)\b|beralih|berpindah|dialihkan|suara cadangan|(key|model|api)\W.{0,25}cadangan|offline|terputus|overload|unavailable/i;
+const CLS='xsenyap-h',DOC=document.documentElement;
+const pilOn=()=>!!window.__xPill&&!DOC.classList.contains('xdi-off')&&!!document.getElementById('xst');
+if(!document.getElementById('xsemua-css')){const st=document.createElement('style');st.id='xsemua-css';st.textContent='.'+CLS+'{visibility:hidden!important;opacity:0!important;pointer-events:none!important}';document.head.appendChild(st)}
+
+/* 1) banner melayang yang lolos: anak langsung <body>, tanpa isi lain, teks pendek, tanpa tombol, posisi fixed */
+const KECUALI=/^(xdi|xst|xbj-bar|xa-prog|xrag|xvoice|vcu|sm|mn|pn|xlp|xlp-ov|xlp-fab|xcm|xpcm|xtm|xkp|xpal|xmu|slm|vc-fl|vc-pip|pds-rescue)$/;
+const bannerKah=el=>{
+ if(!el||el.nodeType!==1||el.parentElement!==document.body)return false;
+ if(!/^(DIV|SPAN|P)$/.test(el.tagName)||KECUALI.test(el.id||''))return false;
+ if(el.childElementCount>0)return false;
+ const t=(el.textContent||'').trim();if(!t||t.length>140)return false;
+ return getComputedStyle(el).position==='fixed';
+};
+const proses=n=>{try{
+ const el=n.nodeType===1?n:n.parentElement;if(!el||!el.isConnected||el.parentElement!==document.body)return;
+ if(!pilOn())return;
+ if(!bannerKah(el)){if(el.classList.contains(CLS)&&!/^(DIV|SPAN|P)$/.test(el.tagName))el.classList.remove(CLS);return}
+ const t=el.textContent.replace(/\s+/g,' ').trim();
+ el.classList.add(CLS);
+ if(gagal(t)||el.__xp===t)return;
+ el.__xp=t;try{window.__xPill.note(t)}catch(e){}
+}catch(e){}};
+const gagal=t=>GAGAL.test(String(t==null?'':t));
+new MutationObserver(a=>{const s=new Set();for(const m of a){s.add(m.target);m.addedNodes.forEach(x=>s.add(x))}s.forEach(proses)}).observe(document.body,{childList:true,characterData:true,subtree:true});
+
+/* 2) notif sistem: tahan selama aplikasi terbuka (tidak tersembunyi) */
+const buka=()=>!document.hidden;
+try{const P=window.ServiceWorkerRegistration&&ServiceWorkerRegistration.prototype;
+ if(P&&P.showNotification){const asli=P.showNotification;P.showNotification=function(t,o){if(buka()||(o&&o.tag==='xbot-belajar'))return Promise.resolve();return asli.apply(this,arguments)}}}catch(e){}
+try{const N=window.Notification;
+ if(N)window.Notification=new Proxy(N,{construct(T,a,nt){if(buka()||(a[1]&&a[1].tag==='xbot-belajar'))return{close(){},addEventListener(){},removeEventListener(){}};return Reflect.construct(T,a,nt)}})}catch(e){}
+}catch(e){}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN SEMUA NOTIF DI PIL ===== -->
+
 </body></html>
