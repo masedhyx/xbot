@@ -24298,7 +24298,7 @@ async function belajar(){
  if(sisaHarian()<=0)return{ok:false,alasan:'hari ini sudah belajar '+MAKS_HARIAN+' kali'};
  kerja=true;S.pakai=(S.pakai||0)+1;S.mulai=Date.now();S.putar=(S.putar||0)+1;simpan();
  segar();const detak=setInterval(segar,1500),t0=Date.now();
- notif('Sedang belajar sendiri…');
+ /* notif sistem "Sedang belajar sendiri…" dimatikan atas permintaan; pil Dynamic Island tetap jalan */
  try{
   const bln=new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   const pil=Object.keys(TOPIK).map(k=>{const T=TOPIK[k];return{k,q:T.q[S.putar%T.q.length]+(T.baru?' '+bln:'')}});
