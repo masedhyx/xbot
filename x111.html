@@ -112,8 +112,8 @@ footer{padding:6px 18px calc(env(safe-area-inset-bottom) + 12px);position:relati
 #ms .vc .ac button:not(.gxs){width:34px;height:34px;border-radius:50%;background:#2a2a2d;color:#e5e5ea}
 #ms .vc .ac button:not(.gxs)::before{inset:8px}
 #ms .vc .ac button.on{color:#0a84ff}</style><style>
-#xvoice #xv-spk{position:absolute;left:36px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:68px;height:68px;border-radius:50%;border:0;background:#2c2c2e;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
-#xvoice #xv-close{top:auto;left:auto;right:36px;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:68px;height:68px;border-radius:50%;border:0;background:#ff3b30;color:#fff;font-size:0;display:grid;place-items:center;padding:0;cursor:pointer}
+#xvoice #xv-spk{position:absolute;left:36px;bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px));width:68px;height:68px;border-radius:50%;border:0;background:#2c2c2e;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+#xvoice #xv-close{top:auto;left:auto;right:36px;transform:none;bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px));width:68px;height:68px;border-radius:50%;border:0;background:#ff3b30;color:#fff;font-size:0;display:grid;place-items:center;padding:0;cursor:pointer}
 #xvoice #xv-close svg{width:30px;height:30px;fill:#fff;transform:rotate(135deg)}
 #xvoice #xv-status{bottom:calc(env(safe-area-inset-bottom,0px) + 130px)}
 </style>
@@ -14238,9 +14238,9 @@ window.__xNada={stop,tools:['nada_relaksasi']};
 #vcu.xp .xp-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);left:0;right:0;text-align:center;pointer-events:none}
 #vcu.xp .xp-name{color:#fff;font-size:26px;font-weight:600;margin-bottom:6px}
 #vcu.xp #vcu-st{color:#8e8e93;font-size:16px;margin:0;min-height:0;font-variant-numeric:tabular-nums}
-#vcu.xp .bar button.xp-end{position:absolute;right:36px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:68px;height:68px;border-radius:50%;border:0;background:#ff3b30;padding:0;display:grid;place-items:center;cursor:pointer}
+#vcu.xp .bar button.xp-end{position:absolute;right:36px;bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px));width:68px;height:68px;border-radius:50%;border:0;background:#ff3b30;padding:0;display:grid;place-items:center;cursor:pointer}
 #vcu.xp .xp-end svg{width:30px;height:30px;fill:#fff;transform:rotate(135deg)}
-#vcu.xp .xp-spk{position:absolute;left:36px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:68px;height:68px;border-radius:50%;border:0;background:#2c2c2e;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+#vcu.xp .xp-spk{position:absolute;left:36px;bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px));width:68px;height:68px;border-radius:50%;border:0;background:#2c2c2e;color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
 
 /* --- Video Call Reguler/Medium: sembunyikan kotak video kamera (kamera tetap aktif) --- */
 #vc-pip{opacity:0!important;pointer-events:none!important;width:2px!important;height:2px!important;border:0!important}
@@ -16972,9 +16972,9 @@ window.__XCAM={on,setOn,open:openCam,close:closeCam,syncMenu,screenHalal,parseQt
 #xoc-toast.on{opacity:1;transform:translate(-50%,0)}
 #vcu.xp .xp-name{display:none!important}
 #vcu.xoc .xoc-sub{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 150px);text-align:center;color:#8e8e93;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
-#vcu.xoc .xoc-cut{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 46px);height:52px;padding:0 20px;border-radius:26px;border:0;background:#2c2c2e;color:#fff;font-size:15px;font-weight:600;display:none}
+#vcu.xoc .xoc-cut{position:absolute;left:50%;transform:translateX(-50%);bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 6px));height:52px;padding:0 20px;border-radius:26px;border:0;background:#2c2c2e;color:#fff;font-size:15px;font-weight:600;display:none}
 #vcu.xoc.live .xoc-cut{display:none!important}
-#vcu.xoc .xoc-ans{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 40px);height:60px;padding:0 30px;border-radius:30px;border:0;background:#30d158;color:#000;font-size:17px;font-weight:700;display:none}
+#vcu.xoc .xoc-ans{position:absolute;left:50%;transform:translateX(-50%);bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 12px));height:60px;padding:0 30px;border-radius:30px;border:0;background:#30d158;color:#000;font-size:17px;font-weight:700;display:none}
 #vcu.xoc.ask .xoc-ans{display:block}
 </style>
 <script>
