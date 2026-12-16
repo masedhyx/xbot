@@ -7951,6 +7951,103 @@ window.xGlobe=function(cv){
  function eye(i){return EB.map(function(r){return soft(crop(i,r),r.w/2,r.h/2,r.w/2,r.h/2)})}
  var talk=false,useOld=false,cur=0,from=-1,a=1,tO=0,tW=.65,pk=.03,lastTick=0,lastT=0;
  var blinkAt=performance.now()+2500,blinkEnd=0,pt=0,pdir=1,lastFree=0;
+ /* ===== MATA REALISTIS: kelopak atas turun menutupi bola mata (pita bulu mata ikut bergeser, kulit kelopak meregang), bayangan kelopak di bola mata, gerak mata mikro. Semua piksel berasal dari frame dasar, tanpa tempelan foto/crossfade. ===== */
+ var EY=(function(){
+  function P(a){return function(x){if(x<=a[0][0])return a[0][1];for(var i=1;i<a.length;i++)if(x<=a[i][0]){var p=a[i-1],q=a[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return a[a.length-1][1]}}
+  /* E0 = tepi kelopak saat terbuka (bawah pita bulu mata), C = garis bulu mata saat tertutup, Y = lipatan kelopak */
+  var EYES=[
+   {xa:149,xb:198,BAND:3.6,
+    E0:P([[149,221],[155,217.5],[161,214.6],[167,213.2],[173,213],[179,213.8],[185,216.5],[191,220.5],[198,225.2]]),
+    C:P([[149,221.4],[156,223.6],[164,225],[173,225.8],[183,225.8],[191,225.6],[198,225.4]]),
+    Y:P([[149,214],[155,211],[161,208.6],[172,207.6],[182,209],[190,213],[198,220]])},
+   {xa:236,xb:286,BAND:3.6,
+    E0:P([[236,224.5],[241,221.5],[247,218.2],[253,216.6],[259,216.3],[266,216.6],[273,218.4],[280,220.6],[286,222.5]]),
+    C:P([[236,224.8],[243,226],[252,226.8],[260,227],[268,226.6],[277,225.2],[286,223]]),
+    Y:P([[236,218],[243,213.5],[251,210.6],[259,209.6],[267,210.4],[276,213.4],[286,218.5]])}
+  ];
+  var src=null,SW=0,SH=0,out=[];
+  function init(refCanvas){
+   SW=refCanvas.width;SH=refCanvas.height;
+   src=refCanvas.getContext('2d').getImageData(0,0,SW,SH).data;
+   out=EYES.map(function(e){
+    var bx=e.xa-6,by=198,bw=e.xb-e.xa+12,bh=42,c=document.createElement('canvas');c.width=bw;c.height=bh;
+    return{e:e,bx:bx,by:by,bw:bw,bh:bh,c:c,g:c.getContext('2d'),id:c.getContext('2d').createImageData(bw,bh)};
+   });
+  }
+  function px(x,y,o,k){ /* bilinear dari frame dasar */
+   x=x<0?0:x>SW-1.01?SW-1.01:x;y=y<0?0:y>SH-1.01?SH-1.01:y;
+   var x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=(y0*SW+x0)*4,j=i+SW*4;
+   for(var c=0;c<3;c++)o[c]=(src[i+c]*(1-fx)+src[i+4+c]*fx)*(1-fy)+(src[j+c]*(1-fx)+src[j+4+c]*fx)*fy;
+  }
+  function sm(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
+  var tmp=[0,0,0];
+  var t2=[0,0,0];
+  function lidpx(x,y,bl,mul,d,k,sk,sw){px(x,y,tmp,0);var r=tmp[0],g=tmp[1],b=tmp[2];
+   if(sw>0){px(x,sk,t2,0);r+=(t2[0]-r)*sw;g+=(t2[1]-g)*sw;b+=(t2[2]-b)*sw}
+   if(bl>0){var R=0,G=0,B=0;for(var q=-3;q<=3;q++){px(x+q,y,t2,0);R+=t2[0];G+=t2[1];B+=t2[2]}
+    r+=(R/7-r)*bl;g+=(G/7-g)*bl;b+=(B/7-b)*bl}
+   d[k]=r*mul;d[k+1]=g*mul;d[k+2]=b*mul}
+  /* L: 0 terbuka .. 1 tertutup rapat. gx,gy: pergeseran bola mata (piksel) */
+  function draw(ctx,L,gx,gy){
+   if(!src)return;
+   for(var n=0;n<out.length;n++){
+    var o=out[n],e=o.e,d=o.id.data,bw=o.bw,bh=o.bh;
+    for(var yy=0;yy<bh;yy++){
+     var y=o.by+yy;
+     for(var xx=0;xx<bw;xx++){
+      var x=o.bx+xx,k=(yy*bw+xx)*4;
+      var xc=x<e.xa?e.xa:x>e.xb?e.xb:x;
+      var e0=e.E0(xc),cc=e.C(xc),yc=e.Y(xc);
+      var E=e0+(cc-e0)*L,s=E-e0,d0=yc-2,d1=E-e.BAND,sy=y,mul=1;
+      var side=sm((x-(e.xa-2))/5)*sm(((e.xb+2)-x)/5);
+      if(L>0.001&&y>d0){
+       if(y<=d1){var t=(y-d0)/Math.max(.5,d1-d0);sy=d0+t*((e0-e.BAND)-d0);mul=1-.04*L*t*t}
+       else if(y<=E){sy=y-s;mul=1-.14*L}
+      }
+      /* pemakaian: di luar sisi kelopak, piksel asli */
+      var sx=x;
+      if(side<1){ /* campur ke piksel asli di ujung mata */
+       px(x,y,tmp,0);var r0=tmp[0],g0=tmp[1],b0=tmp[2];
+       px(sx,sy,tmp,0);
+       var r=(tmp[0]*mul)*side+r0*(1-side),g=(tmp[1]*mul)*side+g0*(1-side),b=(tmp[2]*mul)*side+b0*(1-side);
+       d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255;
+      }else{
+       var ap=0;
+       if(y>E){ /* bola mata terlihat: geser (gerak mata) + bayangan kelopak */
+        var m=sm((y-E)/1.6)*sm((cc+.6-y)/1.6);
+        px(x-gx*m,y-gy*m,tmp,0);
+        var sh=1-.30*Math.min(1,L*5+.0)*Math.exp(-(y-E)/2.2);
+        d[k]=tmp[0]*sh;d[k+1]=tmp[1]*sh;d[k+2]=tmp[2]*sh;
+       }else{
+        lidpx(sx,sy,(y<=d1&&L>.001)?Math.min(1,L*5):0,mul,d,k,d0-3,(y<=d1&&L>.001)?.62*Math.min(1,L*3):0);
+       }
+       d[k+3]=255;
+      }
+     }
+    }
+    o.g.putImageData(o.id,0,0);
+    ctx.drawImage(o.c,o.bx,o.by);
+   }
+  }
+  return{init:init,draw:draw};
+ })();
+ /* jadwal kedip alami: menutup cepat, tahan sebentar, membuka lebih lambat; sesekali kedip ganda/setengah; mata bergerak mikro */
+ var BL={dc:80,hold:50,dop:170,amp:1,dbl:false,second:false,sacDone:false,gx:0,gy:0,tx:0,ty:0,nextSac:0,drift:Math.random()*9};
+ function planBlink(first){
+  BL.dc=65+Math.random()*30;BL.hold=30+Math.random()*50;BL.dop=140+Math.random()*70;
+  BL.amp=first&&Math.random()<.16?.62+Math.random()*.2:1;
+  BL.dbl=first&&Math.random()<.13;
+ }
+ function nextGap(){return 1800-Math.log(1-Math.random())*1500+Math.random()*500}
+ function blinkL(t){ /* t ms sejak mulai; <0 bila selesai */
+  var T=BL.dc+BL.hold+BL.dop;
+  if(t>=T)return -1;
+  if(t<BL.dc)return BL.amp*sm3(t/BL.dc);
+  if(t<BL.dc+BL.hold)return BL.amp;
+  return BL.amp*(1-sm3((t-BL.dc-BL.hold)/BL.dop));
+ }
+ function sm3(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
+
  var PATH=M.path,PN=PATH.length,pvx=M.pivot[0],pvy=M.pivot[1];
  function target(now){
   var t=null;
@@ -8000,7 +8097,7 @@ window.xGlobe=function(cv){
    var v=target(now);
    if(v===null){cur=(cur+1)%K}else choose(now,v);
   }
-  if(!eyes){eyes=[36,37,38].map(eye);lips.width=MB.w;lips.height=MB.h;lx=lips.getContext('2d')}
+  if(!eyes){eyes=1;EY.init(ref);lips.width=MB.w;lips.height=MB.h;lx=lips.getContext('2d')}
   /* peleburan menerus dari gambar yang sedang tampil: tidak pernah meloncat */
   bx.globalAlpha=fresh?1:1-Math.exp(-dt/45);bx.drawImage(mouth(cur),0,0);fresh=false;
   lx.globalCompositeOperation='copy';lx.drawImage(buf,0,0);lx.globalCompositeOperation='source-over';soft(lips,MB.w/2,80,MB.w/2,MB.h/2);
@@ -8012,17 +8109,18 @@ window.xGlobe=function(cv){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,FW,FH);
   ctx.translate(pvx,pvy);ctx.rotate(th);ctx.translate(-pvx,-pvy);
   ctx.drawImage(ref,0,0);
+  /* ---- mata: kedip + gerak mikro (digambar sebelum bibir) ---- */
+  if(bt<0&&now>blinkAt){bt=now;BL.sacDone=false;planBlink(!BL.second)}
+  var Lb=0;
+  if(bt>=0){Lb=blinkL(now-bt);
+   if(Lb<0){Lb=0;bt=-1;
+    if(BL.dbl&&!BL.second){BL.second=true;blinkAt=now+100+Math.random()*80}
+    else{BL.second=false;blinkAt=now+nextGap()}}
+   else if(!BL.sacDone&&now-bt>BL.dc){BL.sacDone=true;if(Math.random()<.55){BL.tx=(Math.random()*2-1)*.9;BL.ty=(Math.random()*2-1)*.5}}}
+  if(now>BL.nextSac){BL.tx=(Math.random()*2-1)*.9;BL.ty=(Math.random()-.55)*.7;BL.nextSac=now+900+Math.random()*2600}
+  var kg=1-Math.exp(-dt/35);BL.gx+=(BL.tx-BL.gx)*kg;BL.gy+=(BL.ty-BL.gy)*kg;
+  EY.draw(ctx,Lb,BL.gx+Math.sin(now/1700+BL.drift)*.12,BL.gy+Math.sin(now/2300+BL.drift*2)*.08);
   ctx.drawImage(lips,MB.x,MB.y);
-  if(bt<0&&now>blinkAt)bt=now;
-  if(bt>=0){
-   var p=(now-bt)/340;
-   if(p>=1){bt=-1;blinkAt=now+2200+Math.random()*2600}
-   else{var q=Math.sin(Math.PI*p)*3,j=Math.min(2,Math.floor(q)),u=q-j;
-    /* j=0: dari mata asli frame dasar menuju setengah tertutup */
-    EB.forEach(function(r,n){
-     if(j>0)ctx.drawImage(eyes[j-1][n],r.x,r.y);
-     ctx.globalAlpha=u;ctx.drawImage(eyes[j][n],r.x,r.y);ctx.globalAlpha=1})}
-  }
  }
  requestAnimationFrame(frame);
  return{speak:function(v){
