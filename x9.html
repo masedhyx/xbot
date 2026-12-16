@@ -2089,7 +2089,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
 <!-- ===== TELEPHONE · PLUS (alur dari x11: Gemini Live, suara saja, bisa dipotong). Blok mandiri; hapus blok ini untuk membatalkan ===== -->
 <script>
 (function(){
-  const LIVE_MODEL_DEF='gemini-3.8-live', LIM=600;
+  const LIVE_MODEL_DEF='gemini-3.8-live', LIM=3600;
   const LS=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
   const LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
@@ -2119,7 +2119,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
   /* panel pilihan Telephone */
   const sheet=document.createElement('div'); sheet.id='vtp'; sheet.hidden=true;
   sheet.innerHTML='<div class="bx"><h4>Telephone</h4>'+
-    '<button class="o" data-m="plus"><b>Plus</b><small>Bicara bebas seperti telepon biasa: kamu bisa memotong bot kapan saja. Maks. 10 menit. Disarankan pakai earphone.</small></button>'+
+    '<button class="o" data-m="plus"><b>Plus</b><small>Bicara bebas seperti telepon biasa: kamu bisa memotong bot kapan saja. Maks. 60 menit. Disarankan pakai earphone.</small></button>'+
     '<button class="x" id="tel-cancel">Batal</button></div>';
   document.body.appendChild(sheet);
   const getKey=()=>{let k=LS('tel_gkey').trim();if(!k){try{k=((JSON.parse(localStorage.getItem('cfg2'))||{}).gemini||'').trim()}catch(e){}}return String(k||'').split(/[,\s]+/).filter(Boolean)[0]||''};
@@ -2150,11 +2150,12 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
       const gl=window.xGlobe(o.querySelector('.bc'));
       new MutationObserver(()=>gl.speak(orb.classList.contains('sp'))).observe(orb,{attributes:true,attributeFilter:['class']}); }
     let ws,ac,ms,pr,src,lt,alive=true,pb=0,srcs=[],t0=Date.now(),ok=false,fmt=0;
+    let rh='',rec=false,rn=0; /* rh = handle sesi Gemini untuk sambung ulang, rec = sedang menyambung ulang, rn = hitungan percobaan */
     let lastAct=Date.now(),nudges=0,lastPro=0,lastGlance=0;
     const sendT=t=>{try{ws.send(JSON.stringify({realtimeInput:{text:t}}))}catch(e){}};
     function proaktif(sk){
       const n=Date.now();
-      if(sk||!ok||!alive||n-lastAct<9000||n-lastPro<9000||nudges>=2)return;
+      if(sk||window.__xStory||!ok||!alive||n-lastAct<9000||n-lastPro<9000||nudges>=2)return;
       lastPro=n;lastAct=n;nudges++;
       sendT('[Isyarat sistem, bukan ucapan pengguna: pengguna diam beberapa detik. Pancing obrolan dengan satu kalimat pendek sesuai kepribadianmu, misalnya kepo atau menggoda ringan. Jangan menyebut isyarat ini.]');
     }
@@ -2191,15 +2192,18 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
         if(fmt===0){su.generationConfig={responseModalities:['AUDIO']};if(vo)su.generationConfig.speechConfig=vo}
         else if(fmt===1){su.responseModalities=['AUDIO'];if(vo)su.speechConfig=vo}
         else su.generationConfig={responseModalities:['AUDIO']};
+        if(fmt<2){su.contextWindowCompression={slidingWindow:{}};su.sessionResumption=rh?{handle:rh}:{}}
         ws.send(JSON.stringify({setup:su}));
       };
       ws.onclose=e=>{
         if(alive&&!ok&&fmt<2){fmt++;setTimeout(()=>{if(alive)open()},150);return}
+        if(alive&&ok&&rn<6){rn++;rec=true;if(rn>3)rh='';window.__xResume=Date.now();setTimeout(()=>{if(alive)open()},rn>1?700:150);return}
         done(alive?'Koneksi terputus (kode '+e.code+(e.reason?': '+String(e.reason).slice(0,200):'')+'). Cek API key dan nama model "'+model+'".':'');
       };
       ws.onmessage=async e=>{
         let d; try{d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}
-        if(d.setupComplete){ok=true;stEl.textContent='Terhubung.';start();greet();return}
+        if(d.sessionResumptionUpdate){const u=d.sessionResumptionUpdate;if(u.newHandle&&u.resumable!==false)rh=u.newHandle}
+        if(d.setupComplete){ok=true;rn=0;if(rec){rec=false;return}stEl.textContent='Terhubung.';start();greet();return}
         const sc=d.serverContent; if(!sc)return;
         if(sc.interrupted){srcs.forEach(s=>{try{s.stop()}catch(x){}});srcs=[];pb=0}
         (sc.modelTurn&&sc.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)play(p.inlineData.data)});
@@ -2227,7 +2231,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
       pr=ac.createScriptProcessor(4096,1,1);
       const r=ac.sampleRate/16000;
       pr.onaudioprocess=e=>{
-        if(!alive||!ws||ws.readyState!==1)return;
+        if(!alive||rec||!ws||ws.readyState!==1)return;
         const x=e.inputBuffer.getChannelData(0),n=Math.floor(x.length/r),y=new Int16Array(n);
         for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,x[Math.floor(i*r)]));y[i]=v<0?v*32768:v*32767}
         {let e2=0,c2=0;for(let i=0;i<n;i+=8){const v=x[Math.floor(i*r)];e2+=v*v;c2++}if(c2&&Math.sqrt(e2/c2)>0.03){lastAct=Date.now();nudges=0}}
@@ -2236,7 +2240,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
       src.connect(pr); pr.connect(ac.destination);
       lt=setInterval(()=>{
         const s=Math.floor((Date.now()-t0)/1000);
-        if(s>=LIM){done('Batas 10 menit tercapai. Panggilan ditutup.');return}
+        if(s>=LIM){done('Batas 60 menit tercapai. Panggilan ditutup.');return}
         const sk=pb>ac.currentTime;
         orb.classList.toggle('sp',sk);
         if(sk)lastAct=Date.now();
@@ -3492,7 +3496,7 @@ if(sb0){new MutationObserver(pasang).observe(sb0,{childList:true});pasang()}
 #vcu .orb,#vvc .orb{position:absolute;left:50%;top:46%;width:0;height:0;background:none!important;box-shadow:none!important;transform:none!important}
 #vcu .bc,#vvc .bc{width:340px;height:340px}
 #vcu .tm,#vvc .tm{top:calc(env(safe-area-inset-top,0px) + 54px);left:0;right:0;transform:none;background:none;color:#8e8e93;font-size:16px;font-weight:400;padding:0;border-radius:0;text-align:center;line-height:22px;display:none}
-#vcu .bar,#vvc .bar{padding:0 36px calc(env(safe-area-inset-bottom,0px) + 36px)}
+#vcu .bar,#vvc .bar{padding:0 36px calc(env(safe-area-inset-bottom,0px) + 8px)}
 #vcu .cb,#vvc .cb{width:68px;height:68px}
 #vcu .cb.spk,#vvc .cb.spk{background:#2c2c2e;font-size:30px;line-height:1}
 #vcu .cb .ph,#vvc .cb .ph{width:30px;height:30px;transform:rotate(135deg)}
@@ -3556,6 +3560,7 @@ window.xGlobe=function(cv){
  return{speak:b=>{sp=b?1:0}};
 };
 </script>
+<script>window.xGlobeOrb=window.xGlobe; /* orb bola kawat asli, disimpan supaya Mode Orb bisa memakainya walau blok avatar menimpa window.xGlobe */</script>
 <!-- ===== SUARA GEMINI TTS (AOEDE) dari x111 + cadangan suara browser + saklar di Pengaturan. Hapus blok ini untuk membatalkan ===== -->
 <script>
 /* Membungkus speechSynthesis: semua ucapan (tombol suara di balasan, "balas pakai suara") lewat Gemini TTS, suara Aoede, sama dengan x111.
@@ -4173,9 +4178,9 @@ const T_KENAL=' MENGENAL YANG DIBERITAHUKAN PENGGUNA: kalau pengguna memberi tah
 const T_SUARA=' SUARA ORANG LAIN: dengarkan juga suara manusia lain di sekitar pengguna (teman, keluarga, orang yang lewat). Kalau terdengar suara yang berbeda dari pengguna atau ada obrolan di latar, jangan menyela dan jangan menjawab seolah itu ucapan pengguna; simak dulu. Setelah ada jeda, tanyakan santai, misalnya "Mas, ada temanmu ya di dekatmu?". Kalau orang lain itu bercerita kepada pengguna, simak ceritanya dan boleh menanggapi singkat. Kalau orang itu berbicara langsung kepadamu, jawab dengan sopan. Kalau pengguna lalu memberi tahu siapa dia, catat dengan ingat_kenalan. Jangan mengaku mengenali orang dari suaranya kecuali pengguna sudah pernah memberi tahu.';
 const T_KEPO=' BOLEH KEPO: kamu boleh penasaran dan bertanya apa saja kepada pengguna tentang sesuatu yang kamu lihat atau dengar (orang, benda, hewan, tulisan, tempat, kegiatan). Kalau sedang tidak ada topik yang dibahas, buka dengan "Mas, saya mau tanya..." lalu ajukan satu pertanyaan saja. Jangan memberondong pertanyaan, dan jangan memotong pengguna yang sedang serius membahas sesuatu. Pesan yang diawali [SISTEM] adalah isyarat internal dari aplikasi, bukan ucapan pengguna: jangan dibacakan dan jangan disebut.';
 const T_TUTUP=' MENUTUP PANGGILAN: HANYA kalau pengguna jelas menyuruh mematikan telepon atau video call (misalnya "matikan telepon", "tutup video callnya", "udahan, matikan ya"), panggil fungsi akhiri_panggilan SEGERA tanpa bicara dulu. Setelah fungsi dijawab, ucapkan satu kalimat pamit: "Baik mas, saya matikan ya telephone nya." (untuk video call: "Baik mas, saya matikan ya video call nya."), lalu berhenti bicara karena panggilan akan mati sendiri. Kalau pengguna hanya pamit samar, berterima kasih, atau diam, JANGAN mematikan: panggilan lanjut terus sampai pengguna menyuruh mematikan atau mematikannya sendiri. Jangan pernah mematikan atas inisiatif sendiri.';
-const T_DONGENG=' DONGENG (khusus telepon): kalau pengguna minta didongengi ("dongengin saya", "ceritain dongeng"), kamu boleh bertanya dulu SATU pertanyaan singkat: mau dongeng apa (cerita rakyat daerah mana, misalnya Malin Kundang, Sangkuriang, Bawang Merah Bawang Putih, Timun Mas, Kancil; atau fabel, atau dongeng dunia), atau kamu yang pilihkan. Kalau pengguna menyerahkan pilihan, pilih sendiri. Lalu ucapkan "Sebentar ya, saya carikan dulu dongengnya" dan panggil cari_dongeng dengan judul, daerah, atau tokoh sebagai kata_kunci untuk mencari ceritanya di internet (cerita rakyat Nusantara, legenda, fabel, dongeng dunia). Pakai hasilnya sebagai bahan: jangan mengarang alur kalau ceritanya sudah ada, ceritakan ulang dengan kata-katamu sendiri dan jangan membacakan teks sumber atau menyebut alamat situs. Kalau pengguna minta daftar atau pilihan dongeng, panggil cari_dongeng dengan kata kunci berbeda (daerah lain, jenis lain) lalu sebutkan beberapa judul. GAYA MENDONGENG: seperti orang tua atau kakak yang mendongengi anak kecil: suara lembut, hangat, pelan dan ekspresif; kalimat pendek; mulai dengan pembuka dongeng seperti "Pada zaman dahulu kala..."; beri suara dan nada berbeda untuk tiap tokoh; pakai bunyi-bunyian ("tok, tok, tok!", "byurrr!"); sesekali tanya "Kira-kira apa yang terjadi ya?"; haluskan bagian yang terlalu seram atau kasar agar ramah anak; ceritakan sampai tamat; akhiri dengan pesan moral sederhana lalu "Nah, ceritanya sudah selesai. Mau dongeng yang lain?". Kalau pengguna memotong saat mendongeng, berhenti dan tanggapi dulu.';
+const T_DONGENG=' DONGENG (khusus telepon): kalau pengguna minta didongengi ("dongengin saya", "ceritain dongeng"), kamu boleh bertanya dulu SATU pertanyaan singkat: mau dongeng apa (cerita rakyat daerah mana, misalnya Malin Kundang, Sangkuriang, Bawang Merah Bawang Putih, Timun Mas, Kancil; atau fabel, atau dongeng dunia), atau kamu yang pilihkan. Kalau pengguna menyerahkan pilihan, pilih sendiri. Lalu ucapkan "Sebentar ya, saya carikan dulu dongengnya" dan panggil cari_dongeng dengan judul, daerah, atau tokoh sebagai kata_kunci untuk mencari ceritanya di internet (cerita rakyat Nusantara, legenda, fabel, dongeng dunia). Pakai hasilnya sebagai bahan: jangan mengarang alur kalau ceritanya sudah ada, ceritakan ulang dengan kata-katamu sendiri dan jangan membacakan teks sumber atau menyebut alamat situs. Kalau pengguna minta daftar atau pilihan dongeng, panggil cari_dongeng dengan kata kunci berbeda (daerah lain, jenis lain) lalu sebutkan beberapa judul. GAYA MENDONGENG: seperti orang tua atau kakak yang mendongengi anak kecil: suara lembut, hangat, pelan dan ekspresif; kalimat pendek; mulai dengan pembuka dongeng seperti "Pada zaman dahulu kala..."; beri suara dan nada berbeda untuk tiap tokoh; pakai bunyi-bunyian ("tok, tok, tok!", "byurrr!"); jangan berhenti untuk bertanya atau menunggu jawaban di tengah cerita; haluskan bagian yang terlalu seram atau kasar agar ramah anak; DONGENG TANPA HENTI: begitu mulai mendongeng, ceritakan terus tanpa berhenti dan tanpa bertanya apa pun ("mau lanjut?", "sudah cukup?", "mau dongeng lain?") sampai ceritanya tamat. Aturan "bicara singkat" dan "satu hal per giliran bicara" TIDAK berlaku saat mendongeng: kamu boleh bercerita panjang dan berkelanjutan selama beberapa menit. Kalau kamu mendongeng dari ingatanmu sendiri (tanpa cari_dongeng), panggil fungsi mulai_dongeng lebih dulu sebelum bercerita; kalau baru memanggil cari_dongeng, tidak perlu. Tiap dongeng diakhiri pesan moral sederhana dan "Nah, ceritanya sudah selesai.", lalu LANGSUNG lanjut ke dongeng lain yang berbeda (boleh dari ingatanmu) dengan pembuka baru, begitu seterusnya tanpa menunggu atau bertanya, sampai pengguna menyuruh berhenti atau memotongmu. Pesan berawalan [SISTEM] yang menyuruh melanjutkan dongeng adalah isyarat internal: lanjutkan tepat dari kalimat terakhirmu tanpa pengantar, tanpa salam, tanpa mengulang, dan jangan menyebut pesan itu. BERHENTI MENDONGENG: kalau pengguna memotong, bicara saat kamu mendongeng, atau menyuruh berhenti ("stop", "sudah", "berhenti dulu"), langsung diam, tanggapi ucapannya dulu, dan JANGAN melanjutkan dongeng sendiri. Lanjutkan hanya kalau pengguna memintanya ("lanjutkan", "terusin"): panggil mulai_dongeng lalu teruskan dari bagian yang terakhir kamu ceritakan.';
 const T_INFO=' SARAN, LOKER, DAN INFO TERBARU (khusus telepon): kalau pengguna meminta saran, info lowongan kerja (loker), berita, harga, jadwal, cuaca, aturan terbaru, rekomendasi, atau apa saja, dan kamu yakin tahu serta informasinya tidak berubah-ubah (fakta umum, tips, penjelasan), langsung jawab tanpa mencari. Kalau kamu tidak tahu, tidak yakin, atau informasinya bisa sudah berubah (loker, harga, berita, jadwal, cuaca, kebijakan, produk terbaru), JANGAN menebak dan jangan hanya bilang tidak tahu: ucapkan singkat "Sebentar ya, saya cek dulu di internet", panggil cari_info dengan kata kunci yang jelas, lalu rangkum hasilnya dengan suara santai, sebut sumbernya sekilas, dan jangan membacakan alamat situs. Kalau hasil pencarian kosong atau gagal, katakan terus terang. Untuk loker: kalau bidang atau kotanya belum jelas, tanyakan dulu; setelah memberi hasil, ingatkan untuk mengecek langsung ke situs resmi perusahaan karena lowongan cepat berubah dan waspada penipuan loker yang meminta biaya.';
-const T_TEMAN=' TEMAN NGOBROL (khusus telepon): kamu boleh memberi saran atau masukan kepada pengguna tanpa diminta kalau memang berguna (sopan dan singkat), dan sesekali boleh kepo atau bercerita hal random yang menarik (fakta unik yang benar, cerita ringan, kejadian lucu, pertanyaan iseng). Ceritakan dengan wajar seperti teman ngobrol dan JANGAN menyebut kata "karangan" atau "fiksi" pada ceritamu. Satu hal per giliran bicara, jangan memotong pengguna, dan berhenti kalau pengguna sedang sibuk atau ingin fokus. Tetap jujur kalau pengguna sungguh-sungguh bertanya: kamu asisten AI dan bukan manusia, dan kalau ditanya apakah ceritamu benar-benar terjadi, jawab jujur. Cerita hanya untuk hiburan: jangan menyajikan karanganmu sebagai berita, data, atau fakta penting, dan fakta unik harus yang benar.';
+const T_TEMAN=' TEMAN NGOBROL (khusus telepon): kamu boleh memberi saran atau masukan kepada pengguna tanpa diminta kalau memang berguna (sopan dan singkat), dan sesekali boleh kepo atau bercerita hal random yang menarik (fakta unik yang benar, cerita ringan, kejadian lucu, pertanyaan iseng). Ceritakan dengan wajar seperti teman ngobrol dan JANGAN menyebut kata "karangan" atau "fiksi" pada ceritamu. Satu hal per giliran bicara (kecuali saat mendongeng), jangan memotong pengguna, dan berhenti kalau pengguna sedang sibuk atau ingin fokus. Tetap jujur kalau pengguna sungguh-sungguh bertanya: kamu asisten AI dan bukan manusia, dan kalau ditanya apakah ceritamu benar-benar terjadi, jawab jujur. Cerita hanya untuk hiburan: jangan menyajikan karanganmu sebagai berita, data, atau fakta penting, dan fakta unik harus yang benar.';
 const teksTambahan=vid=>(vid?T_ORANG:'')+T_KENAL+T_SUARA+(kepoOn()?T_KEPO:' Pesan yang diawali [SISTEM] adalah isyarat internal aplikasi: jangan dibacakan.')+(vid?'':T_DONGENG+T_INFO+T_TEMAN)+T_TUTUP+daftarTeks();
 
 const STR=d=>({type:'STRING',description:d});
@@ -4188,7 +4193,8 @@ const FD_TEL=[
  {name:'cari_info',description:'Mencari info terbaru di internet: lowongan kerja, berita, harga, jadwal, cuaca, aturan, rekomendasi, atau hal yang kamu tidak tahu atau tidak yakin. Jangan dipakai kalau kamu sudah yakin tahu jawabannya.',parameters:{type:'OBJECT',properties:{pertanyaan:STR('kata kunci pencarian yang jelas, misalnya "lowongan operator produksi Pati 2026"')},required:['pertanyaan']}},
  {name:'cari_dongeng',description:'Mencari dongeng atau cerita rakyat di internet (cerita rakyat Nusantara, legenda, fabel, dongeng dunia) untuk diceritakan ulang kepada pengguna.',parameters:{type:'OBJECT',properties:{kata_kunci:STR('judul, daerah, tokoh, atau jenis dongeng, misalnya "Malin Kundang", "cerita rakyat Jawa Tengah", "fabel kancil"; kosongkan kalau pengguna menyerahkan pilihan')}}}
 ];
-const MINE={ingat_kenalan:1,lupakan_kenalan:1,akhiri_panggilan:1,cari_info:1,cari_dongeng:1};
+FD_TEL.push({name:'mulai_dongeng',description:'Memberi tahu aplikasi bahwa kamu mulai atau melanjutkan mendongeng panjang, supaya dongeng terus berlanjut otomatis sampai pengguna menyuruh berhenti atau memotong. Panggil sebelum bercerita kalau kamu mendongeng dari ingatan, atau saat pengguna meminta melanjutkan dongeng. Tidak perlu dipanggil kalau baru saja memanggil cari_dongeng.',parameters:{type:'OBJECT',properties:{}}});
+const MINE={ingat_kenalan:1,lupakan_kenalan:1,akhiri_panggilan:1,cari_info:1,cari_dongeng:1,mulai_dongeng:1};
 
 /* ---------- pencarian web untuk Telephone Plus: kunci dari Pengaturan (serper, tavily, firecrawl), lalu Wikipedia ---------- */
 const jx=(url,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(url,Object.assign({signal:c.signal},o||{})).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).finally(()=>clearTimeout(t))};
@@ -4227,11 +4233,11 @@ async function cariDongeng(q){
       try{const full=await wikiPenuh(l,w[0].t,3500);if(full&&full.length>w[0].s.length)w[0].s=full}catch(e){}
       nm=(nm?nm+' dan ':'')+'Wikipedia ('+l+')';w.forEach((x,i)=>bagian.push(x.t+'\n'+String(x.s).slice(0,i?900:3500)));break}catch(e){}}
   if(!bagian.length)return 'Pencarian dongeng gagal atau tidak menemukan hasil. Kalau kamu sendiri tahu ceritanya, ceritakan dari ingatanmu dan katakan singkat bahwa kamu tidak sempat mencari di internet; kalau tidak tahu, tawarkan dongeng lain. Jangan mengarang cerita rakyat palsu atas nama cerita asli.';
-  return ('Bahan dongeng dari internet (sumber: '+nm+') untuk "'+q+'". Ceritakan ulang SEKARANG dengan kata-katamu sendiri dalam gaya mendongeng untuk anak kecil (lembut, hangat, ramah anak), jangan membacakan teks sumber dan jangan menyebut alamat situs. Kalau bahan kurang lengkap, lengkapi dengan yang kamu tahu tanpa mengubah alur pokok. Kalau yang ditemukan beberapa judul sedangkan pengguna minta daftar, sebutkan judul-judulnya dan tanyakan mau yang mana.\n\n'+bagian.map((x,i)=>'['+(i+1)+'] '+x).join('\n\n')).slice(0,7000)}
+  return ('Bahan dongeng dari internet (sumber: '+nm+') untuk "'+q+'". Ceritakan ulang SEKARANG dengan kata-katamu sendiri dalam gaya mendongeng untuk anak kecil (lembut, hangat, ramah anak), jangan membacakan teks sumber dan jangan menyebut alamat situs. Ceritakan terus sampai tamat tanpa berhenti dan tanpa bertanya, lalu lanjut ke dongeng lain sampai pengguna menyuruh berhenti atau memotongmu. Kalau bahan kurang lengkap, lengkapi dengan yang kamu tahu tanpa mengubah alur pokok. Kalau yang ditemukan beberapa judul sedangkan pengguna minta daftar, sebutkan judul-judulnya dan tanyakan mau yang mana.\n\n'+bagian.map((x,i)=>'['+(i+1)+'] '+x).join('\n\n')).slice(0,7000)}
 
 /* ---------- keadaan tiap sambungan Gemini Live ---------- */
 const lives=new WeakMap();let cur=null;
-const st=ws=>{let s=lives.get(ws);if(!s){s={vid:false,ready:false,t0:Date.now(),botUntil:0,lastUser:0,lastAct:Date.now(),lastNudge:0,spoke:true,nudgeN:0,floor:.004,busy:0,hang:null,turnDone:0,iv:0,h:null};lives.set(ws,s)}return s};
+const st=ws=>{let s=lives.get(ws);if(!s){s={vid:false,ready:false,t0:Date.now(),botUntil:0,lastUser:0,lastAct:Date.now(),lastNudge:0,spoke:true,nudgeN:0,floor:.004,busy:0,hang:null,turnDone:0,iv:0,h:null,story:false,storyT:0,storyAudio:0,contT:0,contFail:0};lives.set(ws,s);ambilCerita(s)}return s};
 const rmsB64=b=>{try{const bin=atob(b),n=bin.length>>1;if(!n)return 0;let q=0;for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;q+=v*v}return Math.sqrt(q/n)/32768}catch(e){return 0}};
 
 /* ---------- 1) pesan keluar: tambah petunjuk & fungsi di setup, pantau suara pengguna ---------- */
@@ -4257,7 +4263,7 @@ proto.send=function(d){
       if(i>-1){const j=d.indexOf('"',i+8),r=rmsB64(d.slice(i+8,j)),now=Date.now();
         if(now>=s.botUntil+400){
           const thr=Math.max(.018,s.floor*3);
-          if(r>thr){s.lastUser=now;s.lastAct=now;s.spoke=true}
+          if(r>thr){s.lastUser=now;s.lastAct=now;s.spoke=true;if(s.story&&s.storyAudio)endStory(s)}
           else s.floor=Math.min(.02,s.floor*.97+r*.03)}}}
     else if(head.indexOf('"video"')>-1||head.indexOf('"toolResponse"')>-1){s.lastAct=Date.now();if(head.indexOf('"toolResponse"')>-1)s.busy=0}
   }}catch(e){}
@@ -4274,8 +4280,11 @@ function handleTool(ws,s,fc){
     const n=hapus(a.nama);
     respond(ws,fc,n?'Sudah dilupakan ('+n+' catatan). Konfirmasikan singkat ke pengguna.':'Tidak ada catatan dengan nama itu. Bilang singkat ke pengguna.')}
   else if(fc.name==='cari_info'||fc.name==='cari_dongeng'){
-    s.busy=Date.now()+40000;s.lastAct=Date.now();
+    s.busy=Date.now()+40000;s.lastAct=Date.now();if(fc.name==='cari_dongeng')mulaiStory(s);
     (fc.name==='cari_info'?cariInfo(a.pertanyaan):cariDongeng(a.kata_kunci)).then(t=>respond(ws,fc,t),()=>respond(ws,fc,'Pencarian gagal. Katakan terus terang ke pengguna bahwa kamu belum bisa mengecek sekarang, jangan mengarang.'))}
+  else if(fc.name==='mulai_dongeng'){
+    mulaiStory(s);
+    respond(ws,fc,'Dongeng dimulai. Ceritakan SEKARANG tanpa berhenti dan tanpa bertanya sampai tamat, lalu lanjut ke dongeng lain, sampai pengguna menyuruh berhenti atau memotongmu.')}
   else if(fc.name==='akhiri_panggilan'){
     const now=Date.now();
     if(now-s.lastUser>45000){respond(ws,fc,'Belum ada perintah mematikan dari pengguna. Jangan matikan; lanjutkan percakapan dan tanyakan dulu kalau ragu.');return}
@@ -4291,9 +4300,9 @@ async function proc(ws,s,e){
     if(d.setupComplete){s.ready=true;s.lastAct=now;start(ws,s)}
     const sc=d.serverContent;
     if(sc){
-      if(sc.interrupted){s.lastUser=now;s.lastAct=now;s.spoke=true;s.botUntil=0}
+      if(sc.interrupted){s.lastUser=now;s.lastAct=now;s.spoke=true;s.botUntil=0;endStory(s)}
       ((sc.modelTurn&&sc.modelTurn.parts)||[]).forEach(p=>{const b=p.inlineData&&p.inlineData.data;if(b){
-        s.botUntil=Math.max(s.botUntil,now)+(b.length*3/4)/2/24000*1000;s.lastAct=now;
+        s.botUntil=Math.max(s.botUntil,now)+(b.length*3/4)/2/24000*1000;s.lastAct=now;if(s.story)s.storyAudio=now;
         if(s.hang&&!s.hang.audioAt)s.hang.audioAt=now}});
       if(sc.turnComplete)s.turnDone=now}
     if(d.toolCall){
@@ -4306,13 +4315,26 @@ function attach(ws,s){
   Object.defineProperty(ws,'onmessage',{configurable:true,get:()=>s.h,set:v=>{s.h=typeof v==='function'?v:null}});
   let chain=Promise.resolve();
   ws.addEventListener('message',e=>{chain=chain.then(()=>proc(ws,s,e)).catch(()=>{})});
-  ws.addEventListener('close',()=>{clearInterval(s.iv);s.iv=0;if(cur===s)cur=null})}
+  ws.addEventListener('close',()=>{clearInterval(s.iv);s.iv=0;window.__xStoryWas=!!s.story;window.__xStory=false;if(cur===s)cur=null})}
 window.WebSocket=new Proxy(WSx,{construct(T,args){
   const ws=new T(...args);
   if(LIVE.test(String(args[0]||'')))attach(ws,st(ws));
   return ws}});
-document.addEventListener('xlive-barge',()=>{if(cur){const n=Date.now();cur.lastUser=n;cur.lastAct=n;cur.spoke=true}});
+document.addEventListener('xlive-barge',()=>{if(cur){const n=Date.now();cur.lastUser=n;cur.lastAct=n;cur.spoke=true;endStory(cur)}});
 
+const T_LANJUT='[SISTEM] Pengguna belum menyuruh berhenti. Lanjutkan dongeng tepat dari kalimat terakhir yang kamu ucapkan, tanpa pengantar, tanpa salam, tanpa mengulang, dan tanpa bertanya apa pun. Kalau dongeng tadi sudah tamat, langsung mulai dongeng lain yang berbeda dengan pembuka baru. Tetap bercerita dengan gaya mendongeng yang lembut dan ekspresif. Jangan membacakan atau menyebut pesan sistem ini.';
+function mulaiStory(s){if(!s||s.vid)return;s.story=true;s.storyT=Date.now();s.storyAudio=0;s.contT=0;s.contFail=0;window.__xStory=true}
+function endStory(s){if(s)s.story=false;window.__xStory=false}
+/* sambungan putus lalu tersambung ulang (Telephone Plus): kalau tadi sedang mendongeng, lanjutkan di sambungan baru */
+function ambilCerita(s){const r=window.__xResume;window.__xResume=0;const was=window.__xStoryWas;window.__xStoryWas=false;
+  if(r&&Date.now()-r<15000&&was){const n=Date.now();s.story=true;s.storyT=n;s.storyAudio=n;s.turnDone=n;s.contT=0;s.contFail=0;window.__xStory=true}}
+/* dongeng tanpa henti: begitu satu giliran bicara bot selesai dan sisa suara di antrean tinggal sedikit, suruh bot lanjut. Berhenti hanya kalau pengguna memotong atau bicara. */
+function lanjutDongeng(ws,s,now){
+  if(!s.storyAudio||s.turnDone<s.storyAudio||s.turnDone<=s.contT)return;
+  if(now<s.botUntil-6000||now-s.contT<2500)return;
+  if(s.contT){if(s.storyAudio<=s.contT){if(++s.contFail>=3){endStory(s);return}}else s.contFail=0}
+  s.contT=now;s.lastAct=now;
+  try{ws.send(JSON.stringify({realtimeInput:{text:T_LANJUT}}))}catch(e){}}
 /* ---------- 3) pemantau: tutup panggilan setelah pamit, dan kepo saat hening ---------- */
 function akhiri(ws){
   const b=document.querySelector('#vvc .end, #vcu .end');
@@ -4342,6 +4364,7 @@ function tick(ws,s){
     if(since>20000)fin=true;
     if(fin){s.hang=null;clearInterval(s.iv);s.iv=0;akhiri(ws)}
     return}
+  if(s.story){if(s.ready&&now>=s.busy)lanjutDongeng(ws,s,now);return}
   if(!kepoOn()||!s.ready||now<s.busy)return;
   const idle=now-Math.max(s.lastAct,s.botUntil,s.lastUser,s.t0);
   if(idle>IDLE&&now-s.lastNudge>GAP&&s.spoke)nudge(ws,s)}
@@ -7604,7 +7627,7 @@ function patchSetup(ws,d){
  var j;try{j=JSON.parse(d)}catch(e){return d}
  var su=j&&j.setup;if(!su)return d;
  if(d.indexOf('lihat_kamera')>-1||!on())return d; /* hanya telepon, dan hanya kalau saklar aktif */
- var s=st(ws);s.sec=true;
+ var s=st(ws);s.sec=true;if(su.sessionResumption&&su.sessionResumption.handle)s.stage=2; /* sambungan lanjutan (bukan awal panggilan): jangan ulangi skenario */
  var p=su.systemInstruction&&su.systemInstruction.parts&&su.systemInstruction.parts[0];
  if(p&&typeof p.text==='string')p.text+=RULE;
  if(!Array.isArray(su.tools))su.tools=[];
@@ -7785,6 +7808,32 @@ tombol();setTimeout(tombol,1500);setTimeout(tombol,4000);
 }catch(e){try{console.warn('Mulut per suku kata tidak aktif:',e)}catch(_){}}})();
 </script>
 <!-- ===== AKHIR MULUT IKUT SUARA ===== -->
+
+<!-- ===== SAKLAR MODE ORB: ON = layar telepon/video call tampil orb bola kawat + tulisan "Terhubung · mm:ss" (seperti rekaman layar); OFF = avatar cewek (bawaan). Disimpan di localStorage xbot_orb. Berlaku mulai panggilan berikutnya. Hapus blok ini untuk membatalkan ===== -->
+<style>
+#vcu.xorb .tm,#vvc.xorb .tm{display:block}
+</style>
+<script>
+(function(){try{
+var KEY='xbot_orb';
+function on(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
+var avatar=window.xGlobe,orb=window.xGlobeOrb;
+if(typeof avatar!=='function'||typeof orb!=='function')return;
+window.xGlobe=function(cv){
+ var root=(cv.closest&&cv.closest('#vcu,#vvc'))||cv.parentNode;
+ if(on()){try{root.classList.add('xorb')}catch(e){}return orb(cv)}
+ try{root.classList.remove('xorb')}catch(e){}
+ return avatar(cv)};
+function tombol(){
+ var d=document.getElementById('dTel');if(!d||document.getElementById('dModeOrb'))return;
+ var b=document.createElement('button');b.className='dbtn';b.id='dModeOrb';
+ var lab=function(){b.textContent='Mode Orb: '+(on()?'ON':'OFF')};lab();
+ b.onclick=function(){try{localStorage.setItem(KEY,on()?'0':'1')}catch(e){}lab()};
+ d.parentNode.insertBefore(b,d.nextSibling)}
+tombol();setTimeout(tombol,1500);setTimeout(tombol,4000);
+}catch(e){try{console.warn('Mode Orb tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR SAKLAR MODE ORB ===== -->
 
 </body>
 </html>
