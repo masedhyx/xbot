@@ -7925,6 +7925,30 @@ window.xGlobe=function(cv){
  try{vt.pause()}catch(e){}
  var ctx=c.getContext('2d');
  var F1r=new Ring(150),F2r=new Ring(150);
+ var AL=[[1,1],[-1,2],[-1,0],[0,1],[0,1],[0,1],[-4,3],[-3,1],[-1,1],[-1,0],[-1,0],[-1,0],[-2,0],[-2,0],[-2,0],[-2,0],[-1,0],[0,0],[0,0],[-1,1],[-1,0],[-2,0],[-4,1],[-1,1],[0,-1],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1,-1],[0,0],[-1,1],[0,0],[0,0],[-2,0],[-3,2],[-3,2],[0,2],[1,0],[-1,1],[-1,0],[-1,1],[-1,1],[-1,1],[0,1],[-1,1],[0,1],[-1,1],[0,1],[0,1],[1,1],[-1,1],[0,1],[2,1],[-1,1],[-1,1],[-1,1],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-2,1],[-1,0],[-2,0],[-2,0],[-1,0],[-2,1],[-2,0],[-3,0],[-1,1],[-1,3],[-2,0],[-2,0],[-2,-1],[-3,0],[-3,0],[-3,0],[-2,0],[-2,0],[-2,0],[-2,0],[-2,0],[-2,0],[-2,0],[-2,0],[-1,0],[-1,-1],[-1,-1],[-1,-1],[-2,-1],[-1,-1],[-1,0],[-1,0],[-2,0],[-1,0],[-1,-1]];
+ var buf=document.createElement('canvas');buf.width=156;buf.height=165;var bx=buf.getContext('2d'),eyes=null,lips=document.createElement('canvas'),lx=null,fresh=true,endAt=0,bt=-1;
+ /* warna tetap: rambut, dahi, badan selalu dari satu frame klip diam; hanya mulut & kelopak mata yang ditempel */
+ var SC=.98,OX=5,OY=3,T=162/24+.01,ref=null,cache={},mouthMask=null,MB={x:140,y:225,w:156,h:165},EB=[{x:141,y:195,w:68,h:50},{x:225,y:195,w:68,h:50}],CHEEK=[{x:165,y:250,w:25,h:20},{x:246,y:250,w:25,h:20}],refMean=null;
+ function mk(w,h){var e=document.createElement('canvas');e.width=w;e.height=h;return e}
+ function mean(g){var s=[0,0,0],n=0;CHEEK.forEach(function(r){var d=g.getImageData(r.x,r.y,r.w,r.h).data;for(var i=0;i<d.length;i+=4){s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2];n++}});return[s[0]/n,s[1]/n,s[2]/n]}
+ function grab(v){if(ref||v.readyState<2||v.seeking||Math.abs(v.currentTime-T)>.1)return;var r=mk(FW,FH),g=r.getContext('2d');g.drawImage(v,0,0,FW,FH);var m=mean(g);if(m[0]<20)return;refMean=m;ref=r}
+ (function(){
+  var v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  v.onloadeddata=function(){try{v.currentTime=T}catch(e){}};v.onseeked=function(){grab(v);setTimeout(function(){grab(v)},120)};
+  v.src=vids[0].src;var p=v.play();if(p&&p.then)p.then(function(){v.pause();try{v.currentTime=T}catch(e){}}).catch(function(){})
+ })();
+ var full=mk(FW,FH),fg=full.getContext('2d',{willReadFrequently:true});
+ function aligned(i){fg.setTransform(1,0,0,1,0,0);fg.fillStyle='#000';fg.fillRect(0,0,FW,FH);fg.setTransform(SC,0,0,SC,OX+SC*AL[i][0],OY+SC*AL[i][1]);fg.drawImage(bmps[i],0,0);fg.setTransform(1,0,0,1,0,0)}
+ /* potongan frame i, warnanya disetarakan dengan frame dasar */
+ function crop(i,r){
+  aligned(i);var m=mean(fg),d=fg.getImageData(r.x,r.y,r.w,r.h),p=d.data,k=[refMean[0]/m[0],refMean[1]/m[1],refMean[2]/m[2]];
+  for(var j=0;j<p.length;j+=4){p[j]*=k[0];p[j+1]*=k[1];p[j+2]*=k[2]}
+  var c=mk(r.w,r.h);c.getContext('2d').putImageData(d,0,0);return c}
+ function soft(c,cx,cy,rx,ry){
+  var g=c.getContext('2d');g.save();g.globalCompositeOperation='destination-in';g.translate(cx,cy);g.scale(1,ry/rx);
+  var q=g.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,'#000');q.addColorStop(.68,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(-FW,-FH,FW*2,FH*2);g.restore();return c}
+ function mouth(i){return cache[i]||(cache[i]=crop(i,MB))}
+ function eye(i){return EB.map(function(r){return soft(crop(i,r),r.w/2,r.h/2,r.w/2,r.h/2)})}
  var talk=false,useOld=false,cur=0,from=-1,a=1,tO=0,tW=.65,pk=.03,lastTick=0,lastT=0;
  var blinkAt=performance.now()+2500,blinkEnd=0,pt=0,pdir=1,lastFree=0;
  var PATH=M.path,PN=PATH.length,pvx=M.pivot[0],pvy=M.pivot[1];
@@ -7951,12 +7975,10 @@ window.xGlobe=function(cv){
   return voiced;
  }
  function choose(now,voiced){
-  var blinkOn=now<blinkEnd;
-  if(!blinkOn&&now>blinkAt){blinkEnd=now+190;blinkAt=now+2200+Math.random()*2600;blinkOn=true}
   var wO=2.2,wW=voiced?1.1:.25,best=cur,bc=1e9,cc=0,base=cur*K;
   for(var f=0;f<K;f++){
    var cost=wO*Math.abs(M.o[f]-tO)+wW*Math.abs(M.w[f]-tW)+.9*D[base+f]/255;
-   if(M.e[f])cost+=blinkOn?-1.4:1.5;
+   if(M.e[f])cost+=.4;
    if(f===(cur+1)%K&&Math.abs(M.s[f]-M.s[cur])<=3)cost-=.12;
    if(f===cur)cc=cost;
    if(cost<bc){bc=cost;best=f}
@@ -7968,16 +7990,20 @@ window.xGlobe=function(cv){
  function frame(now){
   if(!root.isConnected)return;
   requestAnimationFrame(frame);
-  if(!talk||useOld||!bmps)return;
-  var dt=lastT?Math.min(80,now-lastT):16;lastT=now;
-  if(now-lastTick>=33){
+  if(!ref)grab(vids[0]); /* cadangan bila iPhone menunda video tersembunyi */
+  if((!talk&&now>endAt)||useOld||!bmps||!ref)return;
+  if(talk)c.style.opacity='1';
+  var dt=lastT?Math.min(50,now-lastT):16;lastT=now;
+  if(!talk){tO=0;if(now-lastTick>=66){lastTick=now;choose(now,false)}}
+  else if(now-lastTick>=66){
    lastTick=now;
    var v=target(now);
-   if(v===null){ /* tanpa penyadap suara: putar frame berurutan seperti klip biasa */
-    if(now-lastFree>=42){lastFree=now;from=cur;cur=(cur+1)%K;a=0}
-   }else choose(now,v);
+   if(v===null){cur=(cur+1)%K}else choose(now,v);
   }
-  if(a<1)a=Math.min(1,a+dt/70);
+  if(!eyes){eyes=[36,37,38].map(eye);lips.width=MB.w;lips.height=MB.h;lx=lips.getContext('2d')}
+  /* peleburan menerus dari gambar yang sedang tampil: tidak pernah meloncat */
+  bx.globalAlpha=fresh?1:1-Math.exp(-dt/45);bx.drawImage(mouth(cur),0,0);fresh=false;
+  lx.globalCompositeOperation='copy';lx.drawImage(buf,0,0);lx.globalCompositeOperation='source-over';soft(lips,MB.w/2,80,MB.w/2,MB.h/2);
   pt+=pdir*dt*.024;
   if(pt>=PN-1){pt=PN-1;pdir=-1}else if(pt<=0){pt=0;pdir=1}
   var i0=Math.floor(pt),i1=Math.min(PN-1,i0+1),fr=pt-i0;
@@ -7985,20 +8011,28 @@ window.xGlobe=function(cv){
   var th=(dx/Math.max(300,pvy-260))*.35+rl*Math.PI/180*.08;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,FW,FH);
   ctx.translate(pvx,pvy);ctx.rotate(th);ctx.translate(-pvx,-pvy);
-  if(from>=0&&a<1)ctx.drawImage(bmps[from],0,0);
-  ctx.globalAlpha=(from>=0&&a<1)?a:1;
-  ctx.drawImage(bmps[cur],0,0);
-  ctx.globalAlpha=1;
+  ctx.drawImage(ref,0,0);
+  ctx.drawImage(lips,MB.x,MB.y);
+  if(bt<0&&now>blinkAt)bt=now;
+  if(bt>=0){
+   var p=(now-bt)/340;
+   if(p>=1){bt=-1;blinkAt=now+2200+Math.random()*2600}
+   else{var q=Math.sin(Math.PI*p)*3,j=Math.min(2,Math.floor(q)),u=q-j;
+    /* j=0: dari mata asli frame dasar menuju setengah tertutup */
+    EB.forEach(function(r,n){
+     if(j>0)ctx.drawImage(eyes[j-1][n],r.x,r.y);
+     ctx.globalAlpha=u;ctx.drawImage(eyes[j][n],r.x,r.y);ctx.globalAlpha=1})}
+  }
  }
  requestAnimationFrame(frame);
  return{speak:function(v){
   v=!!v;if(v===talk)return;talk=v;
   if(v){
-   if(bmps){useOld=false;tO=0;tW=.68;from=-1;a=1;c.style.opacity='1'}
+   if(true){useOld=false;tO=0;tW=.68;if(performance.now()>endAt){fresh=true;lastT=0;blinkAt=performance.now()+1500;bt=-1}c.style.opacity=(ref&&bmps)?'1':'0'}
    else{useOld=true;o.speak(true)} /* bank belum siap: pakai cara lama */
   }else{
    if(useOld){o.speak(false);useOld=false}
-   c.style.opacity='0';
+   endAt=performance.now()+400;c.style.opacity='0';
   }
  }};
 };
