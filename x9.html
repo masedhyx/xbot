@@ -2146,7 +2146,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
     document.body.appendChild(o);
     const orb=o.querySelector('.orb'), stEl=o.querySelector('#vcu-st');
     { const tm=document.createElement('div'); tm.className='tm'; tm.textContent='Memanggil...'; o.appendChild(tm);
-      new MutationObserver(()=>{const m=/(\d+):(\d\d)/.exec(stEl.textContent); if(m)tm.textContent='Terhubung · '+m[1].padStart(2,'0')+':'+m[2]}).observe(stEl,{childList:true,characterData:true,subtree:true});
+      new MutationObserver(()=>{const m=/(\d+):(\d\d)/.exec(stEl.textContent); if(m)tm.style.display='none'}).observe(stEl,{childList:true,characterData:true,subtree:true});
       const gl=window.xGlobe(o.querySelector('.bc'));
       new MutationObserver(()=>gl.speak(orb.classList.contains('sp'))).observe(orb,{attributes:true,attributeFilter:['class']}); }
     let ws,ac,ms,pr,src,lt,alive=true,pb=0,srcs=[],t0=Date.now(),ok=false,fmt=0;
@@ -2303,7 +2303,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
     o.appendChild(vid); document.body.appendChild(o);
     const orb=o.querySelector('.orb'), stEl=o.querySelector('#vvc-st');
     { const tm=document.createElement('div'); tm.className='tm'; tm.textContent='Memanggil...'; o.appendChild(tm);
-      new MutationObserver(()=>{const m=/(\d+):(\d\d)/.exec(stEl.textContent); if(m)tm.textContent='Terhubung · '+m[1].padStart(2,'0')+':'+m[2]}).observe(stEl,{childList:true,characterData:true,subtree:true});
+      new MutationObserver(()=>{const m=/(\d+):(\d\d)/.exec(stEl.textContent); if(m)tm.style.display='none'}).observe(stEl,{childList:true,characterData:true,subtree:true});
       const gl=window.xGlobe(o.querySelector('.bc'));
       new MutationObserver(()=>gl.speak(orb.classList.contains('sp'))).observe(orb,{attributes:true,attributeFilter:['class']}); }
     const cv=document.createElement('canvas');
