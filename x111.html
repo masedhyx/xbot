@@ -1,5 +1,134 @@
 <!doctype html>
 <html lang="id"><head>
+<script id="xbot-penjaga">
+/* ===== PENJAGA XBOT: keamanan otomatis. Hapus blok <script id="xbot-penjaga"> ini untuk membatalkan. ===== */
+(function(){
+'use strict';
+if(window.Penjaga)return;
+var SIMPAN='xbot_jaga',LOG=[],IZIN=[],HIDUP=true;
+try{HIDUP=localStorage.getItem('xbot_jaga_off')!=='1'}catch(e){}
+try{var z=JSON.parse(localStorage.getItem(SIMPAN)||'{}');LOG=z.log||[];IZIN=z.izin||[]}catch(e){}
+function simpan(){try{localStorage.setItem(SIMPAN,JSON.stringify({log:LOG.slice(-30),izin:IZIN}))}catch(e){}}
+/* situs resmi tiap jenis key */
+var POLA=[[/AIza[0-9A-Za-z_\-]{30,}/g,/(^|\.)googleapis\.com$/],[/gsk_[0-9A-Za-z]{30,}/g,/^api\.groq\.com$/],
+ [/sk-or-[0-9A-Za-z_\-]{30,}/g,/^openrouter\.ai$/],[/tvly-[0-9A-Za-z_\-]{20,}/g,/^api\.tavily\.com$/],[/\bfc-[0-9a-f]{24,}/g,/^api\.firecrawl\.dev$/]];
+var RESMI=/(^|\.)(googleapis\.com|groq\.com|openrouter\.ai|tavily\.com|firecrawl\.dev|serper\.dev|pixabay\.com|pexels\.com|parallel\.ai|exa\.ai)$/;
+function hostSendiri(h){
+ if(!h||h===location.hostname||/(^|\.)edhymaster70\.workers\.dev$/.test(h)||IZIN.indexOf(h)>=0)return true;
+ try{var u=JSON.parse(localStorage.getItem('xbot')||'{}').url;if(u&&new URL(u).hostname===h)return true}catch(e){}
+ return false}
+/* kumpulkan key tersimpan */
+var cache=[],kapan=0;
+function kunci(){
+ if(Date.now()-kapan<3000)return cache;
+ var s={};
+ function jalan(v,peka,d){
+  if(d>6||v==null)return;
+  if(typeof v==='string'){if(peka)v.split(',').forEach(function(x){x=x.trim();if(x.length>=20&&/^[A-Za-z0-9_.\-]+$/.test(x)&&/\d/.test(x)&&/[A-Z]|^(gsk_|sk-|tvly-|fc-)|[0-9a-f]{32}/.test(x))s[x]=1});return}
+  if(typeof v==='object')for(var k in v)jalan(v[k],peka||/keys?$|orkey|^(serper|tavily|firecrawl|pixabay|pexels|exa|parallel)$|apikey|token/i.test(k),d+1)}
+ ['xbot','cfg2'].forEach(function(n){try{jalan(JSON.parse(localStorage.getItem(n)||'null'),false,0)}catch(e){}});
+ cache=Object.keys(s);kapan=Date.now();return cache}
+function temukan(t){
+ var out=[];if(!t)return out;
+ POLA.forEach(function(p){(t.match(p[0])||[]).forEach(function(k){out.push({k:k,boleh:p[1]})})});
+ kunci().forEach(function(k){if(t.indexOf(k)>=0&&!out.some(function(o){return o.k===k||o.k.indexOf(k)>=0}))out.push({k:k,boleh:RESMI})});
+ return out}
+function catat(pesan){LOG.push({t:Date.now(),m:pesan});simpan();tampil(pesan)}
+function parse(u){try{return new URL(String(u),location.href)}catch(e){return null}}
+/* periksa satu permintaan; hasil: {blok, body} */
+function cek(url,kepala,body){
+ if(!HIDUP)return{body:body};
+ var u=parse(url);if(!u||!/^(https?|wss?):$/.test(u.protocol))return{body:body};
+ var h=u.hostname;if(hostSendiri(h))return{body:body};
+ var alamat=String(u.href);try{alamat+=' '+decodeURIComponent(u.href)}catch(e){}
+ var salah=temukan(alamat+' '+kepala).filter(function(o){return !o.boleh.test(h)});
+ if(salah.length){catat('Diblokir: API key hampir terkirim ke '+h);return{blok:1}}
+ var isi=typeof body==='string'?body:(body instanceof URLSearchParams?body.toString():'');
+ var bocor=temukan(isi).filter(function(o){return !o.boleh.test(h)});
+ if(bocor.length){
+  if(!RESMI.test(h)){catat('Diblokir: isi kiriman ke '+h+' memuat API key');return{blok:1}}
+  bocor.forEach(function(o){isi=isi.split(o.k).join('[KUNCI-DISEMBUNYIKAN]')});
+  catat('API key disensor sebelum dikirim ke '+h);return{body:isi}}
+ return{body:body}}
+function teksKepala(x){var s='';try{if(x)new Headers(x).forEach(function(v){s+=v+' '})}catch(e){}return s}
+var F=window.fetch;
+if(F)window.fetch=function(input,init){
+ var h;
+ try{var req=typeof Request!=='undefined'&&input instanceof Request;
+  h=cek(req?input.url:input,teksKepala((init&&init.headers)||(req&&input.headers)),init&&init.body)}catch(e){h=null}
+ if(h&&h.blok)return Promise.reject(new TypeError('Diblokir Penjaga XBOT'));
+ if(h&&init&&h.body!==init.body)init=Object.assign({},init,{body:h.body});
+ return F.call(this,input,init)};
+var XP=window.XMLHttpRequest&&XMLHttpRequest.prototype;
+if(XP){var O=XP.open,S=XP.send,H=XP.setRequestHeader;
+ XP.open=function(m,u){this.__u=u;this.__h='';return O.apply(this,arguments)};
+ XP.setRequestHeader=function(k,v){this.__h+=v+' ';return H.apply(this,arguments)};
+ XP.send=function(b){var r=cek(this.__u,this.__h||'',b);if(r.blok)throw new Error('Diblokir Penjaga XBOT');return S.call(this,r.body)}}
+if(navigator.sendBeacon){var B=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var r=cek(u,'',d);return r.blok?false:B(u,r.body)}}
+if(window.WebSocket){var W=window.WebSocket;var W2=function(u,p){if(cek(u,String(p||''),null).blok)throw new Error('Diblokir Penjaga XBOT');return p===undefined?new W(u):new W(u,p)};
+ W2.prototype=W.prototype;['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){W2[k]=W[k]});window.WebSocket=W2}
+/* tahan alat web agent bila alamatnya tampak membawa data keluar */
+function pagariAgent(){
+ var X=window.XT;if(!X||!X.http_get||X.http_get.__jaga)return;
+ var G=X.http_get;
+ X.http_get=function(a){
+  var u=parse(a&&a.url);
+  if(u){var bawa=u.search+u.hash+u.pathname;
+   if(HIDUP&&bawa.length>220&&!hostSendiri(u.hostname)&&!window.confirm('🛡️ Penjaga: bot mau mengirim alamat panjang ke '+u.hostname+'. Bisa jadi ada datamu di dalamnya.\n\n'+bawa.slice(0,180)+'…\n\nIzinkan?')){
+    catat('Ditolak: permintaan agent ke '+u.hostname);return Promise.reject(new Error('Ditolak Penjaga XBOT (tidak diizinkan pengguna)'))}}
+  return G.apply(this,arguments)};
+ X.http_get.__jaga=1}
+/* cek diri sendiri */
+var CDN=/(^|\.)(jsdelivr\.net|cloudflare\.com|unpkg\.com|youtube\.com|ytimg\.com|google\.com|gstatic\.com|googleapis\.com)$/;
+function periksa(){
+ var r=[];function t(ok,m){r.push({ok:ok,m:m})}
+ t(location.protocol!=='http:',location.protocol!=='http:'?'Koneksi aplikasi aman':'Aplikasi dibuka lewat http, pindah ke https');
+ var asing=[];[].forEach.call(document.querySelectorAll('script[src]'),function(s){var u=parse(s.src);if(u&&/^https?:$/.test(u.protocol)&&u.hostname!==location.hostname&&!CDN.test(u.hostname))asing.push(u.hostname)});
+ t(!asing.length,asing.length?'Ada skrip dari situs tak dikenal: '+asing.join(', '):'Tidak ada skrip dari situs tak dikenal');
+ var chat=document.getElementById('ms'),tx=chat?chat.textContent:'';
+ var tampak=POLA.some(function(p){p[0].lastIndex=0;return (tx.match(p[0])||[]).length})||kunci().some(function(k){return tx.indexOf(k)>=0});
+ t(!tampak,tampak?'API key terlihat di layar chat, hapus pesan itu lalu ganti key-nya':'Tidak ada API key di layar chat');
+ var n=0;try{n=window.PerbaikiDiri.perbaikan.daftar().filter(function(p){return p.aktif}).length}catch(e){}
+ t(!n,n?n+' kode perbaikan buatan bot sedang aktif, cek apakah memang kamu setujui':'Tidak ada kode tambahan buatan bot yang aktif');
+ var j=LOG.filter(function(x){return Date.now()-x.t<864e5}).length;
+ t(!j,j?j+' kejadian mencurigakan dalam 24 jam':'Tidak ada kejadian mencurigakan dalam 24 jam');
+ return r}
+function el(tag,css,txt){var e=document.createElement(tag);e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+var antre=[];
+function tampil(m){
+ if(!HIDUP)return;
+ if(window.__jagaPil&&window.__jagaPil(m))return;
+ if(!document.body||(!window.__jagaPil&&document.readyState!=='complete')){antre.push(m);return}
+ var d=el('div','position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:2147483647;background:#3a1d1d;color:#fff;border:1px solid #f87171;border-radius:12px;padding:10px 14px;font:14px system-ui','🛡️ '+m);d.id='xjaga-n';
+ d.onclick=function(){d.remove();buka()};document.body.appendChild(d);setTimeout(function(){d.remove()},6000)}
+function buka(){
+ var lama=document.getElementById('xjaga');if(lama)lama.remove();
+ var o=el('div','position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px');o.id='xjaga';
+ var k=el('div','background:#16181d;color:#eee;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:80vh;overflow:auto;font:14px/1.5 system-ui');
+ k.appendChild(el('div','font-weight:700;font-size:17px;margin-bottom:10px','🛡️ Penjaga XBOT'));
+ if(!HIDUP)k.appendChild(el('div','margin:6px 0;color:#f87171','⚠️ Penjaga sedang dimatikan'));
+ periksa().forEach(function(x){k.appendChild(el('div','margin:6px 0',(x.ok?'✅ ':'⚠️ ')+x.m))});
+ if(LOG.length){k.appendChild(el('div','margin-top:12px;font-weight:700','Riwayat'));
+  LOG.slice(-8).reverse().forEach(function(x){k.appendChild(el('div','opacity:.75;font-size:12px',new Date(x.t).toLocaleString('id-ID')+' · '+x.m))})}
+ function tombol(t,f){var b=el('button','margin:14px 8px 0 0;padding:9px 14px;border:0;border-radius:10px;background:#2d3340;color:#fff;font:inherit',t);b.onclick=f;k.appendChild(b)}
+ tombol('Hapus riwayat',function(){LOG=[];simpan();buka()});
+ tombol('Tutup',function(){o.remove()});
+ o.appendChild(k);document.body.appendChild(o)}
+function perintah(e){
+ var t=document.getElementById('tx');
+ if(t&&/^\/jaga\s*$/i.test(t.value)){e.preventDefault();e.stopImmediatePropagation();t.value='';t.dispatchEvent(new Event('input'));buka()}}
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#sd'))perintah(e)},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.id==='tx')perintah(e)},true);
+var terakhir='';
+function otomatis(){
+ if(document.hidden)return;pagariAgent();if(!HIDUP)return;
+ var w=periksa().filter(function(x){return !x.ok&&!/kejadian/.test(x.m)}).map(function(x){return x.m}).join(' · ');
+ if(w&&w!==terakhir)tampil(w);terakhir=w}
+window.addEventListener('load',function(){pagariAgent();antre.splice(0).forEach(tampil);setTimeout(otomatis,5000);setInterval(otomatis,600000)});
+window.Penjaga={aktif:function(){return HIDUP},atur:function(v){HIDUP=!!v;try{localStorage.setItem('xbot_jaga_off',HIDUP?'0':'1')}catch(e){}if(!HIDUP){antre.length=0;terakhir='';var b=document.getElementById('xjaga-n');if(b)b.remove();if(window.__jagaKosong)window.__jagaKosong()}},buka:buka,periksa:periksa,riwayat:function(){return LOG.slice()},izinkan:function(h){IZIN.push(h);simpan()}};
+})();
+</script>
+
 <script>
 /* PENGHEMAT TIMER: jeda semua setInterval saat aplikasi di latar belakang, kecuali saat kamera/mikrofon sedang dipakai. Lanjut otomatis saat dibuka lagi. Hapus blok ini untuk membatalkan. */
 (function(){
@@ -24544,6 +24673,7 @@ const gagal=t=>GAGAL.test(String(t==null?'':t));
 const tetap=el=>{for(let i=0;el&&el!==document.body&&el!==document.documentElement&&i<5;i++,el=el.parentElement){if(getComputedStyle(el).position==='fixed')return el}return null};
 const proses=n=>{try{
  const el=n.nodeType===1?n:n.parentElement;if(!el||!el.isConnected)return;
+ const jg=el.closest('#xst.xjg,#xjaga-n');if(jg){jg.classList.remove(CLS);return}
  let f=el.closest('.'+CLS);
  if(!f){
   if(el.childElementCount>6)return;
@@ -25162,4 +25292,75 @@ window._xSumber={v:1,jenis:Object.keys(J2)};
 })();
 </script>
 <!-- ===== AKHIR TAMBAHAN SUMBER GRATIS LANJUTAN ===== -->
+
+<!-- ===== TAMBAHAN: PENJAGA DI PIL (ikon perisai + dua pedang bergerak). Hapus blok ini sampai AKHIR untuk membatalkan. ===== -->
+<style>
+#xjg-set{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:14px 16px;border-radius:16px;background:#161618;border:1px solid #2b2b2e}
+#xjg-set b{display:block;font-size:15px;color:#fff;font-weight:600}
+#xjg-set span{display:block;font-size:12.5px;color:#8e8e93;margin-top:2px;line-height:1.35}
+#xjg-set button{position:relative;width:58px;height:32px;border-radius:16px;background:#2c2c2e;border:0;padding:0;margin:0;flex:none}
+#xjg-set button::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s}
+#xjg-set button.on{background:#30d158}
+#xjg-set button.on::after{transform:translateX(26px)}
+#xst .xjg-i{display:none;width:20px;height:20px;flex:none;color:#fff}
+#xst.xjg .xst-i{display:none!important}
+#xst.xjg .xjg-i{display:block}
+#xst .xjg-i svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#xst .xjg-i g,#xst .xjg-i .pr{transform-box:view-box;transform-origin:12px 12px}
+#xst .xjg-i .pr{animation:xjg-pr 1s ease-in-out infinite}
+#xst .xjg-i .p1{animation:xjg-p1 1s ease-in-out infinite}
+#xst .xjg-i .p2{animation:xjg-p2 1s ease-in-out infinite}
+@keyframes xjg-pr{0%,100%{transform:scale(.92);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+@keyframes xjg-p1{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(8deg)}}
+@keyframes xjg-p2{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-8deg)}}
+</style>
+<script>
+(function(){try{
+if(window.__jagaPil)return;
+var ketik=false,kini=null,antre=[],tm=0;
+var pilOn=function(){return !!window.__xstUpd&&!!document.getElementById('xst')&&!document.documentElement.classList.contains('xdi-off')};
+var segar=function(){if(window.__xstUpd)window.__xstUpd()};
+function ikon(on){
+ var x=document.getElementById('xst');if(!x)return;
+ if(!x.querySelector('.xjg-i')){var d=document.createElement('div');d.className='xjg-i';d.setAttribute('aria-hidden','true');
+  d.innerHTML='<svg viewBox="0 0 24 24"><path class="pr" stroke-width="1.6" d="M12 2.5l8 3v6c0 4.6-3.2 8.3-8 10-4.8-1.7-8-5.4-8-10v-6z"/><g class="p1" stroke-width="1.7"><path d="M5 5l11 11M13.8 18.2l4.4-4.4M16 16l3 3"/></g><g class="p2" stroke-width="1.7"><path d="M19 5L8 16M10.2 18.2l-4.4-4.4M8 16l-3 3"/></g></svg>';
+  x.appendChild(d)}
+ x.classList.toggle('xjg',on);if(on)x.classList.remove('xsenyap-h');
+}
+var lama=window.__xstExtra;
+window.__xstExtra=function(){
+ var t=pilOn()?(kini||(ketik?(window.Penjaga&&!window.Penjaga.aktif()?'Penjaga XBOT · mati':'Penjaga XBOT'):null)):null;
+ ikon(!!t);
+ if(t)return{t:t,i:'check'};
+ return lama?lama():null;
+};
+function lanjut(){kini=antre.shift()||null;clearTimeout(tm);if(kini)tm=setTimeout(lanjut,5000);segar()}
+window.__jagaKosong=function(){antre.length=0;kini=null;clearTimeout(tm);segar()};
+window.__jagaPil=function(m){
+ if(!pilOn())return false;
+ m=String(m);if(m!==kini&&antre.indexOf(m)<0){antre.push(m);if(!kini)lanjut()}
+ return true};
+document.addEventListener('input',function(e){
+ if(!e.target||e.target.id!=='tx')return;
+ var k=/^\/jaga\s*$/i.test(e.target.value);if(k!==ketik){ketik=k;segar()}},true);
+/* saklar di Pengaturan */
+function saklar(){
+ var sm=document.getElementById('sm'),J=window.Penjaga;
+ if(!J||!sm||sm.hidden||sm.querySelector('#xjg-set'))return;
+ var d=document.createElement('div');d.id='xjg-set';
+ d.innerHTML='<div><b>Penjaga XBOT</b><span></span></div><button type="button" role="switch" aria-label="Penjaga XBOT"></button>';
+ var b=d.querySelector('button'),t=d.querySelector('span');
+ var gambar=function(){var v=J.aktif();b.className=v?'on':'';b.setAttribute('aria-checked',v?'true':'false');
+  t.textContent=v?'Menyala: API key dijaga agar tidak terkirim ke situs asing.':'Mati: API key tidak dijaga.'};
+ b.onclick=function(){J.atur(!J.aktif());gambar()};
+ gambar();
+ var ref=sm.querySelector('#pds-wrap')||sm.querySelector('#bsmart-wrap');
+ if(ref)ref.parentNode.insertBefore(d,ref);else sm.appendChild(d);
+}
+var sm0=document.getElementById('sm');
+if(sm0)new MutationObserver(saklar).observe(sm0,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
+setTimeout(saklar,1000);
+}catch(e){console.warn('Penjaga di pil tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR TAMBAHAN PENJAGA DI PIL ===== -->
 </body></html>
