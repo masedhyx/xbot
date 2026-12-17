@@ -2151,6 +2151,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
       new MutationObserver(()=>gl.speak(orb.classList.contains('sp'))).observe(orb,{attributes:true,attributeFilter:['class']}); }
     let ws,ac,ms,pr,src,lt,alive=true,pb=0,srcs=[],t0=Date.now(),ok=false,fmt=0;
     let rh='',rec=false,rn=0; /* rh = handle sesi Gemini untuk sambung ulang, rec = sedang menyambung ulang, rn = hitungan percobaan */
+    o.dataset.t0=t0;
     let lastAct=Date.now(),nudges=0,lastPro=0,lastGlance=0;
     const sendT=t=>{try{ws.send(JSON.stringify({realtimeInput:{text:t}}))}catch(e){}};
     function proaktif(sk){
@@ -2234,7 +2235,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
         if(!alive||rec||!ws||ws.readyState!==1)return;
         const x=e.inputBuffer.getChannelData(0),n=Math.floor(x.length/r),y=new Int16Array(n);
         for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,x[Math.floor(i*r)]));y[i]=v<0?v*32768:v*32767}
-        {let e2=0,c2=0;for(let i=0;i<n;i+=8){const v=x[Math.floor(i*r)];e2+=v*v;c2++}if(c2&&Math.sqrt(e2/c2)>0.03){lastAct=Date.now();nudges=0}}
+        {let e2=0,c2=0;for(let i=0;i<n;i+=8){const v=x[Math.floor(i*r)];e2+=v*v;c2++}if(c2&&Math.sqrt(e2/c2)>0.03){lastAct=Date.now();nudges=0;if(!orb.classList.contains('sp'))o.dataset.user=lastAct}}
         ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(y.buffer)),mimeType:'audio/pcm;rate=16000'}}}));
       };
       src.connect(pr); pr.connect(ac.destination);
@@ -2674,6 +2675,11 @@ window.__hemat=function(){try{return localStorage.getItem('xbot_hemat')!=='0'}ca
 .xst-t{font-variant-numeric:tabular-nums}
 .xst-jl.st{display:flex;width:100%;justify-content:center;animation:none}
 .xst-jl.st>span{padding:0}
+.xst-tm{flex:none;margin:0 6px 0 0;font:600 12.5px/32px -apple-system,system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.xst-tm:empty{display:none}
+#xst .xst-tm{transition:opacity .3s .15s}
+#xst.xnew .xst-tm,#xst.xcol .xst-tm{opacity:0}
+.xst-i[data-k="mic"] svg{animation:xi-bob 1s ease-in-out infinite}
 #xst svg{flex:none;display:block;width:20px;height:20px;margin-left:2px}
 .xst-i svg{width:18px;height:18px;margin-left:0}
 body:has(#term.show) #xdi,body:has(#term.show) #xst{display:none}
@@ -2761,11 +2767,27 @@ let NT=null,nTm=0;
 const notify=(t,i,ms)=>{NT={t:String(t).slice(0,90),i:i||icFor(t),until:Date.now()+ms};clearTimeout(nTm);nTm=setTimeout(()=>{NT=null;try{upd()}catch(e){}},ms+40);try{upd()}catch(e){}};
 let xk='';
 const setIc=k=>{if(!IC[k])k='think';if(k===xk)return;xk=k;xI.dataset.k=k;xI.innerHTML=SV(IC[k])};
+IC.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+const xM=document.createElement('div');xM.className='xst-tm';xo.insertBefore(xM,xI);
+/* status Telephone: menelpon > terhubung > mendengarkan/berbicara/bercerita/memahami/mendalami */
+const telSt=u=>{
+ const n=Date.now(),d=u.dataset,bicara=!!u.querySelector('.orb.sp'),st=u.querySelector('#vcu-st');
+ if(!d.ok&&st&&/Terhubung|Mendengarkan|berbicara/.test(st.textContent))d.ok=n;
+ if(!d.jawab&&(bicara||(d.ok&&n-d.ok>5000)))d.jawab=n; /* diangkat = suara bot pertama */
+ if(bicara)d.bot=n;
+ const r=(t,i)=>({t,i,tel:u});
+ if(!d.jawab)return r('menelpon','phone');
+ if(n-d.jawab<2000)return r('terhubung','check');
+ if(n-(+d.bot||0)<500)return window.__xStory?r('sedang bercerita','read'):r('sedang berbicara','talk');
+ const us=+d.user||0,q=n-us;
+ if(us>(+d.bot||0)&&q>=600&&q<10000)return q<2500?r('sedang memahami','think'):r('sedang mendalami pembicaraan','search');
+ return r('sedang mendengarkan','mic')};
+let telT='',telAt=0;
 /* status yang sedang berlangsung di x9: panggilan suara/video > pencarian web > berpikir > menulis jawaban > menunggu */
 const cur=()=>{
  try{const x=window.__xstExtra&&window.__xstExtra();if(x)return x}catch(e){}
  const u=$$('vcu');
- if(u)return{t:'menelpon · '+(u.querySelector('.orb.sp')?'berbicara':'mendengarkan'),i:'phone'};
+ if(u)return telSt(u);
  const v=$$('vvc');
  if(v){const lk=v.dataset.look;if(lk)return{t:lk,i:'see'};return{t:'menelpon · '+(v.querySelector('.orb.sp')?'berbicara':'mendengarkan'),i:'phone'}}
  if(NT&&NT.until>Date.now())return NT;
@@ -2798,6 +2820,13 @@ const initPill=()=>{
 };
 /* teks status -> daftar efek mata bot panel (nama efek = kunci SFX) */
 const FXM=[
+ [/^tel menelpon/,['tunggu','look','scan']],
+ [/^tel terhubung/,['aha','setuju','tawa']],
+ [/^tel sedang mendengarkan/,['fokus','penasaran','setuju']],
+ [/^tel sedang berbicara/,['bicara','pede','tawa']],
+ [/^tel sedang bercerita/,['bicara','wow','tawa']],
+ [/^tel sedang memahami/,['think','teliti','penasaran']],
+ [/^tel sedang mendalami/,['analyze','teliti','fokus']],
  [/^memanggil/,['look','scan','penasaran']],
  [/^sedang melihat lokasi$/,['look','scan']],
  [/^sedang melihat$|^melihat (?:ke |sekeliling)/,['look','scan']],
@@ -2859,15 +2888,24 @@ const upd=()=>{
  if(c){
 initPill();
   let disp=c.t,meas=c.t;
-  if(c.i==='phone'){if(!callT0)callT0=Date.now();disp='menelpon \u00b7 '+f2(Math.floor((Date.now()-callT0)/1000));meas='menelpon \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
+  if(c.tel){callT0=0}
+  else if(c.i==='phone'){if(!callT0)callT0=Date.now();disp='menelpon \u00b7 '+f2(Math.floor((Date.now()-callT0)/1000));meas='menelpon \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
   else if(c.tm){callT0=0;disp=c.t+' \u00b7 '+c.tm();meas=c.t+' \u00b7 00:00';if(!callTi)callTi=setInterval(()=>{try{upd()}catch(e){}},1000)}
   else{callT0=0;if(callTi){clearInterval(callTi);callTi=0}}
-  const grow=!c.s||/web|halaman|situs|wikipedia|berita|sumber|link|pengingat|^sedang mencari:/i.test(c.t),w=grow?wantW(meas):150,re=sp.t<=150||Math.abs(w-sp.t)>12,tg=re?w:sp.t;
-  setText(disp,tw(meas)+8<=tg-66);setIc(c.i,c.col);
+  let grow=!c.s||/web|halaman|situs|wikipedia|berita|sumber|link|pengingat|^sedang mencari:/i.test(c.t),w=grow?wantW(meas):150,re=sp.t<=150||Math.abs(w-sp.t)>12,fit;
+  if(c.tel){
+   const base=wantW('menelpon \u00b7 00:00'); /* lebar normal, sama seperti sebelumnya */
+   if(c.t!==telT){telT=c.t;telAt=Date.now()}
+   const melar=/berbicara|bercerita|memahami|mendalami/.test(c.t)&&(Date.now()-telAt)%2200<1000;
+   grow=true;w=melar?Math.min(base+70,innerWidth-24):base;re=sp.t!==w;
+   fit=tw(disp)+8<=base-66-42;
+   xM.textContent=f2(Math.floor((Date.now()-c.tel.dataset.t0)/1000));
+  }else{xM.textContent='';fit=tw(meas)+8<=(re?w:sp.t)-66}
+  setText(disp,fit);setIc(c.i,c.col);
   if(xo.hidden){sp.w=150;sp.v=0;sput();if(grow){xo.classList.add('xnew');xo.hidden=false;void xo.offsetWidth;xo.classList.remove('xnew')}else xo.hidden=false}
   xo.classList.remove('xcol');
   if(re)sgo(w);
-  if(pillB)pillB.always=true;fxGo(c.t)}
+  if(pillB)pillB.always=true;fxGo(c.tel?'tel '+c.t:c.t)}
  else{
   callT0=0;if(callTi){clearInterval(callTi);callTi=0}
   fxStop();
