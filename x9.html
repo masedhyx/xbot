@@ -2194,7 +2194,6 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
         else if(fmt===1){su.responseModalities=['AUDIO'];if(vo)su.speechConfig=vo}
         else su.generationConfig={responseModalities:['AUDIO']};
         if(fmt<2){su.contextWindowCompression={slidingWindow:{}};su.sessionResumption=rh?{handle:rh}:{}}
-        if(fmt===0){su.inputAudioTranscription={};su.outputAudioTranscription={}}
         ws.send(JSON.stringify({setup:su}));
       };
       ws.onclose=e=>{
@@ -2207,8 +2206,6 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
         if(d.sessionResumptionUpdate){const u=d.sessionResumptionUpdate;if(u.newHandle&&u.resumable!==false)rh=u.newHandle}
         if(d.setupComplete){ok=true;rn=0;if(rec){rec=false;return}stEl.textContent='Terhubung.';start();greet();return}
         const sc=d.serverContent; if(!sc)return;
-        try{if(sc.interrupted&&srcs.length){o.dataset.kaget=Date.now();o._env=[]}
-          for(const k of['inputTranscription','outputTranscription'])if(sc[k]&&sc[k].text){const T=o._tx||(o._tx={});T[k]=((T[k]||'')+sc[k].text).slice(-90);o._baru=k}}catch(e){}
         if(sc.interrupted){srcs.forEach(s=>{try{s.stop()}catch(x){}});srcs=[];pb=0}
         (sc.modelTurn&&sc.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)play(p.inlineData.data)});
       };
@@ -2225,9 +2222,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
       const bin=atob(b),n=bin.length>>1,buf=ac.createBuffer(1,n,24000),ch=buf.getChannelData(0);
       for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
       const s=ac.createBufferSource(); s.buffer=buf; s.connect(outG());
-      pb=Math.max(pb,ac.currentTime); s.start(pb);
-      try{o._ac=ac;const E=o._env||(o._env=[]);for(let i=0;i<n;i+=2400){let q=0,m=Math.min(n,i+2400);for(let k=i;k<m;k++)q+=ch[k]*ch[k];E.push([pb+i/24000,pb+m/24000,Math.sqrt(q/(m-i))])}}catch(e){}
-      pb+=buf.duration; srcs.push(s);
+      pb=Math.max(pb,ac.currentTime); s.start(pb); pb+=buf.duration; srcs.push(s);
       s.onended=()=>{srcs=srcs.filter(x=>x!==s)};
     }
 
@@ -2240,7 +2235,7 @@ new MutationObserver(syncPh).observe(app,{attributes:true,attributeFilter:['clas
         if(!alive||rec||!ws||ws.readyState!==1)return;
         const x=e.inputBuffer.getChannelData(0),n=Math.floor(x.length/r),y=new Int16Array(n);
         for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,x[Math.floor(i*r)]));y[i]=v<0?v*32768:v*32767}
-        {let e2=0,c2=0;for(let i=0;i<n;i+=8){const v=x[Math.floor(i*r)];e2+=v*v;c2++}o._mic=c2?Math.sqrt(e2/c2):0;if(c2&&Math.sqrt(e2/c2)>0.03){lastAct=Date.now();nudges=0;if(!orb.classList.contains('sp'))o.dataset.user=lastAct}}
+        {let e2=0,c2=0;for(let i=0;i<n;i+=8){const v=x[Math.floor(i*r)];e2+=v*v;c2++}if(c2&&Math.sqrt(e2/c2)>0.03){lastAct=Date.now();nudges=0;if(!orb.classList.contains('sp'))o.dataset.user=lastAct}}
         ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(y.buffer)),mimeType:'audio/pcm;rate=16000'}}}));
       };
       src.connect(pr); pr.connect(ac.destination);
@@ -2902,7 +2897,7 @@ initPill();
    const base=wantW('menelpon \u00b7 00:00'); /* lebar normal, sama seperti sebelumnya */
    if(c.t!==telT){telT=c.t;telAt=Date.now()}
    const melar=/berbicara|bercerita|memahami|mendalami/.test(c.t)&&(Date.now()-telAt)%2200<1000;
-   grow=true;w=melar?Math.min(base+60+Math.round(hdLevel(c.tel)*4)*10,innerWidth-24,300):base;re=sp.t!==w;
+   grow=true;w=melar?Math.min(base+70,innerWidth-24):base;re=sp.t!==w;
    fit=tw(disp)+8<=base-66-42;
    xM.textContent=f2(Math.floor((Date.now()-c.tel.dataset.t0)/1000));
   }else{xM.textContent='';fit=tw(meas)+8<=(re?w:sp.t)-66}
@@ -2910,7 +2905,7 @@ initPill();
   if(xo.hidden){sp.w=150;sp.v=0;sput();if(grow){xo.classList.add('xnew');xo.hidden=false;void xo.offsetWidth;xo.classList.remove('xnew')}else xo.hidden=false}
   xo.classList.remove('xcol');
   if(re)sgo(w);
-  if(pillB)pillB.always=true;fxGo(c.tel?'tel '+c.t:c.t);if(c.tel)try{hidup(c.tel,c.t)}catch(e){}}
+  if(pillB)pillB.always=true;fxGo(c.tel?'tel '+c.t:c.t)}
  else{
   callT0=0;if(callTi){clearInterval(callTi);callTi=0}
   fxStop();
@@ -2928,32 +2923,8 @@ setInterval(()=>{try{
  const as=ch.querySelectorAll('.a'),a=as[as.length-1],md=a&&a.querySelector('.md');
  if(a&&md&&a!==emoA&&md.textContent.trim().length>60){emoA=a;islandEmo(window.__eyeEmo(md.textContent.trim(),'a',emoU&&emoU.textContent),2600)}
 }catch(e){}},300);
-let hdRaf=0,hdIdle=0;
-const hdLevel=u=>{try{const E=u._env||[],t=u._ac?u._ac.currentTime:0;while(E.length&&E[0][1]<t)E.shift();
- const bot=E.length&&E[0][0]<=t?E[0][2]:0,mic=bot?0:(u._mic||0);return Math.min(1,Math.max(0,Math.max(bot,mic)-.015)*5)}catch(e){return 0}};
-const hdReset=()=>{xI.style.scale='';xo.querySelectorAll('.e').forEach(e=>{e.style.scale='';e.style.transformBox='';e.style.transformOrigin=''})};
-const hdLoop=()=>{const u=$$('vcu');if(!u||!on()){hdRaf=0;hdReset();return}
- let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
- const v=rm?0:hdLevel(u);u._lv=(u._lv||0)*.7+v*.3;
- xI.style.scale=(1+u._lv*.45).toFixed(3);
- xo.querySelectorAll('.e').forEach(e=>{e.style.transformBox='fill-box';e.style.transformOrigin='center';e.style.scale=(1+u._lv*.12).toFixed(3)+' '+(1+u._lv*.4).toFixed(3)});
- hdRaf=requestAnimationFrame(hdLoop)};
-const hidup=(u,st)=>{
- if(!hdRaf)hdRaf=requestAnimationFrame(hdLoop);
- const n=Date.now(),d=u.dataset;
- if(d.kaget&&d.kaget!==u._kg){u._kg=d.kaget;islandEmo('kaget',900);setTimeout(()=>{if(u.isConnected)islandEmo('fokus',1500)},950);return}
- if(u._baru&&n-(u._emoAt||0)>2500){const k=u._baru,t=u._tx[k],x=t.toLowerCase();u._baru='';
-  let m=/haha|hihi|wkwk|lucu/.test(x)?'tawa':/sedih|kecewa|nangis|meninggal|sakit|kehilangan/.test(x)?'ragu':/wah|wow|astaga|kaget|serius\?/.test(x)?'kaget':'';
-  if(!m&&window.__eyeEmo)try{m=window.__eyeEmo(t,k==='inputTranscription'?'u':'a')}catch(e){}
-  if(m){u._emoAt=n;u._tx[k]='';islandEmo(m,2000);return}}
- if(st==='sedang mendengarkan'&&hdLevel(u)<.05){
-  if(!hdIdle)hdIdle=n+2500+Math.random()*4000;
-  else if(n>hdIdle){hdIdle=0;const L=['look','penasaran','tunggu','scan'];islandEmo(L[Math.random()*L.length|0],900+Math.random()*700)}}
- else hdIdle=0};
 const terap=()=>{try{upd()}catch(e){}};
 window.__xstUpd=terap;
-
-/* ---- Telephone terasa hidup: volume, dipotong, emosi, gerak saat hening ---- */
 setInterval(()=>{try{upd()}catch(e){}},250);
 const appEl=$$('app');
 if(appEl)new MutationObserver(upd).observe(appEl,{attributes:true,attributeFilter:['class']});
