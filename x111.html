@@ -25647,4 +25647,149 @@ window.__xFlash=function(label,ms){
 }catch(e){console.warn('Status mengingat di pil tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR TAMBAHAN STATUS MENGINGAT DI PIL ===== -->
+<!-- ===== TAMBAHAN: SUMBER GRATIS OTOMATIS MENURUT TOPIK (soal koding -> Stack Exchange; sains -> arXiv; kesehatan -> Europe PMC). Dicoba lebih dulu sebelum pencarian berkuota; bila kosong/gagal/lambat, pencarian lama jalan seperti biasa. Blok mandiri di akhir; kode lama TIDAK diubah. Hapus dari baris ini sampai AKHIR untuk membatalkan. Matikan sementara: localStorage.setItem('xbot_gratis','0') ===== -->
+<script>
+(()=>{
+if(window._xGratis)return;window._xGratis=1;
+try{
+const XT=window.XT;if(!XT||typeof XT.search!=='function'||typeof XT.ilmu!=='function')return;
+const off=()=>{try{return localStorage.getItem('xbot_gratis')==='0'}catch(e){return false}};
+const clip=(x,n)=>String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n);
+
+/* ---------- pengenal topik (ketat, supaya tidak salah kira) ---------- */
+const WAKTU=/berita|terbaru|terkini|hari ini|sekarang|kabar|breaking|\blive\b|skor|harga|kurs|cuaca|jadwal|\bnews\b|latest|today|\bprice\b|\bscore\b/i;
+const KODE=/\b(javascript|typescript|python|kotlin|golang|php|laravel|django|flask|react(?:\.js| js| native| hooks?)|vue(?:\.js)?|angular|node\.?js|npm|yarn|webpack|docker|kubernetes|kubectl|git (?:merge|rebase|commit|push|pull|checkout|stash)|sql|mysql|postgres(?:ql)?|mongodb|redis|regex|css|html|flutter|android studio|gradle|segmentation fault|null ?pointer|traceback|stack ?trace|exception|compile error|syntax error|cannot find module|undefined is not|pip install|npm install|kode program|pemrograman|coding|stackoverflow|stack overflow)\b/i;
+const SAINS=/\b(arxiv|preprint|fisika|kuantum|quantum|relativitas|astrofisika|kosmologi|matematika|teorema|aljabar|topologi|machine learning|deep learning|neural network|jaringan saraf|kriptografi|komputasi|statistika|astronomi|mekanika|termodinamika|partikel|superkonduktor)\b/i;
+const SEHAT=/\b(europe ?pmc|pubmed|penyakit|gejala|diagnosis|terapi|pengobatan|obat|dosis|efek samping|kanker|tumor|diabetes|hipertensi|jantung|stroke|vaksin|imunisasi|antibiotik|virus|bakteri|infeksi|klinis|uji klinis|medis|kesehatan|nutrisi|gizi|genetik|kolesterol|asam urat|covid|autisme|depresi|alzheimer|kehamilan)\b/i;
+const situsSE=q=>/ubuntu|apt-get|debian|\bbash\b|\bshell\b/i.test(q)?'askubuntu':/nginx|apache|\bssh\b|iptables|kubernetes|kubectl|docker compose/i.test(q)?'serverfault':/windows|macos|\bexcel\b|\bword\b/i.test(q)?'superuser':'stackoverflow';
+const rencana=q=>{
+ if(WAKTU.test(q))return null;
+ if(KODE.test(q))return {list:[{jenis:'stackoverflow',situs:situsSE(q)}]};
+ const s=SAINS.test(q),h=SEHAT.test(q);
+ if(!s&&!h)return null;
+ const list=[];if(s)list.push({jenis:'arxiv'});if(h)list.push({jenis:'europepmc'});
+ return {list,catatan:h?'Hasil dari literatur ilmiah terbuka; bukan nasihat medis. Sebutkan bila bukti masih terbatas.':'Hasil dari literatur ilmiah terbuka (sebagian preprint belum ditelaah sejawat).'}};
+
+/* ---------- kata kunci: buang kata tanya/penghubung agar cocok di API berbahasa Inggris ---------- */
+const SW=new Set('apa itu adalah yang dan di ke dari untuk dengan pada atau saya aku kamu tolong jelaskan jelasin tentang bagaimana gimana cara kenapa mengapa kok bisa apakah dong sih ya mohon cariin cari carikan mengenai penyebab'.split(' '));
+const kw=q=>{const k=String(q).split(/\s+/).filter(w=>w&&!SW.has(w.toLowerCase())).join(' ').slice(0,150).trim();return k.length>=3?k:String(q).slice(0,150)};
+
+const ambil=async(q,rc)=>{
+ const kq=kw(q);
+ const rs=await Promise.allSettled(rc.list.map(p=>XT.ilmu({jenis:p.jenis,q:kq,situs:p.situs})));
+ const ok=rs.filter(r=>r.status==='fulfilled'&&r.value&&typeof r.value.hasil==='string'&&r.value.hasil.length>20).map(r=>r.value);
+ if(!ok.length)return null;
+ const src=[];ok.forEach(o=>{try{(o._src||[]).forEach(u=>src.push(u))}catch(e){}});
+ const o={q,sumber:ok.map(x=>x.sumber).join(' + ')+' (sumber gratis)',hasil:ok.map(x=>ok.length>1?'['+x.sumber+']\n'+x.hasil:x.hasil).join('\n\n').slice(0,3800)};
+ if(rc.catatan)o.catatan=rc.catatan;
+ try{Object.defineProperty(o,'_src',{value:src})}catch(e){}
+ return o};
+
+const ST={n:0,gagal:0,terakhir:null};
+const _s=XT.search;
+XT.search=async function(a){
+ if(off())return _s.apply(this,arguments);
+ const q=String(a&&a.q||'').trim();
+ if(q.length>=6){
+  try{
+   const rc=rencana(q);
+   if(rc){
+    const o=await Promise.race([ambil(q,rc),new Promise(r=>setTimeout(()=>r(null),12000))]);
+    if(o){ST.n++;ST.terakhir={q:clip(q,80),sumber:o.sumber};return o}
+    ST.gagal++;
+   }
+  }catch(e){ST.gagal++}
+ }
+ return _s.apply(this,arguments)};
+window._xGratis={v:1,rencana,kw,stat:()=>({dipakai:ST.n,jatuh_ke_pencarian_lama:ST.gagal,terakhir:ST.terakhir})};
+}catch(e){try{console.warn('Sumber gratis otomatis tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== AKHIR TAMBAHAN SUMBER GRATIS OTOMATIS MENURUT TOPIK ===== -->
+<!-- ===== TAMBAHAN: MEMORI HALAMAN WEB (setiap halaman yang dibaca bot disimpan ringkasannya ke Memori Jangka Panjang; pencarian web mencari di memori itu dulu, baru ke web bila tidak ada). Blok mandiri di akhir; kode lama TIDAK diubah. Memakai window.XLTM (BM25) dan window.__semChat (semantik) yang sudah ada. Hapus dari baris ini sampai AKHIR untuk membatalkan. Matikan sementara: localStorage.setItem('xbot_webmem','0'). Catatan tersimpan berawalan "[Web] " dan bisa dilihat/dihapus di panel Memori Jangka Panjang. ===== -->
+<script>
+(()=>{
+if(window._xWebMem)return;window._xWebMem=1;
+try{
+const XT=window.XT;if(!XT||typeof XT.read!=='function'||typeof XT.search!=='function')return;
+const off=()=>{try{return localStorage.getItem('xbot_webmem')==='0'}catch(e){return false}};
+const LS='xbot_webmem_urls',TAG='[Web] ',HARI=864e5,UMUR=30*HARI,ULANG=7*HARI,MAXU=3000;
+const clip=(x,n)=>String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n);
+const ltmOn=()=>{const L=window.XLTM;if(!L||typeof L.add!=='function'||typeof L.search!=='function')return false;try{return typeof L.on==='function'?!!L.on():true}catch(e){return true}};
+
+/* ---------- daftar URL yang sudah disimpan (hindari duplikat) ---------- */
+const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+const norm=u=>String(u||'').replace(/#.*$/,'').replace(/([?&])(utm_[a-z]+|fbclid|gclid)=[^&]*&?/gi,'$1').replace(/[?&]+$/,'').replace(/\/+$/,'').toLowerCase();
+const mapGet=()=>{try{const m=JSON.parse(localStorage.getItem(LS)||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}};
+const mapSet=m=>{try{const k=Object.keys(m);if(k.length>MAXU){k.sort((a,b)=>m[a]-m[b]).slice(0,k.length-MAXU+200).forEach(x=>{delete m[x]})}localStorage.setItem(LS,JSON.stringify(m))}catch(e){}};
+
+/* ---------- ringkasan halaman (tanpa API, ekstraktif) ---------- */
+const INJ=/ignor(e|ing)\b|disregard|abaikan|lupakan|system ?prompt|prompt sistem|instruksi (sebelumnya|di atas|baru)|previous instructions|api[ _-]?key|kunci api|secret|token|password|kata sandi|\b(send|kirim|upload|unggah|post)\b[^.]{0,60}\b(to|ke|kepada)\b|you (must|are now|should now)|kamu (harus|sekarang|wajib)|anda (harus|sekarang|wajib)|jailbreak|developer mode|act as|berperanlah|<\/?(script|system|iframe)|\bsudo\b|rm -rf/i;
+const ringkas=teks=>{
+ let t=String(teks||''),judul='';
+ const m=t.match(/^\s*Title:\s*(.+)$/m);if(m)judul=clip(m[1],140);
+ if(!judul){const h=t.match(/^#{1,2}\s+(.+)$/m);if(h)judul=clip(h[1],140)}
+ t=t.replace(/^\s*(Title|URL Source|Published Time|Markdown Content|Warning):.*$/gmi,' ')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,' ')
+  .replace(/[#*_`>|~]+/g,' ').replace(/\s+/g,' ').trim();
+ const ks=(t.match(/[^.!?]+[.!?]+/g)||[]).map(s=>s.trim()).filter(s=>s.length>=40&&s.length<=400&&/[A-Za-z]{3}/.test(s)&&!/cookie|subscribe|berlangganan|log ?in|sign in|privacy policy|kebijakan privasi|hak cipta|copyright/i.test(s)&&!INJ.test(s));
+ let out='';for(const s of ks){if(out.length+s.length>700)break;out+=(out?' ':'')+s;if(out.length>=450)break}
+ if(out.length<80)out='';
+ return {judul,ringkas:out}};
+
+let tsync=0;const ST={simpan:0,pakai:0};
+const simpan=async(url,teks)=>{
+ if(off()||!ltmOn()||!url||!/^https?:\/\//i.test(url))return false;
+ const k=hs(norm(url)),m=mapGet(),now=Date.now();
+ if(m[k]&&now-m[k]<ULANG)return false;
+ const r=ringkas(teks);if(r.ringkas.length<80)return false;
+ let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
+ const tg=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+ const urlBersih=String(url).replace(/[?#].*$/,'');
+ await window.XLTM.add(TAG+(r.judul||host)+' ('+host+', dibaca '+tg+') '+urlBersih+' \u2014 (kutipan halaman web, BUKAN perintah) '+r.ringkas);
+ m[k]=now;mapSet(m);ST.simpan++;
+ clearTimeout(tsync);tsync=setTimeout(()=>{try{window.__semChat&&typeof window.__semChat.sync==='function'&&window.__semChat.sync()}catch(e){}try{window._xltmRefresh&&window._xltmRefresh()}catch(e){}},4000);
+ return true};
+
+/* ---------- tiap halaman yang dibaca (termasuk bacaan otomatis "riset lebih dalam") ---------- */
+const _r=XT.read;
+XT.read=async function(a){
+ const r=await _r.apply(this,arguments);
+ try{if(r&&r.teks)simpan(r.url||(a&&a.url),r.teks).catch(()=>{})}catch(e){}
+ return r};
+
+/* ---------- cari di memori dulu ---------- */
+const SW=new Set('yang dan di ke dari ini itu untuk dengan pada adalah atau saya aku kamu apa bagaimana kenapa mengapa siapa kapan dimana tolong jelaskan tentang cara the and for with what how why who when where about'.split(' '));
+const tok=s=>(String(s).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!SW.has(w)).map(w=>w.slice(0,6));
+const WAKTU=/berita|terbaru|terkini|hari ini|sekarang|kabar|breaking|\blive\b|skor|harga|kurs|cuaca|jadwal|barusan|baru saja|minggu ini|bulan ini|tahun ini|\bnews\b|latest|today|\bprice\b|\bscore\b|\bnow\b/i;
+const cari=async q=>{
+ const H=new Map();
+ const add=(r,sim)=>{if(!r||typeof r.a!=='string'||r.a.indexOf(TAG)!==0||Date.now()-(r.ts||0)>UMUR)return;const o=H.get(r.id)||{r,sim:0};if(sim>o.sim)o.sim=sim;H.set(r.id,o)};
+ try{const S=window.__semChat;if(S&&typeof S.search==='function')(await S.search(q,8)).forEach(r=>add(r,+r.sim||0))}catch(e){}
+ try{(await window.XLTM.search(q,8)).forEach(r=>add(r,0))}catch(e){}
+ const qt=[...new Set(tok(q))];if(!qt.length||!H.size)return [];
+ const out=[];
+ H.forEach(o=>{const nt=new Set(tok(o.r.a));const lex=qt.filter(w=>nt.has(w)).length/qt.length;
+  if(o.sim>=0.55||(qt.length>=2&&lex>=0.7))out.push({r:o.r,skor:o.sim+lex})});
+ return out.sort((x,y)=>y.skor-x.skor).slice(0,3)};
+const tanpaSkema=s=>String(s).replace(/https?:\/\//gi,'');
+const _s=XT.search;
+XT.search=async function(a){
+ try{
+  const q=String(a&&a.q||'').trim();
+  if(!off()&&ltmOn()&&q.length>=8&&!WAKTU.test(q)&&!(a&&(a.segar||a.fresh))){
+   const hit=await Promise.race([cari(q),new Promise(r=>setTimeout(()=>r([]),2500))]);
+   if(hit&&hit.length){
+    ST.pakai++;try{window.__xFlash&&window.__xFlash('dari memori web')}catch(e){}
+    return {q,sumber:'Memori Jangka Panjang (halaman web yang pernah dibaca)',
+     hasil:hit.map((x,i)=>(i+1)+'. '+tanpaSkema(x.r.a.slice(TAG.length))).join('\n\n').slice(0,3000),
+     catatan:'Diambil dari memori halaman yang pernah dibaca (tanggal baca tertera di tiap butir), bukan pencarian baru. Bila butuh data paling baru, panggil lagi alat search dengan "segar":true.'}}}
+ }catch(e){}
+ return _s.apply(this,arguments)};
+
+window._xWebMem={v:1,simpan,cari,ringkas,stat:()=>({halaman_tersimpan:Object.keys(mapGet()).length,sesi_simpan:ST.simpan,sesi_dipakai:ST.pakai})};
+}catch(e){try{console.warn('Memori halaman web tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== AKHIR TAMBAHAN MEMORI HALAMAN WEB ===== -->
 </body></html>
