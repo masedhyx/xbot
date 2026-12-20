@@ -16564,55 +16564,6 @@ body.edhyx-pesan-sembunyi #ms,body.edhyx-pesan-sembunyi #ib{visibility:hidden!im
 })();
 </script>
 <!-- ===== AKHIR TOGGLE PESAN EDHYX ===== -->
-<!-- ===== EDHYX: wallpaper chat utama (file terpisah wallpaper.png) + saklar di Pengaturan (ADDITIVE) ===== -->
-<style id="edhyx-wp-style">
-#edhyx-wp{display:none;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#000 url("wallpaper.png") center/cover no-repeat}
-body.edhyx-wp-on #edhyx-wp{display:block}
-#edhyx-wp::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
-body.edhyx-wp-on #mn #ms{background:transparent}
-body.edhyx-wp-on #mn header,body.edhyx-wp-on #mn footer{background:transparent}
-#edhyx-wp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px solid #2b2b2b;border-radius:14px;background:#0b0b0b;color:#fff;font-size:15px}
-#edhyx-wp-sw{width:52px;height:30px;border-radius:15px;border:0;padding:0;background:#3a3a3c;position:relative;flex:none;cursor:pointer}
-#edhyx-wp-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
-#edhyx-wp-sw[aria-checked="true"]{background:#34c759}
-#edhyx-wp-sw[aria-checked="true"]::after{transform:translateX(22px)}
-</style>
-<script id="edhyx-wp-module">
-(function(){
- try{
-  if(window.__EDHYX_WP__)return;window.__EDHYX_WP__=true;
-  var mn=document.getElementById('mn');
-  if(!mn)return;
-  var wp=document.createElement('div');
-  wp.id='edhyx-wp';wp.setAttribute('aria-hidden','true');
-  mn.insertBefore(wp,mn.firstChild);
-  function nyala(){try{return localStorage.getItem('edhyx_wallpaper')!=='0'}catch(e){return true}}
-  function terapkan(){document.body.classList.toggle('edhyx-wp-on',nyala())}
-  terapkan();
-  var sm=document.getElementById('sm');
-  function pasangSaklar(){
-   if(!sm||sm.hidden||document.getElementById('edhyx-wp-row'))return;
-   var row=document.createElement('div');row.id='edhyx-wp-row';
-   var t=document.createElement('span');t.textContent='Wallpaper chat utama';
-   var b=document.createElement('button');
-   b.type='button';b.id='edhyx-wp-sw';b.setAttribute('role','switch');
-   b.setAttribute('aria-label','Wallpaper chat utama');
-   b.setAttribute('aria-checked',nyala()?'true':'false');
-   b.addEventListener('click',function(){
-    var on=!nyala();
-    try{localStorage.setItem('edhyx_wallpaper',on?'1':'0')}catch(e){}
-    b.setAttribute('aria-checked',on?'true':'false');
-    terapkan();
-   });
-   row.appendChild(t);row.appendChild(b);
-   sm.appendChild(row);
-  }
-  if(sm)new MutationObserver(pasangSaklar).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});
-  pasangSaklar();
- }catch(e){try{console.warn('Wallpaper EdhyX tidak aktif:',e)}catch(_){}}
-})();
-</script>
-<!-- ===== AKHIR WALLPAPER EDHYX ===== -->
 
 <!-- ===== PANGGIL BOT PANEL DARI CHAT UTAMA: "panggil bot biru" -> pil memanggil (warna bot), bot pindah ke chat utama, bot putih gantikan posisinya di panel. Hapus blok ini untuk membatalkan ===== -->
 <style>
@@ -27102,4 +27053,88 @@ window._xDiag={v:1,open:openPanel,close:closePanel,isCmd,tests:LIST.length,repor
 })();
 </script>
 <!-- ===== AKHIR TAMBAHAN DIAGNOSTIK ===== -->
+<!-- ===== ANTI-HANG: chat panjang tidak berat, pesan lama diringankan, chat bisa dipulihkan. Blok mandiri, kode lama tidak diubah. Mati total: localStorage xbot_antihang=0, atau hapus blok ini (style + script id="xah-js"). ===== -->
+<style id="xah-css">
+#ms>.xah-old{content-visibility:auto}
+#xah-pulih{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483000;background:#1c1c1e;color:#fff;border:1px solid #3a3a3c;border-radius:16px;padding:9px 12px 9px 14px;font:14px/1.3 system-ui,-apple-system,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:92vw}
+#xah-pulih button{border:0;border-radius:10px;background:#2c2c2e;color:#fff;font:inherit;padding:7px 12px;cursor:pointer}
+#xah-pulih button.p{background:#1d9bf0}
+</style>
+<script id="xah-js">
+(function(){
+'use strict';
+try{
+if(window.AntiHang)return;
+var ON=true;try{ON=localStorage.getItem('xbot_antihang')!=='0'}catch(e){}
+if(!ON){window.AntiHang={aktif:function(){return false}};return}
+var ms=document.getElementById('ms');if(!ms)return;
+var KEEP=6;                         /* pesan terakhir tidak pernah disentuh */
+var stat={ringan:0};
+
+/* ---- 1. pesan lama dibuat ringan: yang di luar layar tidak ikut dihitung tata letaknya ---- */
+function bolehRingan(el){
+ if(el.dataset.xnl||el.id==='wl')return false;
+ if(!(el.classList.contains('um')||el.classList.contains('bm')))return false;
+ if(el.querySelector('iframe,video,audio,canvas,.xtl,.stt'))return false;
+ return true}
+function ringan(){
+ var k=ms.children,n=k.length-KEEP;
+ for(var i=0;i<n;i++){var el=k[i];
+  if(el.dataset.xah)continue;el.dataset.xah='1';
+  if(!bolehRingan(el))continue;
+  var h=el.offsetHeight;if(!h)continue;
+  el.style.containIntrinsicSize='auto '+h+'px';el.classList.add('xah-old');stat.ringan++}}
+/* kalau pesan lama disentuh (tombol perbesar, salin, dll.) kembalikan ke normal supaya fiturnya utuh */
+function normal(el){el.classList.remove('xah-old');el.style.containIntrinsicSize='';el.dataset.xnl='1'}
+['click','touchstart'].forEach(function(ev){ms.addEventListener(ev,function(e){
+ var t=e.target;var el=t&&t.closest?t.closest('.xah-old'):null;if(el)normal(el)},true)});
+
+/* ---- 2. chat disimpan; kalau tab mati/ter-reload, bisa dipulihkan ---- */
+var KS='xbot_chat_pulih',sig='',pernah=false;
+function H(){try{return(typeof hist!=='undefined'&&Array.isArray(hist))?hist:null}catch(e){return null}}
+function simpan(){
+ var h=H();if(!h)return;
+ if(h.length){pernah=true;
+  var l=h[h.length-1],s=h.length+':'+String(l&&l.content||'').length;if(s===sig)return;sig=s;
+  var o=h.slice(-40).map(function(m){return{role:m.role,content:String(m.content==null?'':m.content).slice(0,6000)}});
+  try{localStorage.setItem(KS,JSON.stringify({t:Date.now(),h:o}))}
+  catch(e){try{localStorage.setItem(KS,JSON.stringify({t:Date.now(),h:o.slice(-10)}))}catch(_){}}
+ }else if(pernah){pernah=false;sig='';try{localStorage.removeItem(KS)}catch(e){}}}
+function e2(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function pulihkan(o){
+ var h=H();if(!h||typeof add!=='function'||typeof md!=='function'||h.length)return false;
+ o.h.forEach(function(m){
+  h.push({role:m.role,content:m.content});
+  if(/^\[Sistem/.test(m.content))return;
+  if(m.role==='user'){add('<div class="um">'+e2(m.content)+'</div>')}
+  else{var box=add('<div class="bm"><div class="bt"></div></div>');
+   box.querySelector('.bt').innerHTML=md(m.content);
+   box.insertAdjacentHTML('beforeend','<div class="ac"><button data-a="c">⧉</button><button data-a="s">🔊</button><button data-a="l">👍</button><button data-a="h">↗</button></div>');
+   box.dataset.t=m.content}});
+ pernah=true;
+ try{ms.scrollTop=ms.scrollHeight;if(window.sb)window.sb()}catch(e){}
+ return true}
+function banner(){
+ var o=null;try{o=JSON.parse(localStorage.getItem(KS)||'null')}catch(e){}
+ if(!o||!o.h||o.h.length<2||Date.now()-(o.t||0)>12*36e5)return;
+ var h=H();if(!h||h.length||ms.querySelector('.um,.bm'))return;
+ var d=document.createElement('div');d.id='xah-pulih';
+ var sp=document.createElement('span');sp.textContent='Chat sebelumnya tersimpan ('+o.h.length+' pesan)';
+ var b1=document.createElement('button');b1.className='p';b1.textContent='Pulihkan';
+ var b2=document.createElement('button');b2.textContent='✕';b2.setAttribute('aria-label','Tutup');
+ b1.onclick=function(){d.remove();pulihkan(o)};
+ b2.onclick=function(){d.remove();try{localStorage.removeItem(KS)}catch(e){}};
+ d.appendChild(sp);d.appendChild(b1);d.appendChild(b2);document.body.appendChild(d);
+ var w=setInterval(function(){var hh=H();if(!d.isConnected){clearInterval(w);return}if(hh&&hh.length){d.remove();clearInterval(w)}},1000)}
+
+function tik(){try{ringan();simpan()}catch(e){}}
+setInterval(tik,3000);
+document.addEventListener('visibilitychange',function(){if(document.hidden){try{simpan()}catch(e){}}});
+window.addEventListener('pagehide',function(){try{simpan()}catch(e){}});
+setTimeout(function(){try{banner()}catch(e){}},1200);
+window.AntiHang={aktif:function(){return true},stat:function(){return JSON.parse(JSON.stringify(stat))},tik:tik,pulihkan:function(){var o=null;try{o=JSON.parse(localStorage.getItem(KS)||'null')}catch(e){}return o?pulihkan(o):false}};
+}catch(e){try{console.warn('Anti-hang tidak aktif:',e)}catch(_){}}
+})();
+</script>
+<!-- ===== AKHIR ANTI-HANG ===== -->
 </body></html>
