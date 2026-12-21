@@ -8513,3 +8513,54 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 </body>
 </html>
+
+<!-- ===== PERBAIKAN BALASAN SUARA: cadangan model Gemini TTS, buka kunci audio iPhone, pesan penyebab gagal. Hapus blok ini untuk membatalkan ===== -->
+<script>
+(()=>{try{
+const of=window.fetch.bind(window),MAIN='/models/gemini-3.8-flash-tts:';
+const audio=async r=>{if(!r.ok)return false;try{const d=await r.clone().json();return d.candidates[0].content.parts.some(p=>p.inlineData||p.inline_data)}catch(e){return false}};
+window.fetch=async function(u,o){
+ if(typeof u!=='string'||u.indexOf(MAIN)<0)return of(u,o);
+ let first=null,err=null;
+ try{first=await of(u,o);if(await audio(first))return first}catch(e){err=e}
+ for(const m of ['gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts-preview']){
+  try{let body=o.body;
+   if(m.indexOf('3.1')>0){const j=JSON.parse(body);j.contents.forEach(c=>c.parts.forEach(p=>delete p.speechMetadata));body=JSON.stringify(j)}
+   const r=await of(u.replace(MAIN,'/models/'+m+':'),Object.assign({},o,{body}));
+   if(await audio(r))return r;
+  }catch(e){}
+ }
+ if(first)return first;throw err;
+};
+/* iPhone: pemutar suara dibuka kuncinya memakai suara hening yang benar-benar berisi sampel */
+const hening=(()=>{const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+ return 'data:audio/wav;base64,'+btoa(String.fromCharCode(...b))})();
+let el=null,ok=false;
+const op=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){if(!el&&/^data:audio/.test(this.src||''))el=this;return op.apply(this,arguments)};
+['touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{
+ if(ok||!el||/^blob:/.test(el.src||''))return;
+ try{el.src=hening;const p=op.call(el);if(p)p.then(()=>{ok=true}).catch(()=>{})}catch(e){}
+},true));
+const lama=window._xVRfail;
+window._xVRfail=()=>{try{lama&&lama()}catch(e){}
+ setTimeout(()=>{try{const s=String(window.GTTS&&GTTS.lastError||'');
+  toast(/quota|429|exhaust|rate/i.test(s)?'Kuota suara Gemini habis, coba lagi nanti':/diputar/.test(s)?'iPhone menahan suara, ketuk kartu suara':'Suara gagal: '+s.slice(0,90),6000)}catch(e){}},60);
+};
+}catch(e){console.warn(e)}})();
+</script>
+
+<!-- ===== PERBAIKAN SIMBOL MENTAH DI JAWABAN. Hapus blok ini untuk membatalkan ===== -->
+<script>
+(()=>{try{
+const chat=document.getElementById('chat');if(!chat)return;
+/* simbol yang sering muncul rusak: heksagram/tetragram, area privat, karakter pengganti */
+const JUNK=/[\u4DC0-\u4DFF\uE000-\uF8FF\uFFFC\uFFFD]|\uD834[\uDF00-\uDF5F]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/g;
+const aman=n=>{const p=n.parentElement;return p&&p.closest('.md')&&!p.closest('pre,code,.cb,.mj,.katex,svg,textarea')};
+const bersih=n=>{if(!aman(n))return;const v=n.nodeValue,w=v.replace(JUNK,'');if(w!==v)n.nodeValue=w};
+const jalan=r=>{if(r.nodeType===3)return bersih(r);if(r.nodeType!==1)return;const t=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while((n=t.nextNode()))bersih(n)};
+new MutationObserver(rs=>rs.forEach(x=>{if(x.type==='characterData')bersih(x.target);else x.addedNodes.forEach(jalan)})).observe(chat,{childList:true,subtree:true,characterData:true});
+jalan(chat);
+}catch(e){console.warn(e)}})();
+</script>
