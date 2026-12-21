@@ -318,7 +318,7 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="mx" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
       </button>
       <button id="new" aria-label="Obrolan baru">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3.2a8.8 8.8 0 1 0 8.8 8.8" /><path d="M12 8.3v7.4M8.3 12h7.4"/><path d="M19 3.5v4M17 5.5h4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 12) scale(.83) translate(-12 -12)"><path d="M12 3.4c-4.8 0-8.6 3.3-8.6 7.5 0 2.3 1.1 4.3 2.9 5.7l-.9 3.4a.6.6 0 0 0 .9.65l3.6-2.2c.7.15 1.4.22 2.1.22 4.8 0 8.6-3.3 8.6-7.5S16.8 3.4 12 3.4z"/></g></svg>
       </button>
     </div>
   </div>
@@ -7697,6 +7697,40 @@ window.xGlobe=function(cv){var root=(cv.closest&&cv.closest('#vcu,#vvc'))||cv.pa
 
 <!-- ===== MULUT SINKRON V4: bank frame mulut asli (kepala sudah distabilkan) + pemilihan frame berdasar vokal suara (formant) + transisi halus. Digambar lewat canvas (tanpa lompat video, tanpa kedip hitam). Tombol di menu samping untuk mematikan; Mati = perilaku lama persis. Hapus blok ini untuk kembali ke sebelumnya ===== -->
 <!-- ===== AKHIR MULUT SINKRON V4 ===== -->
+
+
+<!-- ===== KUNCI HEADER ATAS v2: tombol header (Menu, Obrolan baru) DITAMPILKAN kembali tanpa latar abu-abu dengan ikon diperbesar dan header benar-benar terkunci. #app dibuat tidak bisa digulir sama sekali (overflow:clip), jari yang menggeser di tombol header diblokir, dan penjaga cadangan mengembalikan posisi ke 0 bila ada yang mencoba menggeser. Tombol tetap bisa diketuk. Hapus blok ini sampai AKHIR KUNCI HEADER ATAS v2 untuk membatalkan ===== -->
+<style>
+#app{overflow:clip!important;overscroll-behavior:none}
+/* tampilkan lagi tombol header: latar pil + ikon (menimpa blok TOMBOL HEADER TRANSPARAN) */
+.pill,.pill.one,.pill.two{background:transparent!important;box-shadow:none!important}
+/* ikon header diperbesar (area ketuk tetap 42px) */
+.pill svg,#new svg{width:30px!important;height:30px!important}
+.pill svg{opacity:1!important}
+/* header kanan: tombol Suara dihapus dari tampilan, tersisa 1 tombol Obrolan baru, ukuran sama dengan tombol Menu (42px, ikon 22px) */
+#mute{display:none!important}
+.pill.two{width:42px!important;padding:0!important;justify-content:center!important}
+#new{width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+.top,.top *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+<script>
+(()=>{try{
+if(window._xLockTop2)return;window._xLockTop2=1;
+const app=document.querySelector('#app'),top=document.querySelector('.top');
+if(!app||!top)return;
+const pin=()=>{try{
+ if(app.scrollTop||app.scrollLeft){app.scrollTop=0;app.scrollLeft=0}
+ if(top.scrollTop||top.scrollLeft){top.scrollTop=0;top.scrollLeft=0}
+}catch(e){}};
+document.addEventListener('scroll',pin,true);
+document.addEventListener('touchmove',e=>{const t=e.target;if(t&&t.closest&&t.closest('.top'))e.preventDefault()},{passive:false,capture:true});
+document.addEventListener('focusin',()=>{pin();let n=0;const L=()=>{pin();if(++n<90)requestAnimationFrame(L)};requestAnimationFrame(L)},true);
+window.addEventListener('resize',pin,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',pin,{passive:true});
+pin();
+}catch(e){try{console.warn('Kunci header atas v2 tidak aktif:',e)}catch(_){}}})();
+</script>
+<!-- ===== AKHIR KUNCI HEADER ATAS v2 ===== -->
 
 </body>
 </html>
