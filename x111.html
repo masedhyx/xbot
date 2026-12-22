@@ -65,8 +65,8 @@ if(XP){var O=XP.open,S=XP.send,H=XP.setRequestHeader;
  XP.setRequestHeader=function(k,v){this.__h+=v+' ';return H.apply(this,arguments)};
  XP.send=function(b){var r=cek(this.__u,this.__h||'',b);if(r.blok)throw new Error('Diblokir Penjaga XBOT');return S.call(this,r.body)}}
 if(navigator.sendBeacon){var B=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var r=cek(u,'',d);return r.blok?false:B(u,r.body)}}
-if(window.WebSocket){var W=window.WebSocket;var W2=function(u,p){if(cek(u,String(p||''),null).blok)throw new Error('Diblokir Penjaga XBOT');return p===undefined?new W(u):new W(u,p)};
- W2.prototype=W.prototype;['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){W2[k]=W[k]});window.WebSocket=W2}
+if(window.WebSocket){var W=window.WebSocket;var W2=class extends W{constructor(u,p){if(cek(u,String(p||''),null).blok)throw new Error('Diblokir Penjaga XBOT');if(p===undefined)super(u);else super(u,p)}};
+ window.WebSocket=W2}
 /* tahan alat web agent bila alamatnya tampak membawa data keluar */
 function pagariAgent(){
  var X=window.XT;if(!X||!X.http_get||X.http_get.__jaga)return;
@@ -27113,4 +27113,85 @@ if(!p&&t.offsetHeight>44){b.classList.add('kg-panjang');t.style.height='auto';t.
 const jadwal=()=>requestAnimationFrame(cek);
 t.addEventListener('input',jadwal);if(window.ResizeObserver)new ResizeObserver(jadwal).observe(t)})();
 </script>
+<!-- ===== TAMBAHAN: TELEPHONE PLUS MATA OTOMATIS. Hapus dari sini sampai AKHIR MATA OTOMATIS untuk mencabut ===== -->
+<style>#xmata{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:2147483647;height:36px;width:36px;border-radius:18px;background:#000;border:1px solid #3a3a3e;color:#fff;font:600 12px -apple-system,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;white-space:nowrap;opacity:0;pointer-events:none;transition:width .55s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+#xmata.on{width:min(290px,86vw);opacity:1;pointer-events:auto}</style>
+<script>
+(()=>{try{if(window.__xMata||!window.WebSocket)return;window.__xMata=1;
+const Base=window.WebSocket,tidur=t=>new Promise(r=>setTimeout(r,t));
+const atur=()=>Object.assign({diam:15000,jeda:45000,maks:3},window.__xMataT);
+let pil,tm,aktif=null;
+const tampil=(teks,ms)=>{if(!pil){pil=document.createElement('div');pil.id='xmata';document.body.appendChild(pil)}
+ pil.textContent=teks;void pil.offsetWidth;pil.className='on';clearTimeout(tm);tm=setTimeout(sembunyi,ms||6000)};
+const sembunyi=()=>{if(pil)pil.className=''};
+/* ketuk pil (pil sendiri atau pil status aplikasi) selagi bot bersiap melihat = batalkan untuk panggilan ini */
+document.addEventListener('click',e=>{if(aktif&&aktif.sibuk&&!aktif.mati&&e.target.closest&&e.target.closest('#xmata,#xdi')){aktif.mati=true;tampil('Mata otomatis mati',2000)}},true);
+async function foto(arah){
+ if([...document.querySelectorAll('video')].some(v=>v.srcObject&&v.srcObject.getVideoTracks().some(t=>t.readyState==='live')))return null;/* kamera sedang dipakai fitur lain */
+ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:arah},width:{ideal:640}},audio:false});
+ const v=document.createElement('video');
+ try{v.muted=true;v.playsInline=true;v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';v.srcObject=s;document.body.appendChild(v);await v.play();await tidur(900);
+  const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.6).split(',')[1]}
+ finally{s.getTracks().forEach(t=>t.stop());v.srcObject=null;v.remove()}
+}
+async function lokasi(){
+ const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:8000,maximumAge:30000}));
+ const{latitude:a,longitude:o,accuracy:q}=p.coords;let n=a.toFixed(5)+', '+o.toFixed(5);
+ try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const j=await(await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=id&lat='+a+'&lon='+o,{signal:c.signal})).json();n=j.display_name||n}catch(e){}
+ return n+' (akurasi sekitar '+Math.round(q)+' meter)';
+}
+const ATURAN=' Bicara santai 1 sampai 3 kalimat, lalu boleh bertanya satu hal karena penasaran atau peduli. Jujur: jangan mengarang, jangan menebak siapa orangnya, jangan bilang tempatnya pasti aman. Jangan memanggil alat apa pun.';
+const dongeng=w=>!!((w._xd&&w._xd.story)||(w._xhB&&(w._xhB.story||w._xhB.end)));
+async function lihat(w,m){
+ m.sibuk=true;const mulai=m.suara;
+ const pilihan=['depan','belakang','lokasi'].filter(x=>x!==m.lalu&&!m.gagal[x]);
+ const j=pilihan[Math.random()*pilihan.length|0];if(!j){m.sibuk=false;return}
+ const label={depan:'👁️ Lihat depan',belakang:'📷 Lihat belakang',lokasi:'📍 Cek lokasi'}[j];
+ const batal=()=>m.mati||w.readyState!==1||m.suara!==mulai||document.hidden||dongeng(w);
+ try{
+  tampil(label+' · ketuk batal',9000);await tidur(2000);if(batal())return sembunyi();
+  let teks,img;
+  if(j==='lokasi')teks='[SISTEM] Pengguna diam. Lokasi GPS dia sekarang: '+await lokasi()+'. Jam '+new Date().toLocaleTimeString('id-ID')+'. Sebutkan dia ada di mana dan ingatkan hal yang perlu diwaspadai; GPS saja tidak bisa memastikan aman.'+ATURAN;
+  else{img=await foto(j==='depan'?'user':'environment');if(!img){m.gagal.depan=m.gagal.belakang=1;return sembunyi()}
+   teks='[SISTEM] Pengguna diam. Gambar barusan diambil dari kamera '+j+' HP dia. Ceritakan yang benar-benar terlihat, sebut kalau ada yang tampak berbahaya; kalau gelap atau buram, katakan.'+ATURAN}
+  if(batal())return sembunyi();
+  if(img){w.send(JSON.stringify({realtimeInput:{video:{data:img,mimeType:'image/jpeg'}}}));await tidur(600)}
+  if(w.readyState===1){w.send(JSON.stringify({realtimeInput:{text:teks}}));m.n++;m.lalu=j}
+  tampil(label,3500);
+ }catch(e){m.gagal[j]=1;tampil((j==='lokasi'?'Lokasi':'Kamera')+' tidak bisa dibuka / belum diizinkan',3500)}
+ finally{m.next=Date.now()+atur().jeda;m.sibuk=false}
+}
+function mulai(w){
+ const m=w._m={suara:Date.now(),lantai:150,bot:0,next:0,n:0,siap:false,sibuk:false,mati:false,lalu:'',gagal:{},ucap:'',tahan:0};aktif=m;
+ w.addEventListener('message',async e=>{try{const s=typeof e.data==='string'?e.data:await e.data.text(),d=JSON.parse(s),now=Date.now();
+  if(d.setupComplete){m.siap=true;m.suara=now}
+  const c=d.serverContent;if(!c)return;
+  for(const p of (c.modelTurn&&c.modelTurn.parts)||[])if(p.inlineData&&p.inlineData.data)m.bot=Math.max(m.bot,now)+p.inlineData.data.length*.75/48;
+  if(c.interrupted)m.bot=now;const o=c.outputTranscription&&c.outputTranscription.text;if(o){m.ucap=(m.ucap+o).slice(-300);if(/dongeng|alkisah|zaman dahulu|pada suatu hari/i.test(m.ucap)){m.tahan=Math.max(m.bot,now)+30000;m.ucap=''}}}catch(x){}});
+ const iv=setInterval(()=>{const t=Date.now(),a=atur();
+  if(w.readyState>1){clearInterval(iv);m.mati=true;sembunyi();return}
+  if(w.readyState!==1||!m.siap||m.mati||m.sibuk||document.hidden)return;
+  if(dongeng(w)||t<m.tahan){m.suara=t;return}
+  if(t-m.suara>=a.diam&&t-m.bot>=Math.min(4000,a.diam)&&t>=m.next&&m.n<a.maks)lihat(w,m)},500);
+}
+function dengar(m,data){
+ const x=/"data":"([A-Za-z0-9+\/=]+)"/.exec(data);if(!x)return;const b=atob(x[1]),n=b.length>>1;if(n<64)return;
+ let q=0,c=0;for(let i=0;i<n;i+=6){let v=b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;q+=v*v;c++}
+ const r=Math.sqrt(q/c);m.lantai=Math.max(60,Math.min(m.lantai*1.003+.15,r));
+ if(r>Math.max(420,m.lantai*3)&&Date.now()>m.bot+400){m.suara=Date.now();m.n=0}
+}
+/* kirim dipasang langsung di sambungan: pembungkus lama di baris awal mengembalikan WebSocket asli, jadi metode turunan tidak terpakai */
+function periksa(w,data){try{if(typeof data!=='string'||data.charAt(0)!=='{')return;
+ if(w._m){if(data.indexOf('"realtimeInput"')>0&&data.indexOf('"audio"')>0)dengar(w._m,data)}
+ else if(data.indexOf('"setup"')>0&&/generativelanguage\.googleapis\.com.*BidiGenerateContent/.test(w.url)&&localStorage.getItem('xplus_mata_off')!=='1'){
+  const s=JSON.parse(data).setup,t=s.systemInstruction.parts[0].text;
+  if(t.indexOf('Kamu sedang menelepon pengguna dalam bahasa Indonesia')===0&&!s.tools)mulai(w)}
+}catch(e){}}
+window.WebSocket=class extends Base{
+ constructor(u,p){p===undefined?super(u):super(u,p);const w=this,kirim=w.send;w.send=function(d){periksa(w,d);return kirim.call(w,d)}}
+};
+}catch(e){console.warn('Mata otomatis tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR MATA OTOMATIS ===== -->
 </body></html>
