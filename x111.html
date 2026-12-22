@@ -27092,4 +27092,25 @@ window.AntiHang={aktif:function(){return true},stat:function(){return JSON.parse
 })();
 </script>
 <!-- ===== AKHIR ANTI-HANG ===== -->
+<style id="blok-komposer-gemini">
+/* Bentuk kotak ketik ala Gemini. Hanya CSS. Hapus blok ini untuk kembali ke bentuk lama. */
+@media (pointer:coarse) and (max-width:600px){
+html:root #mn #ib{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"pl tx xrbtn mc sd";align-items:end;column-gap:8px;row-gap:0;min-height:72px;box-sizing:border-box;padding:15px;border-radius:36px;margin-inline:calc(20px - 16px * var(--ko,0))}
+html:root #mn #ib:has(#tx:not(:placeholder-shown)){margin-inline:4px}
+html:root #mn #ib #tx{min-height:40px!important;box-sizing:border-box;margin:0;padding:9px 4px;line-height:22px;align-self:center}
+html:root #mn #ib #pl,html:root #mn #ib #mc,html:root #mn #ib #sd{width:40px;height:40px;min-width:40px;align-self:end}
+html:root #mn #ib #pl,html:root #mn #ib #mc:not(.on){border-color:transparent}
+html:root #mn #ib.kg-panjang{grid-template-areas:"tx tx tx tx tx" "pl . xrbtn mc sd";row-gap:4px}
+@media (max-width:359px){html:root #mn #ib{margin-inline:calc(6px - 6px * var(--ko,0));padding-inline:8px;column-gap:4px}}
+}
+</style>
+<script id="blok-komposer-gemini-js">
+/* Tulisan lebih dari 1 baris: teks selebar kotak, tombol turun ke bawah. */
+(()=>{const t=document.getElementById('tx'),b=document.getElementById('ib');if(!t||!b)return;
+const mq=matchMedia("(pointer:coarse) and (max-width:600px)");const cek=()=>{if(!mq.matches){b.classList.remove("kg-panjang");return}const p=b.classList.contains('kg-panjang');
+if(!t.value){if(p)b.classList.remove('kg-panjang');return}
+if(!p&&t.offsetHeight>44){b.classList.add('kg-panjang');t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
+const jadwal=()=>requestAnimationFrame(cek);
+t.addEventListener('input',jadwal);if(window.ResizeObserver)new ResizeObserver(jadwal).observe(t)})();
+</script>
 </body></html>
