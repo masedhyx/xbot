@@ -27194,4 +27194,204 @@ window.WebSocket=class extends Base{
 }catch(e){console.warn('Mata otomatis tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR MATA OTOMATIS ===== -->
+<!-- ===== TAMBAHAN: SEMBUNYIKAN "Terhubung · 00:00" DI TELEPHONE PLUS. Hapus sampai AKHIR SEMBUNYIKAN STATUS untuk membatalkan ===== -->
+<style>#vcu.xp #vcu-st.x-hide-st{visibility:hidden!important}</style>
+<script>
+(()=>{try{
+const pasang=()=>{const st=document.querySelector('#vcu.xp #vcu-st');if(!st||st.dataset.xhs)return;st.dataset.xhs='1';
+ const cek=()=>st.classList.toggle('x-hide-st',/^(Terhubung|Mendengarkan|Bot berbicara)/.test(st.textContent));
+ new MutationObserver(cek).observe(st,{childList:true,characterData:true,subtree:true});cek()};
+new MutationObserver(()=>{const o=document.getElementById('vcu');if(!o)return;pasang();
+ if(!o.dataset.xhw){o.dataset.xhw='1';new MutationObserver(pasang).observe(o,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}
+}).observe(document.body,{childList:true});
+}catch(e){console.warn('Sembunyikan status tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR SEMBUNYIKAN STATUS ===== -->
+<!-- ===== TAMBAHAN: MATA OTOMATIS TUNGGU FOTO JADI. Hapus sampai AKHIR TUNGGU FOTO untuk kembali ke cara lama ===== -->
+<script>
+(()=>{try{if(window.__xFoto||!window.WebSocket)return;window.__xFoto=1;
+window.__xMataT=Object.assign({},window.__xMataT,{diam:Infinity});/* pemicu lama dimatikan lewat pengaturannya sendiri; diganti blok ini */
+const Base=window.WebSocket,tidur=t=>new Promise(r=>setTimeout(r,t));
+const atur=()=>Object.assign({diam:15000,jeda:45000,maks:3,tunggu:15000},window.__xFotoT);
+/* gerbang di pengirim paling dasar: selama mengambil foto/lokasi, celetukan "diam" lain ditahan */
+let P=Base.prototype,asli=null;for(let q=P;q;q=Object.getPrototypeOf(q))if(Object.prototype.hasOwnProperty.call(q,'send'))asli=q;
+if(asli){const kirim=asli.send;asli.send=function(d){
+ if(this.__tahan&&typeof d==='string'&&/"text":"\[SISTEM\] (Pengguna diam sudah lebih|Spontan:|Pengguna masih bercerita)/.test(d))return;
+ return kirim.apply(this,arguments)}}
+let pil,tm,aktif=null;
+const tampil=(teks,ms)=>{if(!pil){pil=document.getElementById('xmata')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'xmata'}))}
+ pil.textContent=teks;void pil.offsetWidth;pil.className='on';clearTimeout(tm);tm=setTimeout(sembunyi,ms||6000)};
+const sembunyi=()=>{if(pil)pil.className=''};
+document.addEventListener('click',e=>{if(aktif&&aktif.sibuk&&!aktif.mati&&e.target.closest&&e.target.closest('#xmata,#xdi')){aktif.mati=true;tampil('Mata otomatis mati',2000)}},true);
+/* kecerahan tertinggi pada cuplikan kecil: 0 berarti bingkai masih hitam */
+const terang=v=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(v,0,0,24,24);const p=x.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<p.length;i+=4)s+=p[i]+p[i+1]+p[i+2];return s/(24*24*3)};
+async function foto(arah,batal){
+ if([...document.querySelectorAll('video')].some(v=>v.srcObject&&v.srcObject.getVideoTracks().some(t=>t.readyState==='live')))return null;
+ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:arah},width:{ideal:640}},audio:false});
+ const v=document.createElement('video');
+ try{v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';v.srcObject=s;document.body.appendChild(v);v.play().catch(()=>{});
+  const mulai=Date.now();let jadi=0;
+  while(Date.now()-mulai<atur().tunggu){
+   if(batal())return null;
+   if(v.readyState>=2&&v.videoWidth&&terang(v)>6){if(!jadi)jadi=Date.now();
+    if(Date.now()-jadi>=800&&Date.now()-mulai>=1500){/* beri waktu fokus & pencahayaan otomatis */
+     const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+     return c.toDataURL('image/jpeg',.7).split(',')[1]}}
+   else jadi=0;
+   await tidur(150)}
+  return null}
+ finally{s.getTracks().forEach(t=>t.stop());v.srcObject=null;v.remove()}
+}
+async function lokasi(){
+ const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:20000,maximumAge:30000}));
+ const{latitude:a,longitude:o,accuracy:q}=p.coords;let n=a.toFixed(5)+', '+o.toFixed(5);
+ try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const j=await(await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=id&lat='+a+'&lon='+o,{signal:c.signal})).json();n=j.display_name||n}catch(e){}
+ return n+' (akurasi sekitar '+Math.round(q)+' meter)';
+}
+const ATURAN=' Bicara santai 1 sampai 3 kalimat, lalu boleh bertanya satu hal karena penasaran atau peduli. Jujur: jangan mengarang, jangan menebak siapa orangnya, jangan bilang tempatnya pasti aman. Jangan memanggil alat apa pun.';
+const dongeng=w=>!!((w._xd&&w._xd.story)||(w._xhB&&(w._xhB.story||w._xhB.end)));
+async function lihat(w,m){
+ m.sibuk=true;const mulai=m.suara;
+ const pilihan=['depan','belakang','lokasi'].filter(x=>x!==m.lalu&&!m.gagal[x]);
+ const j=pilihan[Math.random()*pilihan.length|0];if(!j){m.sibuk=false;return}
+ const label={depan:'👁️ Lihat depan',belakang:'📷 Lihat belakang',lokasi:'📍 Cek lokasi'}[j];
+ const batal=()=>m.mati||w.readyState!==1||m.suara!==mulai||document.hidden||dongeng(w);
+ try{
+  tampil(label+' · ketuk batal',9000);await tidur(2000);if(batal())return sembunyi();
+  w.__tahan=true;tampil(label+(j==='lokasi'?' · mencari…':' · mengambil foto…'),30000);
+  let teks,img;
+  if(j==='lokasi')teks='[SISTEM] Pengguna diam. Lokasi GPS dia sekarang: '+await lokasi()+'. Jam '+new Date().toLocaleTimeString('id-ID')+'. Sebutkan dia ada di mana dan ingatkan hal yang perlu diwaspadai; GPS saja tidak bisa memastikan aman.'+ATURAN;
+  else{img=await foto(j==='depan'?'user':'environment',batal);
+   if(!img){if(!batal())tampil('Foto belum berhasil',3000);else sembunyi();return}
+   teks='[SISTEM] Pengguna diam. Foto dari kamera '+j+' HP dia sudah berhasil diambil dan baru saja dikirim. Komentari hanya yang benar-benar terlihat di foto itu, sebut kalau ada yang tampak berbahaya; kalau gelap atau buram, katakan.'+ATURAN}
+  while(!batal()&&Date.now()<m.bot)await tidur(200);/* tunggu bot selesai bicara */
+  if(batal())return sembunyi();
+  if(img){w.send(JSON.stringify({realtimeInput:{video:{data:img,mimeType:'image/jpeg'}}}));await tidur(1500);if(batal())return sembunyi()}
+  w.send(JSON.stringify({realtimeInput:{text:teks}}));m.n++;m.lalu=j;tampil(label,3500);
+  m.selesai=false;const t=Date.now();while(!batal()&&!(m.selesai&&Date.now()>m.bot)&&Date.now()-t<20000)await tidur(300);
+ }catch(e){m.gagal[j]=1;tampil((j==='lokasi'?'Lokasi':'Kamera')+' tidak bisa dibuka / belum diizinkan',3500)}
+ finally{w.__tahan=false;m.next=Date.now()+atur().jeda;m.sibuk=false}
+}
+function mulai(w){
+ const m=w._f={suara:Date.now(),lantai:150,bot:0,next:0,n:0,siap:false,sibuk:false,mati:false,selesai:false,lalu:'',gagal:{},ucap:'',tahan:0};aktif=m;
+ w.addEventListener('message',async e=>{try{const s=typeof e.data==='string'?e.data:await e.data.text(),d=JSON.parse(s),now=Date.now();
+  if(d.setupComplete){m.siap=true;m.suara=now}
+  const c=d.serverContent;if(!c)return;
+  for(const p of (c.modelTurn&&c.modelTurn.parts)||[])if(p.inlineData&&p.inlineData.data)m.bot=Math.max(m.bot,now)+p.inlineData.data.length*.75/48;
+  if(c.turnComplete)m.selesai=true;
+  if(c.interrupted)m.bot=now;const o=c.outputTranscription&&c.outputTranscription.text;if(o){m.ucap=(m.ucap+o).slice(-300);if(/dongeng|alkisah|zaman dahulu|pada suatu hari/i.test(m.ucap)){m.tahan=Math.max(m.bot,now)+30000;m.ucap=''}}}catch(x){}});
+ const iv=setInterval(()=>{const t=Date.now(),a=atur();
+  if(w.readyState>1){clearInterval(iv);m.mati=true;sembunyi();return}
+  if(w.readyState!==1||!m.siap||m.mati||m.sibuk||document.hidden)return;
+  if(dongeng(w)||t<m.tahan){m.suara=t;return}
+  if(t-m.suara>=a.diam&&t-m.bot>=Math.min(4000,a.diam)&&t>=m.next&&m.n<a.maks)lihat(w,m)},500);
+}
+function dengar(m,data){
+ const x=/"data":"([A-Za-z0-9+\/=]+)"/.exec(data);if(!x)return;const b=atob(x[1]),n=b.length>>1;if(n<64)return;
+ let q=0,c=0;for(let i=0;i<n;i+=6){let v=b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;q+=v*v;c++}
+ const r=Math.sqrt(q/c);m.lantai=Math.max(60,Math.min(m.lantai*1.003+.15,r));
+ if(r>Math.max(420,m.lantai*3)&&Date.now()>m.bot+400){m.suara=Date.now();m.n=0}
+}
+function periksa(w,data){try{if(typeof data!=='string'||data.charAt(0)!=='{')return;
+ if(w._f){if(data.indexOf('"realtimeInput"')>0&&data.indexOf('"audio"')>0)dengar(w._f,data)}
+ else if(data.indexOf('"setup"')>0&&/generativelanguage\.googleapis\.com.*BidiGenerateContent/.test(w.url)&&localStorage.getItem('xplus_mata_off')!=='1'){
+  const s=JSON.parse(data).setup,t=s.systemInstruction.parts[0].text;
+  if(t.indexOf('Kamu sedang menelepon pengguna dalam bahasa Indonesia')===0&&!s.tools)mulai(w)}
+}catch(e){}}
+window.WebSocket=class extends Base{
+ constructor(u,p){p===undefined?super(u):super(u,p);const w=this,kirim=w.send;w.send=function(d){periksa(w,d);return kirim.call(w,d)}}
+};
+}catch(e){console.warn('Tunggu foto tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR TUNGGU FOTO ===== -->
+<!-- ===== TAMBAHAN: STATUS & EFEK MATA DI PIL SAAT BOT MELIHAT. Hapus sampai AKHIR PIL MELIHAT untuk membatalkan ===== -->
+<style>
+#xst .x-lht,#xst .x-lhi,#xst .x-mata{display:none}
+#xst.x-lihat{pointer-events:auto;transition:min-width .45s cubic-bezier(.34,1.56,.64,1),opacity .35s ease}
+#xst.x-lihat>.xst-t,#xst.x-lihat>.xst-i,#xst.x-lihat svg>g:not(.x-mata){display:none}
+#xst.x-lihat svg>g.x-mata{display:inline}
+#xst.x-lihat .x-lht{display:block;flex:1 1 0;width:0;min-width:0;margin:0 3px 0 4px;overflow:hidden;white-space:nowrap;text-align:center;font:600 12.5px/32px -apple-system,system-ui,sans-serif;color:#fff;transition:opacity .18s,transform .18s}
+#xst.x-lihat .x-lht.ganti{opacity:0;transform:translateY(5px)}
+#xst.x-lihat .x-lhi{display:block;flex:none;width:22px;margin:0 6px 0 0;font:15px/32px -apple-system,sans-serif;text-align:center}
+#xmata.x-diam{opacity:0!important;pointer-events:none!important}
+</style>
+<script>
+(()=>{try{if(window.__xPilLihat)return;window.__xPilLihat=1;
+/* isi asli pil (termasuk waktu menelpon) tidak diubah; hanya ditutup sementara oleh lapisan ini */
+const R=[['kiri','sedang melirik ke kiri',1500],['kanan','sedang melirik ke kanan',1500]];
+const URUT={
+ siap:R,
+ foto:[...R,['tunggu','menunggu foto terambil',1800]],
+ lokasi:[...R,['tunggu','sedang mencari lokasi',1800]],
+ komentar:[['tatap','sedang menatap apa yang dilihat',3000],['dekat','sedang melihat lebih dekat',3000]]};
+/* mata: [geser x, geser y, lebar, tinggi kiri, tinggi kanan] */
+const POSE={kiri:[-72,0,52,92,112],kanan:[72,0,52,112,92],tunggu:[0,-28,52,100,100],tatap:[0,0,66,126,126],dekat:[0,10,82,70,70]};
+let fase='',i=0,tm=0,melar=[],raf=0,cur=[0,0,52,104,104],mulai=0,bicara=false,kedip=0,x,lbl,ic,L,Rr;
+const pasang=()=>{x=document.getElementById('xst');if(!x)return false;if(x.querySelector('.x-mata'))return true;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','x-mata');
+ g.innerHTML='<rect/><rect/>';x.querySelector('svg').appendChild(g);[L,Rr]=g.children;L.style.fill=Rr.style.fill='var(--ey,#000)';
+ lbl=document.createElement('div');lbl.className='x-lht';ic=document.createElement('div');ic.className='x-lhi';
+ const ref=x.querySelector('.xst-i');x.insertBefore(lbl,ref);x.insertBefore(ic,ref);
+ x.addEventListener('click',()=>{if(fase==='siap'||fase==='foto'||fase==='lokasi'){const m=document.getElementById('xmata');m&&m.click()}});
+ return true};
+const gambar=now=>{const s=URUT[fase];if(!s){raf=0;return}
+ const k=s[i%s.length][0],t=POSE[k].slice();
+ if(k==='tatap')t[0]=6*Math.sin(now/300);
+ if(k==='dekat'){const d=Math.sin(now/260);t[2]+=6*d;t[3]+=8*d;t[4]+=8*d}
+ if(k==='tunggu')t[0]=34*Math.sin(now/220);
+ cur=cur.map((v,n)=>v+(t[n]-v)*.2);
+ if(now>kedip+2600)kedip=now;const b=now-kedip<130?.12:1;
+ [[L,255,cur[3]],[Rr,385,cur[4]]].forEach(([e,cx,h])=>{const w=cur[2],hh=Math.max(10,h*b);
+  e.setAttribute('x',cx+cur[0]-w/2);e.setAttribute('y',227+cur[1]-hh/2);e.setAttribute('width',w);e.setAttribute('height',hh);e.setAttribute('rx',Math.min(w,hh)/2)});
+ raf=requestAnimationFrame(gambar)};
+const lebar=t=>{melar.forEach(clearTimeout);melar=[];
+ const dasar=Math.min(innerWidth-24,Math.max(230,Math.ceil(t.length*6.6)+96)),maks=innerWidth-16,set=n=>{x.style.minWidth=Math.min(maks,dasar+n)+'px'};
+ set(58);melar.push(setTimeout(()=>set(0),420),setTimeout(()=>set(24),820),setTimeout(()=>set(0),1180))};
+const tampil=()=>{const s=URUT[fase];if(!s)return;const[,teks,ms]=s[i%s.length];
+ lbl.classList.add('ganti');setTimeout(()=>{lbl.textContent=teks;lbl.classList.remove('ganti')},170);lebar(teks);
+ clearTimeout(tm);tm=setTimeout(()=>{i++;tampil()},ms)};
+const selesai=()=>{if(!fase)return;fase='';clearTimeout(tm);melar.forEach(clearTimeout);melar=[];
+ if(x){x.classList.remove('x-lihat');x.style.minWidth=''}
+ const m=document.getElementById('xmata');m&&m.classList.remove('x-diam')};
+const masuk=f=>{if(f===fase)return;
+ if(!pasang()||x.hidden||!document.getElementById('vcu'))return;/* pil dimatikan: pemberitahuan lama tetap dipakai */
+ fase=f;i=0;mulai=Date.now();bicara=false;x.classList.add('x-lihat');tampil();if(!raf)raf=requestAnimationFrame(gambar)};
+/* tahap dibaca dari pemberitahuan mata otomatis (#xmata) */
+const baca=()=>{const m=document.getElementById('xmata');if(!m)return;
+ const t=m.textContent,on=m.classList.contains('on');
+ if(on&&/ketuk batal/.test(t)){ic.textContent=/Cek lokasi/.test(t)?'📍':'👁️';masuk('siap')}
+ else if(on&&/mengambil foto/.test(t)){ic&&(ic.textContent='📷');masuk('foto')}
+ else if(on&&/mencari…/.test(t))masuk('lokasi');
+ else if(on&&/^(👁️ Lihat depan|📷 Lihat belakang|📍 Cek lokasi)$/.test(t)){ic&&(ic.textContent='👁️');masuk('komentar')}
+ else if(/belum berhasil|tidak bisa|otomatis mati/.test(t)&&on)selesai();
+ else if(!on&&fase&&fase!=='komentar')selesai();
+ m.classList.toggle('x-diam',!!fase)};
+/* isi lencana ikon disiapkan lebih dulu */
+let mo=null;
+new MutationObserver(()=>{const m=document.getElementById('xmata');if(!m||m.__xpl)return;m.__xpl=1;pasang();
+ mo=new MutationObserver(ml=>{if(ml.every(r=>r.attributeName==='class'&&m.classList.contains('x-diam')===!!fase&&r.oldValue&&r.oldValue.includes('on')===m.classList.contains('on')))return;baca()});
+ mo.observe(m,{attributes:true,attributeFilter:['class'],attributeOldValue:true,childList:true,characterData:true,subtree:true});baca()}).observe(document.body,{childList:true});
+/* tahap komentar selesai setelah bot selesai bicara, atau kalau panggilan ditutup */
+setInterval(()=>{if(!fase)return;const u=document.getElementById('vcu');if(!u||x.hidden)return selesai();
+ if(fase==='komentar'){const sp=u.classList.contains('sp'),d=Date.now()-mulai;if(sp)bicara=true;
+  if((bicara&&!sp&&d>6400)||(!bicara&&d>8000)||d>25000)selesai()}},300);
+}catch(e){console.warn('Status pil melihat tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR PIL MELIHAT ===== -->
+<!-- ===== TAMBAHAN: WAKTU "MENELPON" DI PIL TIDAK MENGULANG DARI 00:00. Hapus sampai AKHIR WAKTU PIL untuk membatalkan ===== -->
+<script>
+(()=>{try{if(window.__xWaktuPil)return;window.__xWaktuPil=1;
+let t0=0;
+const f=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const cek=()=>{if(!document.getElementById('vcu')){t0=0;return}
+ const x=document.querySelector('#xst .xst-t');if(!x)return;
+ x.querySelectorAll('.xst-jl>span').forEach(s=>{const m=/^menelpon · (\d+):(\d\d)$/.exec(s.textContent);if(!m)return;
+  const tampil=+m[1]*60+ +m[2],awal=Date.now()-tampil*1000;
+  if(!t0||awal<t0-1500)t0=awal;/* pertama kali, atau pil memang lebih awal */
+  const benar=Math.round((Date.now()-t0)/1000);if(benar-tampil>1)s.textContent='menelpon · '+f(benar)})};
+const pasang=()=>{const x=document.getElementById('xst');if(!x||x.__xw)return;x.__xw=1;new MutationObserver(cek).observe(x.querySelector('.xst-t'),{childList:true,characterData:true,subtree:true})};
+new MutationObserver(()=>{pasang();if(!document.getElementById('vcu'))t0=0}).observe(document.body,{childList:true});pasang();
+}catch(e){console.warn('Perbaikan waktu pil tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR WAKTU PIL ===== -->
 </body></html>
