@@ -129,6 +129,75 @@ window.Penjaga={aktif:function(){return HIDUP},atur:function(v){HIDUP=!!v;try{lo
 })();
 </script>
 
+<script id="xbot-ringan">
+/* ===== MODE RINGAN: hemat API. Hapus blok <script id="xbot-ringan"> ini untuk membatalkan.
+   Saklar "Hemat API" di Pengaturan juga mematikan pemangkasan prompt. ===== */
+(function(){try{
+'use strict';
+var L=localStorage;
+/* 1) setelan hemat, dipasang SEKALI saja (setelah itu pilihanmu di Pengaturan tidak ditimpa) */
+try{if(!L.getItem('xbot_ringan_v1')){
+ var lama={};['xbot_hemat','xbot_deep','xbot_maxstep'].forEach(function(k){lama[k]=L.getItem(k)});
+ L.setItem('xbot_hemat','1');   /* mode hemat bawaan aplikasi */
+ L.setItem('xbot_deep','0');    /* tidak membaca halaman tambahan otomatis */
+ L.setItem('xbot_maxstep','4'); /* maksimal 4 putaran alat (dulu 10) */
+ var b={};try{b=JSON.parse(L.getItem('xbot_belajar'))||{}}catch(e){}
+ lama.belajar=b.on;b.on=false;L.setItem('xbot_belajar',JSON.stringify(b)); /* belajar otomatis mati */
+ var c={};try{c=JSON.parse(L.getItem('xbot'))||{}}catch(e){}
+ lama.panel=c.panel?{gap:c.panel.gap,max:c.panel.max}:null;
+ c.panel=Object.assign({on:true},c.panel||{},{gap:'30-60',max:10});L.setItem('xbot',JSON.stringify(c)); /* obrolan antar-bot diperjarang */
+ L.setItem('xbot_ringan_v1',JSON.stringify(lama));
+}}catch(e){}
+
+/* 2) pangkas instruksi yang tidak relevan dengan pesan saat ini.
+   Dipasang paling awal supaya menjadi saringan TERAKHIR sebelum permintaan dikirim. */
+var BAGIAN=[
+ ['[Diagram]',/diagram|alur|flow|proses|hierarki|struktur|bagan|skema|arsitektur|siklus|tahap|langkah|mermaid/i,''],
+ ['[Media]',/foto|gambar|video|film|lagu|musik|putar|play|audio|suara|youtube|tampilkan|lihat/i,''],
+ ['[Ikon, emoji',/ikon|icon|emoji|warna|favicon/i,''],
+ ['[ALAT TAMBAHAN]',/kode|code|coding|script|skrip|program|jalankan|javascript|python|hitung|itung|analisis|data|csv|json|xml|html|file|berkas|unduh|download|simpan|ekspor|export|buat|ingatkan|pengingat|remind|alarm|jadwal/i,
+  'code{lang,code} jalankan JS; file{nama,isi} buat berkas; remind{pesan,menit|waktu}; reminders{}; unremind{id|semua}'],
+ ['[Alat tambahan chat utama]',/terjemah|translate|gambar|foto|https?:|\bapi\b|berkas|file|data|csv|excel|ruang|antrean|tugas|agregat|ringkas/i,
+  'terjemah{teks,ke}; cari_gambar{q}; http_get{url}; berkas_baca{nama,mulai}; ringkas_csv{nama}; ruang_daftar{}; ruang_baca{nama}'],
+ ['[Alat Nada Relaksasi]',/relaks|hipno|tenang|tidur|meditasi|nada|fokus|cemas|stres/i,''],
+ ['[Alat grafik]',/grafik|chart|diagram|plot|kurva/i,'']
+];
+var CARI='[Info terbaru] Server sudah menyertakan hasil pencarian web bila tersedia: jawab langsung dan sebut tanggal sumbernya. Panggil search hanya bila hasil itu tidak ada atau kurang. Jangan mengarang.';
+var OTOMATIS=/^\s*(\[HASIL ALAT|Jangan panggil alat lagi)/;
+function teks(m){var c=m&&m.content;if(Array.isArray(c))return c.map(function(x){return (x&&x.text)||''}).join(' ');return String(c||'')}
+function pangkas(sys,tanya,dariServer){
+ var lain=[];
+ var hasil=sys.split(/\n+(?=\[[A-Z])/).map(function(p){
+  if(dariServer&&p.indexOf('[ATURAN INFO TERBARU]')===0)return CARI;
+  for(var i=0;i<BAGIAN.length;i++){var B=BAGIAN[i];
+   if(p.indexOf(B[0])===0){if(B[1].test(tanya))return p;if(B[2])lain.push(B[2]);return ''}}
+  return p}).filter(Boolean).join('\n\n');
+ if(lain.length)hasil+='\n\n[Alat lain] Boleh dipanggil atas inisiatifmu bila memang perlu, format <tool> yang sama: '+lain.join('; ')+'.';
+ return hasil}
+var F=window.fetch;
+window.fetch=function(input,init){
+ try{
+  if(L.getItem('xbot_hemat')!=='0'&&init&&typeof init.body==='string'){
+   var url=String(typeof input==='string'?input:(input&&(input.url||input.href))||input).split('?')[0];
+   var server=/\/chat$/.test(url),langsung=/\/chat\/completions$/.test(url);
+   if(server||langsung){
+    var b=JSON.parse(init.body),ms=b&&b.messages;
+    if(Array.isArray(ms)&&!b.xbj&&!b.image&&!b.image_gen){
+     var tanya=ms.filter(function(m){return m&&m.role==='user'&&!OTOMATIS.test(teks(m))}).slice(-2).map(teks).join('\n');
+     var ubah=false;
+     if(server&&typeof b.system==='string'){b.system=pangkas(b.system,tanya,b.mode==='on');ubah=true}
+     else if(langsung&&ms[0]&&ms[0].role==='system'&&typeof ms[0].content==='string'){ms[0].content=pangkas(ms[0].content,tanya,false);ubah=true}
+     /* riwayat: kirim 8 pesan terakhir, tapi pertanyaan terakhirmu selalu ikut */
+     if(server&&ms.length>8){var q=-1;for(var i=ms.length-1;i>=0;i--)if(ms[i].role==='user'&&!OTOMATIS.test(teks(ms[i]))){q=i;break}
+      var mulai=ms.length-8;if(q>=0&&q<mulai)mulai=q;b.messages=ms.slice(mulai);ubah=true}
+     if(ubah)init=Object.assign({},init,{body:JSON.stringify(b)});
+    }
+   }
+  }
+ }catch(e){}
+ return F.call(this,input,init)};
+}catch(e){console.warn('Mode ringan tidak aktif:',e)}})();
+</script>
 <script>
 /* PENGHEMAT TIMER: jeda semua setInterval saat aplikasi di latar belakang, kecuali saat kamera/mikrofon sedang dipakai. Lanjut otomatis saat dibuka lagi. Hapus blok ini untuk membatalkan. */
 (function(){
@@ -27394,4 +27463,79 @@ new MutationObserver(()=>{pasang();if(!document.getElementById('vcu'))t0=0}).obs
 }catch(e){console.warn('Perbaikan waktu pil tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR WAKTU PIL ===== -->
+<!-- ===== ANALISIS PREDIKTIF (blok tambahan). Hapus sampai "AKHIR ANALISIS PREDIKTIF" untuk membatalkan. ===== -->
+<script id="xprediksi-js">
+(()=>{try{
+if(window.XPRED)return;
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const on=()=>get('xbot_prediksi','1')!=='0';
+const AI=/(^|\.)(googleapis\.com|groq\.com|openrouter\.ai)$|\.workers\.dev$/;
+const day=()=>new Date().toLocaleDateString('en-CA');
+let D;try{D=JSON.parse(get('xbot_pred_data','{}'))}catch(e){D={}}
+if(D.day!==day())D={day:day(),n:0};
+const R=[],LOG=[],wait={},fly=new Map();
+let pt=null,pm_=0;const segar=()=>{try{window.__xstUpd&&window.__xstUpd()}catch(e){}};
+const lama=window.__xstExtra;window.__xstExtra=function(){if(pt)return{t:pt,i:'think'};return lama?lama():null};
+function pil(m){pt=/^Menunggu/.test(m)?m.replace(/ sebelum ke .*/,' (kena batas)'):/dobel/.test(m)?'Permintaan dobel digabung':'Mode hemat dinyalakan';clearTimeout(pm_);pm_=setTimeout(()=>{pt=null;segar()},5000);document.getElementById('xst')?.classList.remove('xsenyap-h');segar()}
+const note=m=>{pil(m);if(LOG[0]&&LOG[0].m===m)return;LOG.unshift({t:Date.now(),m});LOG.length=Math.min(LOG.length,12)};
+const sleep=(ms,sg)=>new Promise((ok,no)=>{const t=setTimeout(ok,ms);if(sg)sg.addEventListener('abort',()=>{clearTimeout(t);no(new DOMException('Dibatalkan','AbortError'))},{once:true})});
+function hemat(alasan){if(get('xbot_hemat','1')!=='0')return;set('xbot_hemat','1');D.hematSaya=1;note('Mode hemat dinyalakan: '+alasan)}
+function analisa(){
+ const now=Date.now(),r=R.filter(x=>now-x.t<6e5),h=[];
+ const gagal=r.filter(x=>x.s===0||x.s>=400),lambat=r.filter(x=>x.d>8000),dup=r.filter(x=>x.dup).length;
+ if(r.some(x=>x.s===429))h.push('Ada batas pemakaian (429). Kurangi kiriman beruntun atau ganti model.');
+ if(gagal.length>=3)h.push(gagal.length+' permintaan gagal dalam 10 menit, terbanyak ke '+gagal[gagal.length-1].h+'.');
+ if(lambat.length>=3)h.push('Respons lambat (di atas 8 detik) '+lambat.length+' kali.');
+ if(dup)h.push(dup+' permintaan dobel dicegah.');
+ const lim=+get('xbot_pred_batas','0'),span=r.length>4?now-r.filter(x=>x.ai)[0]?.t:0;
+ const ai=r.filter(x=>x.ai).length;
+ if(lim&&D.n>=lim)h.push('Batas harian '+lim+' panggilan AI sudah tercapai.');
+ else if(lim&&span>6e4&&ai>1){const eta=new Date(now+(lim-D.n)*span/ai);h.push('Perkiraan: batas '+lim+' tercapai '+(eta.toLocaleDateString('en-CA')===day()?'sekitar '+eta.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'bukan hari ini')+'.')}
+ return{total:r.length,gagal:gagal.length,dup,ai:D.n,hambatan:h}}
+const F=window.fetch;
+window.fetch=function(input,init){
+ if(!on())return F.apply(this,arguments);
+ let u,m,sg;try{const q=input instanceof Request?input:null;u=new URL(q?q.url:input,location.href);m=((init&&init.method)||(q&&q.method)||'GET').toUpperCase();sg=(init&&init.signal)||null}catch(e){return F.apply(this,arguments)}
+ if(!/^https?:$/.test(u.protocol))return F.apply(this,arguments);
+ const self=this,args=arguments,h=u.hostname,ai=AI.test(h);
+ /* dobel: hanya GET polos yang sedang berjalan bersamaan */
+ const key=(m==='GET'&&!init&&typeof input==='string')?u.href:null;
+ if(key&&fly.has(key)){R.push({t:Date.now(),h,s:200,d:0,dup:1});note('Permintaan dobel ke '+h+' digabung');return fly.get(key).then(x=>x.clone())}
+ const run=(async()=>{
+  const left=(wait[h]||0)-Date.now();
+  if(left>0){note('Menunggu '+Math.ceil(left/1000)+' dtk sebelum ke '+h);await sleep(left,sg)}
+  const t=Date.now(),rec={t,h,ai,s:0,d:0};
+  if(ai){if(D.day!==day())D={day:day(),n:0};D.n++;set('xbot_pred_data',JSON.stringify(D))}
+  try{const res=await F.apply(self,args);rec.s=res.status;
+   if(res.status===429){const ra=parseFloat(res.headers.get('retry-after'));wait[h]=Date.now()+Math.min(ra>0?ra*1000:8000,15000);hemat('kena batas pemakaian')}
+   return res}
+  catch(e){if(e&&e.name==='AbortError')rec.s=-1;throw e}
+  finally{rec.d=Date.now()-t;if(rec.s!==-1){R.push(rec);if(R.length>300)R.shift()}}
+ })();
+ if(key){fly.set(key,run);const done=()=>fly.delete(key);run.then(done,done);return run.then(x=>x.clone())}
+ return run};
+function el(t,css,txt){const e=document.createElement(t);e.style.cssText=css||'';if(txt!=null)e.textContent=txt;return e}
+function buka(){
+ document.getElementById('xpred')?.remove();
+ const a=analisa(),o=el('div','position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center');o.id='xpred';
+ const k=el('div','background:#161618;color:#fff;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:80vh;overflow:auto;font:14px/1.5 system-ui');
+ const p=(t,c)=>k.appendChild(el('div',c||'margin:6px 0',t));
+ p('Analisis alur kerja','font-size:18px;font-weight:700');
+ if(!on())p('Sedang dimatikan.');
+ p('10 menit terakhir: '+a.total+' permintaan, '+a.gagal+' gagal, '+a.dup+' dobel dicegah. Panggilan AI hari ini: '+a.ai+'.');
+ (a.hambatan.length?a.hambatan:['Belum ada hambatan terdeteksi.']).forEach(x=>p('• '+x));
+ if(LOG.length){p('Tindakan otomatis','margin-top:10px;font-weight:700');LOG.forEach(x=>p(new Date(x.t).toLocaleTimeString('id-ID')+'  '+x.m,'font-size:12px;color:#aaa'))}
+ const b=(t,f)=>{const x=el('button','margin:10px 8px 0 0;padding:10px 14px;border:0;border-radius:10px;background:#2c2c2e;color:#fff;font:inherit',t);x.onclick=f;k.appendChild(x)};
+ b(on()?'Matikan':'Nyalakan',()=>{set('xbot_prediksi',on()?'0':'1');buka()});
+ if(D.hematSaya)b('Batalkan mode hemat',()=>{set('xbot_hemat','0');D.hematSaya=0;set('xbot_pred_data',JSON.stringify(D));buka()});
+ b('Atur batas harian',()=>{const i=el('input','display:block;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;font:16px system-ui');i.type='number';i.placeholder='Jumlah panggilan, lalu Enter';i.value=get('xbot_pred_batas','');i.onchange=()=>{set('xbot_pred_batas',String(Math.max(0,parseInt(i.value)||0)));buka()};k.appendChild(i);i.focus()});
+ b('Jelaskan',()=>{const t=document.getElementById('tx');if(!t)return;t.value='Jelaskan singkat dan beri saran untuk hambatan bot ini: '+(a.hambatan.join(' ')||'tidak ada');t.dispatchEvent(new Event('input'));o.remove()});
+ b('Tutup',()=>o.remove());
+ o.appendChild(k);document.body.appendChild(o)}
+const pm=document.getElementById('pm');
+if(pm){const b=el('button','','Analisis alur kerja');b.type='button';b.id='m_pred';b.onclick=()=>{pm.hidden=true;buka()};pm.appendChild(b)}
+window.XPRED={buka,analisa,riwayat:()=>LOG.slice()};
+}catch(e){console.warn('Analisis prediktif tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR ANALISIS PREDIKTIF ===== -->
 </body></html>
