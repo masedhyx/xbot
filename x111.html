@@ -27538,4 +27538,12 @@ window.XPRED={buka,analisa,riwayat:()=>LOG.slice()};
 }catch(e){console.warn('Analisis prediktif tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR ANALISIS PREDIKTIF ===== -->
+<!-- ===== PERBAIKAN HENTAKAN JAWABAN (blok terpisah; hapus blok ini = kembali seperti semula) ===== -->
+<style id="xfix-hentak">
+/* 1) baris status di chat sudah pindah ke pil: jangan makan tempat sama sekali (dulu menambah 6px, jawaban loncat saat baris itu dihapus) */
+html:not(.xdi-off) #ms .stt{display:none!important}
+/* 2) selama bot menjawab, beri cadangan 120px di ruang bawah supaya posisi gulir tidak gampang terjepit */
+#mn:has(#sd[data-b]) #ms[style*="--pb"]::after{height:calc(var(--pb,0px) + 120px)}
+</style>
+<!-- ===== AKHIR PERBAIKAN HENTAKAN ===== -->
 </body></html>
