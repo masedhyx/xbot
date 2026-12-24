@@ -1234,14 +1234,13 @@ html,body{position:fixed;left:0;top:0;width:100%;height:100%}
 #mn{top:0;bottom:auto;height:var(--H,100dvh);translate:0 var(--vt,0px)}
 #pn,#sm{top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh)}
 #mn footer{transform:translate3d(0,calc(var(--kb,0px)*-1 + env(safe-area-inset-bottom,0px)*var(--ko,0)),0);will-change:transform}
-@property --kbm{syntax:'<length>';inherits:false;initial-value:0px}
-#ms{margin-bottom:var(--kbm,0px)}
+#ms{margin-bottom:var(--kb,0px)}
 #mn:has(#wl) #ms{margin-bottom:0}
 #mn{will-change:translate}
 </style>
 <script>
 (()=>{const v=window.visualViewport;if(!v)return;
-const R=document.documentElement.style,mn=document.querySelector('#mn'),M=mn.style,ms=document.querySelector('#ms'),tx=document.querySelector('#tx'),card=document.querySelector('#ib'),F=mn.querySelector('footer').style;
+const R=document.documentElement.style,mn=document.querySelector('#mn'),M=mn.style,ms=document.querySelector('#ms'),tx=document.querySelector('#tx'),card=document.querySelector('#ib');
 /* gerak = kurva keyboard iOS (diukur dari rekaman Grok & keyboard iPhone: cubic-bezier(.323,.872,.368,.970), ±404ms). LEAD = keyboard iOS baru mulai ±28ms setelah kolom ditekan */
 const DUR=470,LEAD=60,C={};
 const BZ=(()=>{const x1=.3234,y1=.872,x2=.3683,y2=.9696,P=(a,b,c,t)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t*c;return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const d=P(x1,x2,1,t)-x,dv=3*(1-t)*(1-t)*x1+6*(1-t)*t*(x2-x1)+3*t*t*(1-x2);if(Math.abs(d)<1e-5||!dv)break;t-=d/dv}return P(y1,y2,1,t)}})();
@@ -1254,7 +1253,7 @@ const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
 /* hanya satu hal yang berubah tiap frame: --kb (dan --ko). Cek "dekat dasar" dihitung sekali di awal gerak, bukan tiap frame */
 /* PERBAIKAN HENTAKAN: tinggi #ms berubah tiap frame saat keyboard bergerak (margin-bottom = --kb). Dulu ruang kosong bawah (--pb) baru dihitung ulang SESUDAH ukuran berubah, jadi gulir sempat terjepit lalu dikoreksi = isi chat turun lalu menghentak naik, dan ikon jawaban lama sekilas muncul di atas. Sekarang --pb dihitung dari tinggi #ms yang AKAN terjadi dan ditulis bersamaan dengan --kb dalam satu langkah (sebelum browser menghitung layout), sehingga posisi gulir tidak pernah terjepit. */
-const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(F.getPropertyValue('--kb'))||0,sy=ms.scrollTop,nh=ms.clientHeight+(wl?0:pk-k);if(window.sbPad)window.sbPad(nh);const kv=k.toFixed(1)+'px',ko=K?Math.min(1,k/K).toFixed(3):'0';F.setProperty('--kb',kv);F.setProperty('--ko',ko);ms.style.setProperty('--kbm',kv);/* hemat: selama animasi hanya footer & #ms yang dihitung ulang; #mn disamakan di frame terakhir */if(wl||Math.abs(k-tgt)<.05){set(M,'--kb',kv);set(M,'--ko',ko)}if(Math.abs(k-tgt)<.05||document.getElementById('sc')){set(R,'--sck',k.toFixed(1)+'px');set(R,'--sco',K?Math.min(1,k/K).toFixed(3):'0')}if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
+const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,nh=ms.clientHeight+(wl?0:pk-k);if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');set(R,'--sck',k.toFixed(1)+'px');set(R,'--sco',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
 /* jarak panel Super Computer ke keyboard diukur dari posisi kolom ketik yang sebenarnya (selalu serapat mungkin, tidak menutupi kolom ketik walau kolomnya jadi beberapa baris) */
 const scg=()=>{const so=parseFloat(R.getPropertyValue('--sco'))||0;if(so<.99)return;const g=Math.round(window.innerHeight-(parseFloat(R.getPropertyValue('--sck'))||0)-card.getBoundingClientRect().top)+2;if(g>30&&g<260)set(R,'--scg',g+'px')};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(tgt>0&&Math.abs(cur-tgt)<.5)scg()}).observe(card);
