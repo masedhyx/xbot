@@ -27797,13 +27797,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* pil ikut posisi layar yang terlihat (sama seperti header), jadi tidak terdorong ke atas saat iOS menggeser halaman */
 #xdi,#xst,#xmu.min{translate:0 var(--vt,0px)!important}
 #mn>header,#mn>header *,#xdi,#xdi *,#xst,#xst *,#xmu.min{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none}
+/* gulir panel yang sudah mentok tidak diteruskan ke layar di belakangnya */
+#ms,#rl,#sm,#bl{overscroll-behavior-y:contain}
 </style>
 <script id="xkunci-js">
 (()=>{try{
 if(window.__xKunci)return;window.__xKunci=1;
 const v=window.visualViewport,TETAP='#mn>header,#xdi,#xst,#xmu.min';
 let atas=false,x=0,y=0;
-const mengetik=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))||!!(v&&v.offsetTop>1)};
 const diHeader=(t,cy)=>{if(!t||!t.closest)return false;if(t.closest(TETAP))return true;
  const h=document.querySelector('#mn>header');return !!(h&&t.closest('#mn')&&cy<h.getBoundingClientRect().bottom)};
 /* apakah ada kotak di bawah jari yang memang bisa digulir ke arah geseran */
@@ -27817,10 +27818,11 @@ const bisaGulir=(t,dx,dy)=>{const tegak=Math.abs(dy)>=Math.abs(dx);
 window.addEventListener('touchstart',e=>{const t=e.touches[0];x=t.clientX;y=t.clientY;atas=diHeader(e.target,y)},{capture:true,passive:true});
 window.addEventListener('touchmove',e=>{if(!e.cancelable)return;
  if(atas){e.preventDefault();return}
- if(e.touches.length!==1||!mengetik())return;
+ if(e.touches.length!==1)return;
  const t=e.touches[0],dx=t.clientX-x,dy=t.clientY-y;x=t.clientX;y=t.clientY;
- const el=e.target;if(!el||!el.closest||el.closest('input[type=range],canvas'))return;
- /* keyboard terbuka: geseran yang tidak menggulir apa pun akan menyeret seluruh layar, jadi ditahan */
+ const el=e.target;if(!el||!el.closest||el.closest('input[type=range],canvas,video,audio'))return;
+ if(!dx&&!dy)return;
+ /* keyboard terbuka MAUPUN tertutup: geseran yang tidak menggulir apa pun bisa menyeret seluruh layar, jadi ditahan */
  if(!bisaGulir(el,dx,dy))e.preventDefault()},{capture:true,passive:false});
 /* sesudah keyboard berganti (huruf <-> emoji) dan tenang, kembalikan geseran sisa dari iOS */
 if(v){let w=0;const rapikan=()=>{clearTimeout(w);w=setTimeout(()=>{if(v.offsetTop>1&&v.scale<1.01)window.scrollTo(0,0)},900)};
