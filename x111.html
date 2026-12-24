@@ -1246,7 +1246,7 @@ const DUR=470,LEAD=60,C={};
 const BZ=(()=>{const x1=.3234,y1=.872,x2=.3683,y2=.9696,P=(a,b,c,t)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t*c;return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const d=P(x1,x2,1,t)-x,dv=3*(1-t)*(1-t)*x1+6*(1-t)*t*(x2-x1)+3*t*t*(1-x2);if(Math.abs(d)<1e-5||!dv)break;t-=d/dv}return P(y1,y2,1,t)}})();
 let sdTap=0,ns=0;let cur=0,tgt=0,from=0,t0=0,raf=0,K=0,open=0,pend=0,pt=0,st=0,sett=0,last=0;
 const land=()=>window.innerWidth>window.innerHeight,ek=()=>'xkb'+(land()?'l':'p');
-const okK=k=>k>150&&k<window.innerHeight*(land()?.8:.44);/* tinggi keyboard masuk akal; angka ngawur diabaikan */
+const okK=k=>k>150&&k<window.innerHeight*(land()?.8:.6);/* tinggi keyboard masuk akal; angka ngawur diabaikan */
 const getE=()=>{try{const e=+localStorage.getItem(ek())||0;return okK(e)?e:0}catch(e){return 0}};
 const guess=()=>{const e=getE();return e>100?e:Math.round(land()?window.innerHeight*.52:Math.max(screen.width,screen.height)*.386)};
 const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.setProperty(n,val)};
@@ -1261,7 +1261,7 @@ const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
 const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=!ms.querySelector('#wl')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
-const store=k=>{if(Math.abs(k-getE())>2){try{localStorage.setItem(ek(),String(Math.round(k)))}catch(e){}}};
+const store=k=>{if(k<window.innerHeight*(land()?.8:.44)&&Math.abs(k-getE())>2){try{localStorage.setItem(ek(),String(Math.round(k)))}catch(e){}}};
 const foc=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
 /* baca ukuran keyboard SETELAH iOS tenang (angka sementara saat animasi iOS diabaikan), lalu koreksi halus kalau beda */
 const settle=()=>{const k=__FH()-v.height;
@@ -2219,7 +2219,7 @@ const S=rs.style,DUR=470,LEAD=60;
 const BZ=(()=>{const x1=.3234,y1=.872,x2=.3683,y2=.9696,P=(a,b,c,t)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t*c;return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const d=P(x1,x2,1,t)-x,dv=3*(1-t)*(1-t)*x1+6*(1-t)*t*(x2-x1)+3*t*t*(1-x2);if(Math.abs(d)<1e-5||!dv)break;t-=d/dv}return P(y1,y2,1,t)}})();
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 const land=()=>window.innerWidth>window.innerHeight,ek=()=>'xkb'+(land()?'l':'p');
-const okK=k=>k>150&&k<window.innerHeight*(land()?.8:.44);
+const okK=k=>k>150&&k<window.innerHeight*(land()?.8:.6);
 const getE=()=>{try{const e=+localStorage.getItem(ek())||0;return okK(e)?e:0}catch(e){return 0}};
 const guess=()=>{const e=getE();return e>100?e:Math.round(land()?window.innerHeight*.52:Math.max(screen.width,screen.height)*.386)};
 let cur=0,tgt=0,from=0,t0=0,raf=0,K=0,st=0,pt=0,ho=0,sett=0,last=0,pu=0,pr=0;
@@ -27792,4 +27792,40 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 }catch(e){console.warn('Bersih otomatis tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR TAMBAHAN BERSIH OTOMATIS ===== -->
+<!-- ===== KUNCI HEADER & PIL: tidak bisa digeser jari maupun terdorong keyboard. Hapus blok ini untuk membatalkan ===== -->
+<style id="xkunci-css">
+/* pil ikut posisi layar yang terlihat (sama seperti header), jadi tidak terdorong ke atas saat iOS menggeser halaman */
+#xdi,#xst,#xmu.min{translate:0 var(--vt,0px)!important}
+#mn>header,#mn>header *,#xdi,#xdi *,#xst,#xst *,#xmu.min{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none}
+</style>
+<script id="xkunci-js">
+(()=>{try{
+if(window.__xKunci)return;window.__xKunci=1;
+const v=window.visualViewport,TETAP='#mn>header,#xdi,#xst,#xmu.min';
+let atas=false,x=0,y=0;
+const mengetik=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))||!!(v&&v.offsetTop>1)};
+const diHeader=(t,cy)=>{if(!t||!t.closest)return false;if(t.closest(TETAP))return true;
+ const h=document.querySelector('#mn>header');return !!(h&&t.closest('#mn')&&cy<h.getBoundingClientRect().bottom)};
+/* apakah ada kotak di bawah jari yang memang bisa digulir ke arah geseran */
+const bisaGulir=(t,dx,dy)=>{const tegak=Math.abs(dy)>=Math.abs(dx);
+ for(let e=t;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){const c=getComputedStyle(e);
+  if(tegak){if((/(auto|scroll)/.test(c.overflowY)||e.tagName==='TEXTAREA')&&e.scrollHeight>e.clientHeight+1){
+    if(dy>0?e.scrollTop>0:e.scrollTop+e.clientHeight<e.scrollHeight-1)return true}}
+  else if(/(auto|scroll)/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+1){
+    if(dx>0?e.scrollLeft>0:e.scrollLeft+e.clientWidth<e.scrollWidth-1)return true}}
+ return false};
+window.addEventListener('touchstart',e=>{const t=e.touches[0];x=t.clientX;y=t.clientY;atas=diHeader(e.target,y)},{capture:true,passive:true});
+window.addEventListener('touchmove',e=>{if(!e.cancelable)return;
+ if(atas){e.preventDefault();return}
+ if(e.touches.length!==1||!mengetik())return;
+ const t=e.touches[0],dx=t.clientX-x,dy=t.clientY-y;x=t.clientX;y=t.clientY;
+ const el=e.target;if(!el||!el.closest||el.closest('input[type=range],canvas'))return;
+ /* keyboard terbuka: geseran yang tidak menggulir apa pun akan menyeret seluruh layar, jadi ditahan */
+ if(!bisaGulir(el,dx,dy))e.preventDefault()},{capture:true,passive:false});
+/* sesudah keyboard berganti (huruf <-> emoji) dan tenang, kembalikan geseran sisa dari iOS */
+if(v){let w=0;const rapikan=()=>{clearTimeout(w);w=setTimeout(()=>{if(v.offsetTop>1&&v.scale<1.01)window.scrollTo(0,0)},900)};
+ v.addEventListener('resize',rapikan);v.addEventListener('scroll',rapikan)}
+}catch(e){console.warn('Kunci header/pil tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR KUNCI HEADER & PIL ===== -->
 </body></html>
