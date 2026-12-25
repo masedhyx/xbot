@@ -27857,4 +27857,13 @@ document.addEventListener('dragstart',e=>{const t=e.target&&(e.target.closest?e.
 }catch(e){console.warn('Kunci header/pil tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR KUNCI HEADER & PIL ===== -->
+<style>html.xoff{--vtk:0px!important}</style>
+<script id="xdiag">
+(()=>{const v=window.visualViewport;if(!v)return;const R=document.documentElement,h=document.createElement('div');R.appendChild(h);const sh=h.attachShadow({mode:'open'});
+sh.innerHTML='<div style="position:fixed;left:0;top:150px;width:60px;height:4px;background:#f00;z-index:2147483647;pointer-events:none"></div><div style="position:fixed;left:8px;top:160px;z-index:2147483647;font:600 12px/1.5 monospace;color:#0f0;background:#000c;padding:6px;white-space:pre;pointer-events:none"></div><button style="position:fixed;right:8px;top:160px;z-index:2147483647;font:700 14px sans-serif;padding:10px 14px;border-radius:10px;border:0;background:#fc0;color:#000">IKUT: ON</button>';
+const t=sh.children[1],b=sh.children[2];const tukar=e=>{e.preventDefault();b.textContent=R.classList.toggle('xoff')?'IKUT: OFF':'IKUT: ON'};
+b.addEventListener('touchstart',tukar,{passive:false});b.addEventListener('mousedown',tukar);
+let a=0,p=0,last='-';const L=n=>{const o=v.offsetTop;if(Math.abs(o)>.5){if(!a){a=n;p=0}if(Math.abs(o)>Math.abs(p))p=o}else if(a){last=p.toFixed(0)+'px '+(n-a).toFixed(0)+'ms';a=0}
+t.textContent='DIAGNOSA\noffsetTop '+o.toFixed(1)+'\ntinggi    '+v.height.toFixed(0)+'\nscrollY   '+scrollY.toFixed(0)+'\ndipakai   '+getComputedStyle(R).getPropertyValue('--vtk')+'\nlompat    '+last;requestAnimationFrame(L)};requestAnimationFrame(L)})();
+</script>
 </body></html>
