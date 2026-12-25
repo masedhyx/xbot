@@ -27806,8 +27806,21 @@ body.o #mn>header>*{pointer-events:auto}
 body.o #mn>header #mb{transform:none}
 #mb{transition:none}
 #nw:active{transform:none}
+/* ANTI GETAR EMOJI: semua lapisan memakai --vtk (angka geser iOS yang sudah disaring), bukan --vt mentah */
+#mn,#rs,#xdi,#xst,#xmu.min{translate:0 var(--vtk,0px)!important}
+#pn,#sm,#fv{top:var(--vtk,0px)!important}
 </style>
 <script id="xkunci-js">
+/* iOS saat emoji dimasukkan kadang melapor offsetTop besar hanya +-33 ms. Angka baru dipakai kalau masih bertahan setelah jeda. */
+(()=>{const v=window.visualViewport;if(!v)return;const R=document.documentElement.style;let tm=0,cur=0,h=v.height,ubah=0,raf=0;
+const tulis=()=>{const y=Math.round(v.offsetTop*10)/10;if(y!==cur){cur=y;R.setProperty('--vtk',y+'px')}};
+/* tinggi keyboard berubah, atau geseran bertahan lebih dari 90 ms: ikuti tiap frame. Lebih singkat dari itu = kedipan emoji, diabaikan */
+const ikut=()=>{tulis();raf=performance.now()-ubah<500?requestAnimationFrame(ikut):0};
+const mulai=()=>{tm=0;ubah=performance.now();if(!raf)ikut()};
+const jadwal=()=>{if(Math.abs(v.height-h)>1){h=v.height;clearTimeout(tm);mulai();return}
+ if(performance.now()-ubah<500){ubah=performance.now();tulis();if(!raf)ikut();return}
+ if(Math.abs(v.offsetTop-cur)<.5){clearTimeout(tm);tm=0}else if(!tm)tm=setTimeout(()=>{tm=0;if(Math.abs(v.offsetTop-cur)>=.5)mulai()},90)};
+v.addEventListener('resize',jadwal);v.addEventListener('scroll',jadwal);window.addEventListener('orientationchange',jadwal);tulis()})();
 (()=>{try{
 if(window.__xKunci)return;window.__xKunci=1;
 const v=window.visualViewport,TETAP='#mn>header,#xdi,#xst,#xmu.min,#rs .rh';
