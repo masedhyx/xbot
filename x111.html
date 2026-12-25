@@ -27857,4 +27857,91 @@ document.addEventListener('dragstart',e=>{const t=e.target&&(e.target.closest?e.
 }catch(e){console.warn('Kunci header/pil tidak aktif:',e)}})();
 </script>
 <!-- ===== AKHIR KUNCI HEADER & PIL ===== -->
+<!-- ===== CHAT PANJANG RINGAN: pesan lama di luar layar tidak dihitung ulang. Tidak mengubah kode lama. Hapus blok ini sampai AKHIR untuk membatalkan. ===== -->
+<style id="xpanjang-css">
+/* ruang kiri di dalam kotak pesan bot agar titik birunya tidak terpotong (posisi tampilan tetap) */
+#ms>.um.xpas,#ms>.bm.xpas{display:flow-root}
+#ms>.bm.xpas{margin-left:-14px;padding-left:14px}
+#ms>.um.xlama,#ms>.bm.xlama{content-visibility:auto}
+</style>
+<script id="xpanjang">
+(()=>{try{
+const ms=document.getElementById('ms');
+if(!ms||!window.CSS||!CSS.supports('content-visibility','auto'))return;
+const SISA=8; /* pesan terbaru yang selalu dihitung penuh */
+let t=0;
+/* tepi isi pesan, untuk menjaga jarak antar pesan tetap sama persis */
+const tepi=(e,akhir)=>{const c=e.classList.contains('bm')&&(akhir?e.lastElementChild:e.firstElementChild);return (c&&c.getClientRects().length?c:e).getBoundingClientRect()[akhir?'bottom':'top']};
+const rapikan=()=>{t=0;
+  const semua=ms.querySelectorAll(':scope>.um,:scope>.bm'),baru=[];
+  for(let i=0;i<semua.length-SISA;i++){const e=semua[i];if(!e.classList.contains('xlama')&&e.offsetHeight)baru.push(e)}
+  if(!baru.length)return;
+  const set=new Set(baru),tampak=[...ms.children].filter(e=>e.getClientRects().length),pasang=[];
+  for(let i=1;i<tampak.length;i++){const a=tampak[i-1],b=tampak[i];if(set.has(a)||set.has(b))pasang.push([a,b])}
+  /* ukur semua dulu, baru tulis, supaya browser cukup menghitung sedikit */
+  const lama=pasang.map(([a,b])=>tepi(b)-tepi(a,1));
+  for(const e of baru)e.classList.add('xpas');
+  for(const[a,b]of pasang)if(set.has(b))a.style.marginBottom='';
+  const kini=pasang.map(([a,b])=>[tepi(b)-tepi(a,1),parseFloat(getComputedStyle(set.has(b)?b:a)[set.has(b)?'marginTop':'marginBottom'])||0]);
+  const ukur=baru.map(e=>{const s=getComputedStyle(e);return[e,e.getBoundingClientRect().width-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),e.getBoundingClientRect().height-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth)]});
+  pasang.forEach(([a,b],i)=>{const[jarak,m]=kini[i],beda=jarak-lama[i];if(Math.abs(beda)<.1)return;
+    if(set.has(b))b.style.marginTop=(m-beda)+'px';else a.style.marginBottom=(m-beda)+'px'});
+  for(const[e,w,h]of ukur){e.style.containIntrinsicSize='auto '+w+'px auto '+h+'px';e.classList.add('xlama')}
+};
+const jadwal=()=>{clearTimeout(t);t=setTimeout(rapikan,1200)};
+new MutationObserver(jadwal).observe(ms,{childList:true});
+jadwal();
+}catch(e){console.warn('Chat panjang ringan tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR CHAT PANJANG RINGAN ===== -->
+<!-- ===== KUNCI GESER & ZOOM + HAPUS SEMUA MEMORI: tidak mengubah kode lama. Hapus blok ini sampai AKHIR untuk membatalkan. ===== -->
+<style id="xkunci-css">
+html,body{overflow-x:hidden!important;overscroll-behavior-x:none!important}
+#sm,#ms,#rl,#bl{overflow-x:hidden!important;overscroll-behavior-x:none!important;touch-action:pan-y!important}
+#xhapus-semua{display:block;width:100%;margin:6px 0 10px;padding:12px;border-radius:12px;border:1px solid #5c2529;background:#2a1315;color:#ff6b6b;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+</style>
+<script id="xkunci">
+(()=>{try{
+/* 1) kunci geser kiri-kanan. Kotak kode, tabel, slider, dan area seret tetap bisa digeser */
+const UTAMA=/^(sm|ms|mn|rs|rl|bl)$/;
+const bolehSamping=el=>{
+  for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+    if(el.matches('input,textarea,select,canvas,iframe,[contenteditable="true"]'))return true;
+    const s=getComputedStyle(el);
+    if(s.touchAction==='none')return true;
+    if(!UTAMA.test(el.id)&&/auto|scroll/.test(s.overflowX)&&el.scrollWidth>el.clientWidth+1)return true;
+  }
+  return false};
+let x0=0,y0=0,tahu=false,tahan=false;
+document.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;tahu=tahan=false},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!tahu){const p=e.touches[0],dx=Math.abs(p.clientX-x0),dy=Math.abs(p.clientY-y0);if(!dx&&!dy)return;
+    tahu=true;tahan=dx>dy&&e.target instanceof Element&&!bolehSamping(e.target)}
+  if(tahan&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+/* 2) kunci zoom: iPhone memperbesar sendiri saat mengetuk kolom berhuruf di bawah 16px */
+const besarkan=e=>{const t=e.target;
+  if(t instanceof Element&&t.matches('input,textarea,select')&&!/^(checkbox|radio|range|file|color|button|submit)$/.test(t.type)&&parseFloat(getComputedStyle(t).fontSize)<16)
+    t.style.setProperty('font-size','16px','important')};
+document.addEventListener('touchstart',besarkan,{capture:true,passive:true});
+document.addEventListener('focusin',besarkan,true);
+}catch(e){console.warn('Kunci geser/zoom tidak aktif:',e)}})();
+(()=>{try{
+/* 3) tombol hapus semua memori: menekan tombol ✕ bawaan satu per satu, jadi cara simpannya sama */
+const sm=document.getElementById('sm');if(!sm)return;
+const pasang=()=>{
+  const list=sm.querySelector('#xmem-list'),add=list&&list.querySelector('.xm-add');
+  if(!add||list.querySelector('#xhapus-semua')||!list.querySelector('.del'))return;
+  const b=document.createElement('button');b.type='button';b.id='xhapus-semua';
+  b.textContent='Hapus semua memori ('+list.querySelectorAll('.del').length+')';
+  b.onclick=()=>{
+    const n=list.querySelectorAll('.del').length;
+    if(!confirm('Hapus semua '+n+' memori? Tidak bisa dikembalikan.'))return;
+    for(let i=0,x;i<2000&&(x=list.querySelector('.del'));i++)x.click();
+  };
+  list.insertBefore(b,add)};
+new MutationObserver(pasang).observe(sm,{childList:true,subtree:true});
+pasang();
+}catch(e){console.warn('Tombol hapus memori tidak aktif:',e)}})();
+</script>
+<!-- ===== AKHIR KUNCI GESER & ZOOM + HAPUS SEMUA MEMORI ===== -->
 </body></html>
