@@ -615,6 +615,83 @@ new MutationObserver(function(){document.querySelectorAll(".doc-menu").forEach(p
 window.__xOffice={parse:parse,num:num,make:MAKE};
 })();
 </script>
+
+<!-- [#107] Kunci geser samping & zoom. Hapus blok ini untuk membatalkan. -->
+<style id="x-kunci">
+html,body{overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y}
+#chat{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y}
+#chat .md,#chat .md :not(pre):not(pre *):not(table):not(table *){min-width:0;overflow-wrap:anywhere}
+#chat pre,#chat pre *,#chat table,#chat table *{touch-action:pan-x pan-y}
+#chat pre{overscroll-behavior-x:contain}
+</style>
+<script>(function(){"use strict";var stop=function(e){if(e.cancelable)e.preventDefault()};
+["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,stop,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches.length>1)stop(e)},{passive:false});
+var c=document.getElementById("chat");if(c)c.addEventListener("scroll",function(){if(c.scrollLeft)c.scrollLeft=0},{passive:true});})();</script>
+
+<!-- [#108] Kotak kode: tombol perbesar & Perluas. Hapus blok ini untuk membatalkan. -->
+<style id="x-kotak">
+#chat .cb{max-width:100%;min-width:0}
+#chat .cb pre,#chat .cb pre *{white-space:pre!important;overflow-wrap:normal!important;word-break:normal!important}
+#chat .cb pre{overflow-x:auto!important;max-width:100%}
+#chat .cb.x-long:not(.x-open) pre{max-height:340px!important;overflow-y:hidden!important}
+.x-exp{background:none;border:0;color:inherit;width:36px;height:30px;padding:6px;vertical-align:middle}
+.x-exp svg{width:18px;height:18px}
+.x-more{display:block;width:100%;padding:12px;background:none;border:0;border-top:1px solid #8884;color:#4a9dff;font:inherit}
+#x-view{position:fixed;inset:0;z-index:2147483000;background:#0d0d0f;color:#eee;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#x-view header{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #8884}
+#x-view header b{flex:1;text-transform:uppercase;font-size:14px}
+#x-view header button{background:#222;color:#eee;border:0;border-radius:18px;padding:9px 16px;font:inherit}
+#x-view .x-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px}
+#x-view .x-b,#x-view .x-b *{touch-action:pan-x pan-y}
+#x-view pre{margin:0;white-space:pre;font:13px/1.55 ui-monospace,Menlo,monospace}
+#x-view .tk-t,#x-view .tk-k{color:#5ab0ff}#x-view .tk-s{color:#8fd86a}#x-view .tk-a{color:#9cdcfe}#x-view i{font-style:normal}
+</style>
+<script>(function(){"use strict";var chat=document.getElementById("chat");if(!chat)return;var buka=new Set(),antre=0;
+var IKON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+function el(t,c,x){var e=document.createElement(t);e.className=c;if(x)e.textContent=x;if(t==="button")e.type="button";return e}
+function kunci(cb){return(cb.querySelector("pre").getAttribute("data-raw")||"").slice(0,120)}
+function rapikan(){antre=0;chat.querySelectorAll(".cb").forEach(function(cb){var pre=cb.querySelector("pre"),a=cb.querySelector(".cb-a");if(!pre||!a)return;
+if(!a.querySelector(".x-exp")){var b=el("button","x-exp");b.innerHTML=IKON;b.setAttribute("aria-label","Perbesar kode");a.appendChild(b)}
+if(pre.scrollHeight>360&&!cb.querySelector(".x-more")){var k=buka.has(kunci(cb));cb.classList.add("x-long");cb.classList.toggle("x-open",k);cb.appendChild(el("button","x-more",k?"Ciutkan":"Perluas"))}})}
+function penuh(cb){var v=el("div",""),h=el("header",""),body=el("div","x-b"),salin=el("button","","Salin"),tutup=el("button","","Tutup"),pre=el("pre","");v.id="x-view";
+h.appendChild(el("b","",cb.querySelector(".cb-h span").textContent));h.appendChild(salin);h.appendChild(tutup);pre.innerHTML=cb.querySelector("pre").innerHTML;body.appendChild(pre);v.appendChild(h);v.appendChild(body);document.body.appendChild(v);
+tutup.onclick=function(){v.remove()};salin.onclick=function(){var c=cb.querySelector(".cp");if(c)c.click();salin.textContent="Tersalin"}}
+chat.addEventListener("click",function(e){var t=e.target.closest(".x-exp,.x-more");if(!t)return;e.stopPropagation();var cb=t.closest(".cb");
+if(t.classList.contains("x-exp"))return penuh(cb);var o=cb.classList.toggle("x-open");buka[o?"add":"delete"](kunci(cb));t.textContent=o?"Ciutkan":"Perluas"});
+new MutationObserver(function(){if(!antre)antre=requestAnimationFrame(rapikan)}).observe(chat,{childList:true,subtree:true});rapikan()})();</script>
+
+<!-- [#109] Kartu perluas untuk tabel & rumus lebar/panjang. Butuh [#108]. Hapus blok ini untuk membatalkan. -->
+<style id="x-kartu">
+#chat .md .tw{max-width:100%;overflow-x:auto}
+#chat .md table,#chat .md table *{overflow-wrap:normal!important;word-break:normal!important}
+#chat .md .tw table,#x-view .tw table{width:max-content;min-width:100%}
+#chat .md td,#chat .md th,#x-view td,#x-view th{max-width:240px}
+.x-card{border:1px solid #8884;border-radius:16px;overflow:hidden;margin:10px 0;max-width:100%}
+.x-card>header{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 4px 14px;border-bottom:1px solid #8884;font-size:13px}
+.x-card>.x-isi{overflow:auto;overscroll-behavior-x:contain}
+.x-card>.x-isi>*{margin:0!important;border:0!important;border-radius:0!important}
+.x-card>.x-isi,.x-card>.x-isi *{touch-action:pan-x pan-y!important}
+.x-card.x-long:not(.x-open)>.x-isi{max-height:340px;overflow-y:hidden}
+.x-tbtn{background:none;border:0;color:inherit;width:36px;height:30px;padding:6px}
+.x-tbtn svg{width:18px;height:18px}
+.x-tmore{display:block;width:100%;padding:12px;background:none;border:0;border-top:1px solid #8884;color:#4a9dff;font:inherit}
+#x-view td,#x-view th{border:1px solid #8886;padding:8px 10px;text-align:left;vertical-align:top}
+#x-view table{border-collapse:collapse}
+</style>
+<script>(function(){"use strict";var chat=document.getElementById("chat");if(!chat)return;var antre=0;
+var IKON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+function el(t,c,x){var e=document.createElement(t);e.className=c;if(x)e.textContent=x;if(t==="button")e.type="button";return e}
+function penuh(judul,isi){var v=el("div",""),h=el("header",""),b=el("div","x-b md"),salin=el("button","","Salin"),tutup=el("button","","Tutup");v.id="x-view";
+h.appendChild(el("b","",judul));h.appendChild(salin);h.appendChild(tutup);b.appendChild(isi.cloneNode(true));v.appendChild(h);v.appendChild(b);document.body.appendChild(v);
+tutup.onclick=function(){v.remove()};salin.onclick=function(){navigator.clipboard.writeText(isi.innerText).then(function(){salin.textContent="Tersalin"},function(){salin.textContent="Gagal"})}}
+function bungkus(e){if(e.closest(".x-card,.cb")||!e.clientWidth)return;var tinggi=e.scrollHeight>360;if(!tinggi&&e.scrollWidth<=e.clientWidth+2)return;
+var judul=e.querySelector("table")?"Tabel":"Tampilan",card=el("div","x-card"+(tinggi?" x-long":"")),h=el("header",""),isi=el("div","x-isi"),b=el("button","x-tbtn");
+h.appendChild(el("span","",judul));b.innerHTML=IKON;b.setAttribute("aria-label","Perbesar");b.onclick=function(x){x.stopPropagation();penuh(judul,e)};h.appendChild(b);
+e.parentNode.insertBefore(card,e);isi.appendChild(e);card.appendChild(h);card.appendChild(isi);
+if(tinggi){var m=el("button","x-tmore","Perluas");m.onclick=function(x){x.stopPropagation();m.textContent=card.classList.toggle("x-open")?"Ciutkan":"Perluas"};card.appendChild(m)}}
+function rapikan(){antre=0;chat.querySelectorAll(".md .tw,.md .mb,.md>:not(p,ul,ol,.cb,.x-card,h1,h2,h3,h4,h5,h6)").forEach(bungkus)}
+new MutationObserver(function(){if(!antre)antre=requestAnimationFrame(rapikan)}).observe(chat,{childList:true,subtree:true});rapikan()})();</script>
 </body>
 </html>
 
