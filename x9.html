@@ -9450,3 +9450,165 @@ pasang();addEventListener('load',pasang);})();
  };
 })();
 </script>
+
+<!-- ### [#109] INTI CHAT & PENGATURAN :: Batas waktu jawab & batas riwayat ### -->
+<script>
+/* Hapus blok script ini untuk membatalkan.
+   Matikan batas waktu   : localStorage xbot_batas = 0
+   Matikan batas riwayat : localStorage xbot_potong = 0 */
+(function(){
+ 'use strict';
+ var TUNGGU=30000, TUNGGU_BESAR=90000, JEDA=60000, MAKS=20, MAKS_ALAT=40;
+ var f=window.fetch;
+ function nyala(k){try{return localStorage.getItem(k)!=='0'}catch(e){return true}}
+ window.fetch=function(i,init){
+  var u=typeof i==='string'?i:(i&&i.url)||'', b=null;
+  if(/\/chat\/completions/.test(u)&&init&&typeof init.body==='string'){try{b=JSON.parse(init.body)}catch(e){}}
+  if(!b||!b.stream)return f.apply(this,arguments);
+
+  /* khusus laptop: tanpa batas apa pun, persis seperti semula.
+     Tandanya sama dengan yang dipakai bot: 4 pesan pengguna terakhir menyebut laptop */
+  if((b.messages||[]).filter(function(x){return x.role==='user'}).slice(-4).some(function(x){return /laptop/i.test(JSON.stringify(x.content))}))return f.apply(this,arguments);
+
+  /* 1) kirim hanya pesan-pesan terakhir (khusus obrolan utama Xbot) */
+  var m=b.messages;
+  if(nyala('xbot_potong')&&m&&m[0]&&m[0].role==='system'&&String(m[0].content).indexOf('namamu Xbot')>-1){
+   var isi=m.slice(1);
+   /* sedang menjalankan alat (laptop/terminal): beri ruang lebih agar perintah awal tidak hilang */
+   var alat=isi.slice(-4).some(function(x){return /<tool>|```term/.test(String(x.content))});
+   var maks=alat?MAKS_ALAT:MAKS;
+   if(isi.length>maks){
+    isi=isi.slice(-maks);
+    while(isi.length>1&&isi[0].role!=='user')isi.shift();
+    b.messages=[m[0]].concat(isi);
+    init=Object.assign({},init,{body:JSON.stringify(b)});
+   }
+  }
+  if(!nyala('xbot_batas'))return f.call(this,i,init);
+
+  /* 2) server diam: batalkan supaya bot pindah ke model berikutnya */
+  var ctl=new AbortController(), luar=init.signal, jam=0;
+  if(luar){if(luar.aborted)ctl.abort();else luar.addEventListener('abort',function(){clearTimeout(jam);ctl.abort()})}
+  var batas=init.body.length>300000?TUNGGU_BESAR:TUNGGU;
+  var diam=new Error('tidak ada respons dari server');
+  jam=setTimeout(function(){ctl.abort(diam)},batas);
+  return f.call(this,i,Object.assign({},init,{signal:ctl.signal})).then(function(r){
+   clearTimeout(jam);
+   if(!r.ok||!r.body)return r;
+   var rd=r.body.getReader(), dec=new TextDecoder(), gagal;
+   var putus=new Promise(function(_,no){gagal=no});
+   putus.catch(function(){});
+   function pasang(ms){clearTimeout(jam);jam=setTimeout(function(){gagal(diam);ctl.abort(diam)},ms)}
+   pasang(batas);
+   if(luar)luar.addEventListener('abort',function(){clearTimeout(jam)});
+   var s=new ReadableStream({
+    pull:function(c){
+     return Promise.race([rd.read(),putus]).then(function(x){
+      if(x.done){clearTimeout(jam);c.close();return}
+      /* hanya data asli yang memperpanjang waktu, bukan sinyal "masih hidup" */
+      if(/(^|\n)data:/.test(dec.decode(x.value,{stream:true})))pasang(JEDA);
+      c.enqueue(x.value);
+     }).catch(function(e){clearTimeout(jam);rd.cancel().catch(function(){});c.error(e)});
+    },
+    cancel:function(x){clearTimeout(jam);return rd.cancel(x)}
+   });
+   return new Response(s,{status:r.status,statusText:r.statusText,headers:r.headers});
+  },function(e){clearTimeout(jam);throw e});
+ };
+})();
+</script>
+
+<!-- ### [#110] TAMPILAN CHAT :: Buang simbol rusak dari jawaban AI ### -->
+<script>
+/* Hapus blok script ini untuk membatalkan. Simbol dibuang saat jawaban diterima,
+   jadi tidak ikut tampil, tersimpan, tersalin, atau dibacakan. */
+(function(){
+ 'use strict';
+ /* daftar simbol sama dengan [#102] */
+ var RUSAK=/[\u4DC0-\u4DFF\uE000-\uF8FF\uFFFC\uFFFD]|\uD834[\uDF00-\uDF5F]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/g;
+ function baris(l){
+  if(l.indexOf('data:')!==0)return l;
+  try{
+   var o=JSON.parse(l.slice(5)), d=o.choices[0].delta, ubah=false;
+   ['content','reasoning','reasoning_content'].forEach(function(k){
+    if(typeof d[k]!=='string')return;
+    var w=d[k].replace(RUSAK,'');if(w!==d[k]){d[k]=w;ubah=true}
+   });
+   return ubah?'data: '+JSON.stringify(o):l;
+  }catch(e){return l}
+ }
+ var f=window.fetch;
+ window.fetch=function(i,init){
+  var u=typeof i==='string'?i:(i&&i.url)||'', alir=false;
+  if(/\/chat\/completions/.test(u)&&init&&typeof init.body==='string')alir=/"stream":\s*true/.test(init.body);
+  var p=f.apply(this,arguments);
+  if(!alir)return p;
+  return p.then(function(r){
+   if(!r.ok||!r.body||!window.TransformStream)return r;
+   var dec=new TextDecoder(), enc=new TextEncoder(), sisa='';
+   var t=new TransformStream({
+    transform:function(v,c){
+     var x=(sisa+dec.decode(v,{stream:true})).split('\n');sisa=x.pop();
+     if(x.length)c.enqueue(enc.encode(x.map(baris).join('\n')+'\n'));
+    },
+    flush:function(c){sisa+=dec.decode();if(sisa)c.enqueue(enc.encode(baris(sisa)))}
+   });
+   return new Response(r.body.pipeThrough(t),{status:r.status,statusText:r.statusText,headers:r.headers});
+  });
+ };
+})();
+</script>
+
+<!-- ### [#111] FONDASI & AWAL MUAT :: Cache offline (file x9.js) ### -->
+<script>
+/* Hapus blok ini untuk membatalkan. Sebelum menghapus, atau untuk mematikan:
+   localStorage xbot_offline = 0 lalu muat ulang (simpanan ikut dibuang). */
+(function(){
+ 'use strict';
+ if(!('serviceWorker' in navigator)||!window.isSecureContext||location.protocol==='file:')return;
+ var MATIKAN=false; /* ubah jadi true untuk mematikan cache offline di semua pengguna */
+ var mati=MATIKAN;try{if(localStorage.getItem('xbot_offline')==='0')mati=true}catch(e){}
+ addEventListener('load',function(){
+  if(!mati){navigator.serviceWorker.register('x9.js').catch(function(e){globalThis.__err?.(e,'offline')});return}
+  navigator.serviceWorker.getRegistrations().then(function(a){a.forEach(function(r){var w=r.active||r.waiting||r.installing;if(w&&/\/x9\.js$/.test(w.scriptURL))r.unregister()})});
+  if(window.caches)caches.delete('xbot-halaman');
+ });
+})();
+</script>
+
+<!-- ### [#112] TAMPILAN CHAT :: Nada "ting-ting" saat balasan selesai ### -->
+<script>
+/* Hapus blok ini untuk membatalkan. Matikan: localStorage xbot_nada = 0 */
+(function(){
+ 'use strict';
+ var AC=window.AudioContext||window.webkitAudioContext, app=document.getElementById('app'), chat=document.getElementById('chat');
+ if(!AC||!app||!chat)return;
+ var ctx=null, batal=false, sibuk=app.classList.contains('busy');
+ function nyala(){try{return localStorage.getItem('xbot_nada')!=='0'}catch(e){return true}}
+ /* dua nada: 880 Hz lalu 1320 Hz, ditiru dari rekaman */
+ function bunyi(c){
+  [[880,0],[1320,0.125]].forEach(function(n){
+   var o=c.createOscillator(), g=c.createGain(), t=c.currentTime+0.02+n[1];
+   o.frequency.value=n[0];
+   g.gain.setValueAtTime(0,t);
+   g.gain.linearRampToValueAtTime(0.32,t+0.012);
+   g.gain.setTargetAtTime(0,t+0.012,0.078);
+   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.45);
+  });
+ }
+ window.xNada=function(c){bunyi(c||ctx||(ctx=new AC()))};
+ /* iPhone hanya mengizinkan suara setelah layar disentuh */
+ function siapkan(){if(!nyala())return;try{if(!ctx)ctx=new AC();if(ctx.state!=='running')ctx.resume()}catch(e){}}
+ ['pointerdown','touchend','keydown'].forEach(function(n){document.addEventListener(n,siapkan,true)});
+ /* dihentikan lewat tombol stop: tidak perlu nada */
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#send')&&app.classList.contains('busy'))batal=true},true);
+ new MutationObserver(function(){
+  var kini=app.classList.contains('busy');if(kini===sibuk)return;sibuk=kini;
+  if(kini){batal=false;return}
+  if(batal||!nyala()||!ctx)return;
+  var a=chat.querySelectorAll('.a');a=a[a.length-1];
+  if(!a||!a.querySelector('.aa')||/Terjadi kesalahan:|Sedang ada gangguan\. Coba lagi/.test(a.textContent))return;
+  try{if(ctx.state!=='running')ctx.resume();bunyi(ctx)}catch(e){globalThis.__err?.(e,'nada')}
+ }).observe(app,{attributes:true,attributeFilter:['class']});
+})();
+</script>
