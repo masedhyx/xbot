@@ -534,6 +534,87 @@ I. FITUR PINTAR & PENALARAN
 <script>(function(){"use strict";var X=window.__xR;if(!X)return;var BLOK=".a .md p,.a .md li,.a .md h1,.a .md h2,.a .md h3,.a .md h4,.a .md td,.a .md blockquote,.a .think-body .inner";function periksa(n){var e=n&&(n.nodeType===1?n:n.parentElement);if(!e)return;var L=e.closest(BLOK);L=L?[L]:[].slice.call(e.querySelectorAll(BLOK));L.forEach(function(b){if(b.querySelector("pre,code,a,li,p"))return;var t=b.textContent,h=X.jawaban(t);if(h!==t)b.textContent=h})}new MutationObserver(function(M){M.forEach(function(m){if(m.type==="childList")m.addedNodes.forEach(periksa);periksa(m.target)})}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});var I=window.__ISLAND;if(I&&typeof I.notify==="function"){var n=I.notify;try{I.notify=function(t){var a=[].slice.call(arguments);if(typeof t==="string")a[0]=X.sistem(t);return n.apply(this,a)}}catch(e){}}})();</script>
 <style>.think-body .inner{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;color:#4dff91;text-shadow:0 0 6px rgba(77,255,145,.28)}.think-body .inner:not(:empty)::before{content:"<think>\a";color:#ff5ea8}::highlight(xh-key){color:#ff5ea8}::highlight(xh-label){color:#38e1ff}::highlight(xh-str){color:#ffe45e}::highlight(xh-num){color:#ff9f43}::highlight(xh-name){color:#7aa2ff}::highlight(xh-fn){color:#c792ff}::highlight(xh-sym){color:#8a93a6}</style>
 <script>(function(){"use strict";var A="\n\nWrite all of your internal reasoning (thinking) in English only. The final answer must still use the language of the user.";var f=window.fetch;window.fetch=function(i,init){try{var u=typeof i==="string"?i:i&&i.url||"";if(/\/chat\/completions/.test(u)&&init&&typeof init.body==="string"){var b=JSON.parse(init.body),m=b.stream&&b.messages&&b.messages[0];if(m&&m.role==="system"&&typeof m.content==="string"){m.content+=A;init=Object.assign({},init,{body:JSON.stringify(b)})}}}catch(e){}return f.call(this,i,init)};var T=[[/Memahami pertanyaan:/g,"Understanding the question:"],[/Merencanakan jawaban yang jelas, ringkas, dan berguna\./g,"Planning a clear, concise and useful answer."],[/Memastikan bahasa dan gaya sesuai konteks percakapan\./g,"Matching the language and tone to the conversation."]];var bisa=window.CSS&&CSS.highlights&&window.Highlight;var H={};if(bisa)["key","label","str","num","name","fn","sym"].forEach(function(k){H[k]=new Highlight;CSS.highlights.set("xh-"+k,H[k])});var KATA=/^(the|a|an|is|are|be|to|of|and|or|if|so|we|i|it|in|on|for|with|not|no|yes|should|need|can|will|let|use|user|this|that|just|must|may)$/i;var TOK=/(<\/?[A-Za-z][^<>\n]{0,40}>)|("[^"\n]{0,160}"|“[^”\n]{0,160}”|`[^`\n]{0,120}`)|(\d+(?:[.,:]\d+)*)|([A-Za-z][A-Za-z'’]*)(?=(\s*:|\()?)|([{}()\[\]<>=+*\/|;:.,!?\-])/g;var milik=new Map;function jenis(m){if(m[1])return"key";if(m[2])return"str";if(m[3])return"num";if(m[6])return"sym";var w=m[4];if(m[5])return m[5]==="("?"fn":"label";if(KATA.test(w))return"key";if(/^[A-Z]/.test(w))return"name";return w.length>=8?"fn":null}function warnai(el){(milik.get(el)||[]).forEach(function(x){H[x[0]].delete(x[1])});milik.delete(el);if(!el.isConnected)return;var w=document.createTreeWalker(el,4),n,N=[],s="";while(n=w.nextNode()){N.push([n,s.length]);s+=n.nodeValue}var L=[],p=0,m;TOK.lastIndex=0;while(m=TOK.exec(s)){var k=jenis(m);if(!k)continue;var a=m.index,z=a+m[0].length;while(p<N.length-1&&N[p+1][1]<=a)p++;var q=p;while(q<N.length-1&&N[q+1][1]<z)q++;var r=document.createRange();r.setStart(N[p][0],a-N[p][1]);r.setEnd(N[q][0],z-N[q][1]);H[k].add(r);L.push([k,r])}milik.set(el,L)}var antre=new Set,jadwal=0;function kerja(){jadwal=0;milik.forEach(function(_,el){if(!el.isConnected)antre.add(el)});antre.forEach(warnai);antre.clear()}function urus(el){var w=document.createTreeWalker(el,4),n;while(n=w.nextNode()){var v=n.nodeValue,b=v;T.forEach(function(t){b=b.replace(t[0],t[1])});if(b!==v)n.nodeValue=b}if(bisa){antre.add(el);if(!jadwal)jadwal=requestAnimationFrame(kerja)}}new MutationObserver(function(M){var S=new Set;M.forEach(function(x){var e=x.target.nodeType===1?x.target:x.target.parentElement;var d=e&&e.closest(".think-body .inner");if(d){S.add(d);return}[].forEach.call(x.addedNodes,function(c){if(c.nodeType===1)[].forEach.call(c.matches(".think-body .inner")?[c]:c.querySelectorAll(".think-body .inner"),function(y){S.add(y)})})});S.forEach(urus)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true})})();</script>
+
+<!-- [#106] Office: tabel, angka, Excel, PowerPoint. Hapus blok ini untuk membatalkan. -->
+<script id="x-office">
+(function(){"use strict";
+var CDN="https://cdnjs.cloudflare.com/ajax/libs/",wait={};
+function lib(k,p){if(window[k])return Promise.resolve(window[k]);return wait[k]||(wait[k]=new Promise(function(ok,no){var s=document.createElement("script");s.src=CDN+p;s.onload=function(){ok(window[k])};s.onerror=function(){delete wait[k];s.remove();no(new Error("butuh internet"))};document.head.appendChild(s)}))}
+function zipLib(){return lib("JSZip","jszip/3.10.1/jszip.min.js")}
+function clean(x){return String(x).replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,!?;:]|$)/g,"$1$2").replace(/`([^`]*)`/g,"$1")}
+function plain(x){return clean(x).replace(/\*\*(.+?)\*\*/g,"$1")}
+function cells(l){return l.trim().replace(/\\\|/g,"\u0001").replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim().replace(/\u0001/g,"|")})}
+var SEP=/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+function parse(md){var L=String(md).replace(/\r/g,"").split("\n"),out=[],code=null,m;
+for(var i=0;i<L.length;i++){var l=L[i];
+if(/^\s*```/.test(l)){if(code){out.push(code);code=null}else code={t:"code",lang:l.trim().slice(3),lines:[]};continue}
+if(code){code.lines.push(l);continue}
+if(l.indexOf("|")>-1&&SEP.test(L[i+1]||"")&&L[i+1].indexOf("|")>-1){var rows=[cells(l)];for(i+=2;i<L.length&&L[i].indexOf("|")>-1;i++)rows.push(cells(L[i]));i--;var n=rows[0].length;out.push({t:"table",rows:rows.map(function(r){while(r.length<n)r.push("");return r.slice(0,n)})});continue}
+if(!l.trim()||/^\s*([-*_])\1{2,}\s*$/.test(l))continue;
+if(m=/^(#{1,6})\s+(.*)$/.exec(l))out.push({t:"h",n:m[1].length,x:m[2]});
+else if(m=/^\s*[-*+]\s+(.*)$/.exec(l))out.push({t:"li",x:m[1]});
+else if(m=/^\s*(\d+)[.)]\s+(.*)$/.exec(l))out.push({t:"ol",no:m[1],x:m[2]});
+else out.push({t:"p",x:l})}
+if(code)out.push(code);return out}
+// Format Indonesia: 1.000 = seribu, 1,5 = satu setengah. Nol di depan tetap teks.
+function num(v){var s=plain(v).trim();if(s.replace(/\D/g,"").length>15)return s;
+if(/^-?(0|[1-9]\d{0,2}(\.\d{3})+|[1-9]\d*)(,\d+)?$/.test(s))return Number(s.replace(/\./g,"").replace(",","."));
+if(/^-?(0|[1-9]\d*)\.\d+$/.test(s))return Number(s);return s}
+function xe(s){return String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+var XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',OD="http://schemas.openxmlformats.org/officeDocument/2006/relationships",PK="http://schemas.openxmlformats.org/package/2006/",CT="application/vnd.openxmlformats-officedocument.";
+function rels(a){return XH+'<Relationships xmlns="'+PK+'relationships">'+a.map(function(r,i){return'<Relationship Id="rId'+(i+1)+'" Type="'+OD+"/"+r[0]+'" Target="'+r[1]+'"/>'}).join("")+"</Relationships>"}
+function types(o){return XH+'<Types xmlns="'+PK+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+o.map(function(x){return'<Override PartName="/'+x[0]+'" ContentType="'+CT+x[1]+'+xml"/>'}).join("")+"</Types>"}
+async function docx(b){var Z=new(await zipLib());
+function run(x,p){return"<w:r>"+(p?"<w:rPr>"+p+"</w:rPr>":"")+'<w:t xml:space="preserve">'+xe(x)+"</w:t></w:r>"}
+function rich(x,p){return clean(x).split("**").map(function(s,i){return s?run(s,(i%2?"<w:b/>":"")+(p||"")):""}).join("")}
+function par(r,p){return"<w:p>"+(p?"<w:pPr>"+p+"</w:pPr>":"")+r+"</w:p>"}
+var body=b.map(function(k){
+if(k.t==="h")return par(rich(k.x,'<w:b/><w:color w:val="B3121F"/><w:sz w:val="'+([36,30,26][k.n-1]||24)+'"/>'),'<w:keepNext/><w:spacing w:before="200" w:after="100"/><w:outlineLvl w:val="'+Math.min(k.n-1,2)+'"/>');
+if(k.t==="li"||k.t==="ol")return par(run((k.no?k.no+".":"•")+" ")+rich(k.x),'<w:ind w:left="360" w:hanging="360"/>');
+if(k.t==="code")return k.lines.map(function(l){return par(run(l,'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>'))}).join("");
+if(k.t==="table"){var w=Math.floor(9000/k.rows[0].length);return'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(function(s){return"<w:"+s+' w:val="single" w:sz="4" w:color="999999"/>'}).join("")+"</w:tblBorders></w:tblPr><w:tblGrid>"+k.rows[0].map(function(){return'<w:gridCol w:w="'+w+'"/>'}).join("")+"</w:tblGrid>"+k.rows.map(function(r,i){return"<w:tr>"+(i?"":"<w:trPr><w:tblHeader/></w:trPr>")+r.map(function(c){return"<w:tc><w:tcPr>"+(i?"":'<w:shd w:val="clear" w:fill="F2D7D9"/>')+"</w:tcPr>"+par(rich(c,i?"":"<w:b/>"))+"</w:tc>"}).join("")+"</w:tr>"}).join("")+"</w:tbl><w:p/>"}
+return par(rich(k.x),'<w:spacing w:after="120"/>')}).join("");
+Z.file("[Content_Types].xml",types([["word/document.xml","wordprocessingml.document.main"]]));Z.file("_rels/.rels",rels([["officeDocument","word/document.xml"]]));
+Z.file("word/document.xml",XH+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+"</w:body></w:document>");
+return Z.generateAsync({type:"blob",mimeType:CT+"wordprocessingml.document"})}
+async function xlsx(b){var Z=new(await zipLib()),sheets=b.filter(function(k){return k.t==="table"}).map(function(k){return k.rows});
+if(!sheets.length){var csv=b.find(function(k){return k.t==="code"&&/csv/i.test(k.lang)});
+sheets=[csv?csv.lines.filter(Boolean).map(function(l){var d=l.indexOf(";")>-1?";":",";return l.split(new RegExp(d+'(?=(?:[^"]*"[^"]*")*[^"]*$)')).map(function(c){return c.trim().replace(/^"|"$/g,"").replace(/""/g,'"')})}):b.reduce(function(a,k){(k.lines||[k.x]).forEach(function(x){a.push([x])});return a},[])]}
+var M="http://schemas.openxmlformats.org/spreadsheetml/2006/main",ov=[["xl/workbook.xml","spreadsheetml.sheet.main"],["xl/styles.xml","spreadsheetml.styles"]];
+sheets.forEach(function(rows,s){var wd=[];var data=rows.map(function(r,i){return"<row>"+r.map(function(v,j){wd[j]=Math.min(60,Math.max(wd[j]||10,String(v).length+3));var n=i?num(v):plain(v),st=i?"":' s="1"';return typeof n==="number"?"<c"+st+"><v>"+n+"</v></c>":'<c t="inlineStr"'+st+'><is><t xml:space="preserve">'+xe(n)+"</t></is></c>"}).join("")+"</row>"}).join("");
+var p="xl/worksheets/sheet"+(s+1)+".xml";ov.push([p,"spreadsheetml.worksheet"]);Z.file(p,XH+'<worksheet xmlns="'+M+'">'+(wd.length?"<cols>"+wd.map(function(w,j){return'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>'}).join("")+"</cols>":"")+"<sheetData>"+data+"</sheetData></worksheet>")});
+Z.file("[Content_Types].xml",types(ov));Z.file("_rels/.rels",rels([["officeDocument","xl/workbook.xml"]]));
+Z.file("xl/workbook.xml",XH+'<workbook xmlns="'+M+'" xmlns:r="'+OD+'"><sheets>'+sheets.map(function(_,i){return'<sheet name="Data '+(i+1)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join("")+"</sheets></workbook>");
+Z.file("xl/_rels/workbook.xml.rels",rels(sheets.map(function(_,i){return["worksheet","worksheets/sheet"+(i+1)+".xml"]}).concat([["styles","styles.xml"]])));
+Z.file("xl/styles.xml",XH+'<styleSheet xmlns="'+M+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>');
+return Z.generateAsync({type:"blob",mimeType:CT+"spreadsheetml.sheet"})}
+async function pptx(b){var P=await lib("PptxGenJS","pptxgenjs/3.12.0/pptxgen.bundle.js"),p=new P();p.layout="LAYOUT_WIDE";
+var first=b.find(function(k){return k.t==="h"}),title=first?plain(first.x):"Presentasi";
+var c=p.addSlide();c.background={color:"111114"};c.addShape("rect",{x:.9,y:4.3,w:2.2,h:.1,fill:{color:"D7192A"}});c.addText(title,{x:.8,y:1.6,w:11.5,h:2.5,fontSize:40,bold:true,color:"FFFFFF",valign:"bottom",fit:"shrink"});
+var head=title,items=[],used=0,count={},bare=null;
+function slide(){var s=p.addSlide();count[head]=(count[head]||0)+1;s.background={color:"FFFFFF"};s.addShape("rect",{x:0,y:0,w:13.33,h:1.25,fill:{color:"111114"}});s.addShape("rect",{x:0,y:1.25,w:13.33,h:.08,fill:{color:"D7192A"}});s.addText(head+(count[head]>1?" (lanjutan)":""),{x:.6,y:.15,w:12,h:.95,fontSize:26,bold:true,color:"FFFFFF",fit:"shrink"});return s}
+function flush(){if(items.length)slide().addText(items,{x:.6,y:1.6,w:12.1,h:5.5,fontSize:18,color:"222222",valign:"top",paraSpaceAfter:8,fit:"shrink"});items=[];used=0}
+function add(text,o){bare=null;if(text.length>700){var cutAt=text.lastIndexOf(" ",700);if(cutAt<200)cutAt=700;add(text.slice(0,cutAt),o);add(text.slice(cutAt).trim(),{});return}var w=Math.max(1,Math.ceil(text.length/85));if(used+w>11)flush();used+=w;o.breakLine=true;items.push({text:text,options:o})}
+b.forEach(function(k){
+if(k===first)return;
+if(k.t==="h"){flush();if(bare&&k.n<=bare)slide();head=plain(k.x);bare=k.n}
+else if(k.t==="table"){flush();bare=null;var h=k.rows[0],n=h.length,fs=n>5?11:15,per=Math.max(6,Math.floor((n>5?150:110)/n)),tinggi=function(r){return .12+.26*Math.max.apply(null,r.map(function(v){return Math.max(1,Math.ceil(plain(v).length/per))}))},groups=[[]],t=tinggi(h);k.rows.slice(1).forEach(function(r){var x=tinggi(r),g=groups[groups.length-1];if(g.length&&t+x>5.2){groups.push(g=[]);t=tinggi(h)}g.push(r);t+=x});groups.forEach(function(g){slide().addTable([h].concat(g).map(function(r,y){return r.map(function(v){return{text:plain(v),options:y?{}:{bold:true,color:"FFFFFF",fill:{color:"D7192A"}}}})}),{x:.6,y:1.7,w:12.1,fontSize:fs,color:"222222",border:{type:"solid",pt:1,color:"CCCCCC"}})})}
+else if(k.t==="code")k.lines.forEach(function(l){add(l||" ",{fontFace:"Consolas",fontSize:14})});
+else add(plain(k.x),k.t==="li"?{bullet:true}:k.t==="ol"?{bullet:{type:"number",startAt:+k.no}}:{})});
+flush();if(bare)slide();return p.write({outputType:"blob"})}
+var MAKE={docx:docx,xlsx:xlsx,pptx:pptx};
+function say(t){try{toast(t,2500)}catch(e){}}
+// Ambil teks jawaban lewat tombol Markdown lama, tanpa mengunduhnya
+function grab(menu){var blob,isl=window.__ISLAND,u=URL.createObjectURL,c=HTMLAnchorElement.prototype.click;window.__ISLAND={on:function(){return true},notify:function(){}};URL.createObjectURL=function(x){blob=x;return u.call(URL,x)};HTMLAnchorElement.prototype.click=function(){};try{menu.querySelector('[data-x="md"]').click()}finally{URL.createObjectURL=u;HTMLAnchorElement.prototype.click=c;window.__ISLAND=isl}return blob.text()}
+async function go(kind,menu){try{var md=await grab(menu);say("Menyiapkan file…");var blob=await MAKE[kind](parse(md)),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jawaban-"+Date.now()+"."+kind;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);say("Diunduh: "+a.download)}catch(e){globalThis.__err?.(e,"office");var w=menu.querySelector('[data-x="docx"]');if(kind==="docx"&&w){w.__asli=1;w.click();say("Tanpa internet: Word versi sederhana diunduh");return}say("Gagal membuat file: "+e.message)}}
+function patch(menu){var w=menu.querySelector('[data-x="docx"]');if(!w||menu.__office)return;menu.__office=1;var h=menu.offsetHeight;
+[["xlsx","Excel (.xlsx)"],["pptx","PowerPoint (.pptx)"]].forEach(function(x){var n=w.cloneNode(true);n.dataset.x=x[0];n.querySelector("span").textContent=x[1];menu.appendChild(n)});
+menu.style.top=Math.max(8,parseFloat(menu.style.top)-(menu.offsetHeight-h))+"px";
+menu.querySelectorAll('[data-x="docx"],[data-x="xlsx"],[data-x="pptx"]').forEach(function(n){n.addEventListener("click",function(e){if(n.__asli)return;e.stopPropagation();go(n.dataset.x,menu)})})}
+new MutationObserver(function(){document.querySelectorAll(".doc-menu").forEach(patch)}).observe(document.body,{childList:true});
+window.__xOffice={parse:parse,num:num,make:MAKE};
+})();
+</script>
 </body>
 </html>
 
