@@ -9297,3 +9297,35 @@ if(!pasang())addEventListener('load',pasang);
 </script>
 
 
+
+<!-- ### [#106] LAPTOP (BRIDGE) :: Sub menu Laptop. Hapus blok ini untuk kembali ke tampilan lama ### -->
+<style>
+#dLaptop::after{content:'▾';margin-left:8px;opacity:.7}
+#dLaptop[aria-expanded="true"]::after{content:'▴'}
+#dLapSub{display:none;flex-direction:column;flex-shrink:0;margin-left:18px}
+#dLapSub.buka{display:flex}
+#dLapSub>.dbtn{flex-shrink:0}
+</style>
+<script>
+(function(){function pasang(){try{
+  var lap=document.getElementById('dLaptop');if(!lap)return;
+  var sub=document.getElementById('dLapSub');
+  if(!sub){
+    sub=document.createElement('div');sub.id='dLapSub';lap.after(sub);
+    lap.setAttribute('aria-expanded','false');
+    var panel=document.createElement('button');panel.type='button';panel.className=lap.className;panel.id='dLapPanel';panel.textContent='Panel Laptop';
+    sub.appendChild(panel);
+    var teruskan=false;
+    /* ketuk "Laptop" = buka/tutup sub menu; "Panel Laptop" = fungsi lama tombol Laptop */
+    document.addEventListener('click',function(e){
+      if(teruskan||!e.target.closest||!e.target.closest('#dLaptop'))return;
+      e.stopPropagation();
+      lap.setAttribute('aria-expanded',sub.classList.toggle('buka')?'true':'false');
+    },true);
+    panel.addEventListener('click',function(){teruskan=true;try{lap.click()}finally{teruskan=false}});
+  }
+  /* tombol dipindah (bukan dibuat ulang), jadi fungsinya tetap */
+  ['dFile','dCek','dSehat'].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode!==sub)sub.appendChild(b)});
+}catch(e){console.warn('Sub menu Laptop',e)}}
+pasang();addEventListener('load',pasang);})();
+</script>
