@@ -9329,3 +9329,124 @@ if(!pasang())addEventListener('load',pasang);
 }catch(e){console.warn('Sub menu Laptop',e)}}
 pasang();addEventListener('load',pasang);})();
 </script>
+<!-- ### [#107] TAMPILAN CHAT :: Rapikan nomor sumber & nama produk di berita ### -->
+<script>
+/* Hapus blok ini untuk membatalkan. Tidak mengubah blok lain. */
+(function(){
+ 'use strict';
+ /* 1) Kurung siku di sekeliling bulatan nomor sumber dibuang (hanya di tampilan). */
+ function rapikan(blok){
+  var w=document.createTreeWalker(blok,4),n,N=[];
+  while((n=w.nextNode()))if(n.nodeValue.trim())N.push([n,n.parentElement.closest('.cit')]);
+  for(var i=0;i<N.length;i++){
+   if(!N[i][1])continue;
+   var j=i;while(j+1<N.length&&(N[j+1][1]||(/^[\s,]*$/.test(N[j+1][0].nodeValue)&&N[j+2]&&N[j+2][1])))j++;
+   var a=N[i-1],z=N[j+1];
+   if(a&&z&&/\[\s*$/.test(a[0].nodeValue)&&/^\s*\]/.test(z[0].nodeValue)){
+    a[0].nodeValue=a[0].nodeValue.replace(/\[\s*$/,'');
+    z[0].nodeValue=z[0].nodeValue.replace(/^\s*\]/,'');
+   }
+   i=j;
+  }
+ }
+ function sapu(){
+  var sudah=new Set();
+  document.querySelectorAll('#chat .md .cit').forEach(function(c){
+   var b=c.closest('p,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,.md');
+   if(b&&!sudah.has(b)){sudah.add(b);rapikan(b)}
+  });
+ }
+ var chat=document.getElementById('chat');
+ if(chat){new MutationObserver(sapu).observe(chat,{childList:true,subtree:true,characterData:true});sapu()}
+ /* 2) Nama produk di jawaban hasil pencarian web tidak diganti "sistem",
+       kecuali pertanyaan atau kalimatnya tentang bot ini sendiri. */
+ var X=window.__xR;if(!X)return;
+ var asli=X.jawaban, berita=false, J='\u2060';
+ var TANYA_BOT=/\b(kamu|km|kau|lu|lo|loe|anda|xbot|you|your|bot (ini|mu)|aplikasi ini)\b|\b(model|otak|api|mesin|sistem|buatan)mu\b/i;
+ var DIRI=/\b(aku|saya|gue|gw|kami|xbot|diriku|modelku|otakku|bot ini|asisten ini|i|i'm|my|we)\b/i;
+ var NAMA=/\b(gemini|open ?ai|qwen|nemotron|gpt-?oss)/gi;
+ function lindungi(t){
+  return t.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map(function(p,i){
+   return i%2?p:p.replace(NAMA,function(m,n,pos,s){
+    var awal=s.slice(0,pos).split(/\n|[.!?](?=\s)/).pop();   /* kalimat sebelum nama */
+    return DIRI.test(awal)?m:m.slice(0,2)+J+m.slice(2);
+   });
+  }).join('');
+ }
+ X.jawaban=function(t){return asli(berita&&typeof t==='string'?lindungi(t):t)};
+ var f=window.fetch;
+ window.fetch=function(i,init){
+  try{
+   var u=typeof i==='string'?i:(i&&i.url)||'';
+   if(/\/chat\/completions/.test(u)&&init&&typeof init.body==='string'){
+    var b=init.body.split(J).join('');
+    if(/"stream":\s*true/.test(b)){
+     var q=document.querySelectorAll('#chat .u');q=q.length?q[q.length-1].textContent:'';
+     berita=b.indexOf('Berikut hasil pencarian web')>-1&&!TANYA_BOT.test(q);
+    }
+    if(b!==init.body)init=Object.assign({},init,{body:b});
+   }
+  }catch(e){}
+  return f.call(this,i,init);
+ };
+ /* 3) tanda tak terlihat tidak ikut tersalin */
+ var c=navigator.clipboard;
+ if(c&&c.writeText){var tulis=c.writeText.bind(c);try{c.writeText=function(t){return tulis(String(t).split(J).join(''))}}catch(e){}}
+})();
+</script>
+<!-- ### [#108] TAMPILAN CHAT :: Rapikan elemen jawaban & hemat riwayat ### -->
+<style>
+/* Hapus blok style + script ini untuk membatalkan. */
+#chat .md table{font-size:14px;line-height:20px}
+#chat .md th,#chat .md td{padding:8px 8px}
+#chat .md td.lebar{min-width:9.5em}
+</style>
+<script>
+(function(){
+ 'use strict';
+ var chat=document.getElementById('chat');
+ function sapu(){
+  /* tulisan tombol kode ("Jalankan", "Salin") yang terbelah oleh efek ketik disatukan lagi */
+  chat.querySelectorAll('.md .cb-h span.fi').forEach(function(s){var p=s.parentNode;s.replaceWith(document.createTextNode(s.textContent));p.normalize()});
+  chat.querySelectorAll('.md td').forEach(function(td){
+   if(td.textContent.length>22&&!td.classList.contains('lebar'))td.classList.add('lebar');
+   /* <br> yang tampil sebagai tulisan di dalam tabel dijadikan baris baru */
+   var w=document.createTreeWalker(td,4),n,N=[];
+   while((n=w.nextNode()))if(/<br\s*\/?>/i.test(n.nodeValue)&&!n.parentElement.closest('code,pre,a'))N.push(n);
+   N.forEach(function(x){
+    var f=document.createDocumentFragment();
+    x.nodeValue.split(/<br\s*\/?>/i).forEach(function(t,i){if(i)f.appendChild(document.createElement('br'));f.appendChild(document.createTextNode(t))});
+    x.replaceWith(f);
+   });
+  });
+ }
+ if(chat){new MutationObserver(sapu).observe(chat,{childList:true,subtree:true});sapu()}
+
+ /* Hemat: jawaban bot yang sudah lama dikirim ulang dalam bentuk ringkas.
+    Dua jawaban terakhir, pesan Anda, dan jawaban berisi kode/alat tetap utuh.
+    Matikan: localStorage xbot_hemat = 0 */
+ var GAYA='\n\nGaya jawaban: langsung jawab di kalimat pertama, lengkap tetapi tanpa basa-basi atau pengulangan, panjang sesuai pertanyaan. Pakai judul atau daftar hanya bila membantu. Kalau tidak yakin atau datanya tidak ada, katakan terus terang; jangan mengarang.';
+ var f=window.fetch;
+ window.fetch=function(i,init){
+  try{
+   var u=typeof i==='string'?i:(i&&i.url)||'';
+   if(/\/chat\/completions/.test(u)&&init&&typeof init.body==='string'){
+    var b=JSON.parse(init.body),m=b.stream&&b.messages;
+    if(m&&m[0]&&m[0].role==='system'&&typeof m[0].content==='string'&&m[0].content.indexOf('namamu Xbot')>-1){
+     if(m[0].content.indexOf('Gaya jawaban:')<0)m[0].content+=GAYA;
+     if(!window.__hemat||window.__hemat()){
+      var utuh=2;
+      for(var k=m.length-1;k>0;k--){
+       var x=m[k];if(x.role!=='assistant'||typeof x.content!=='string')continue;
+       if(utuh>0){utuh--;continue}
+       if(x.content.length>700&&!/```|<tool>/.test(x.content))x.content=x.content.slice(0,600)+' …(dipersingkat)';
+      }
+     }
+     init=Object.assign({},init,{body:JSON.stringify(b)});
+    }
+   }
+  }catch(e){}
+  return f.call(this,i,init);
+ };
+})();
+</script>
