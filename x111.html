@@ -25741,4 +25741,94 @@ new MutationObserver(pasang).observe(sm,{childList:true,subtree:true});
 pasang();
 }catch(e){console.warn('Tombol hapus memori tidak aktif:',e)}})();</script>
 <!-- ===== AKHIR KUNCI GESER & ZOOM + HAPUS SEMUA MEMORI ===== -->
+<!-- ===== TAMBAHAN: PRIORITAS API + BATAS 15 DETIK (blok terpisah; hapus sampai AKHIR PRIORITAS API untuk membatalkan) ===== -->
+<script>(()=>{try{
+if(window.__xPrio)return;window.__xPrio=1;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const on=()=>LS('xbot_prio_on')!=='0';
+const secs=()=>{const n=+LS('xbot_prio_detik');return n>=5&&n<=120?n:15};
+const split=s=>String(s||'').split(/[,\s]+/).filter(Boolean);
+const hid=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const order=()=>{try{return JSON.parse(LS('xbot_prio_urut'))||[]}catch(e){return[]}};
+const list=keys=>{const L=[],o=order(),pos=x=>{const i=o.indexOf(x.id);return i<0?1e3:i};
+for(const p of['gemini','groq'])split(keys&&keys[p]).forEach((k,i)=>L.push({p,k,n:i+1,id:p+':'+hid(k)}));
+return L.sort((a,b)=>pos(a)-pos(b))};
+const modelFor=(p,cur)=>{if(String(cur).startsWith(p+':'))return cur;
+try{const all=MODELS&&MODELS.length?MODELS:FALLBACK_MODELS,m=all.find(x=>x.id.startsWith(p+':'));if(m)return m.id}catch(e){}
+return p==='groq'?'groq:openai/gpt-oss-120b':'gemini:gemini-3.8-flash'};
+const rest=new Map(),enc=new TextEncoder();
+const stopErr=()=>new DOMException('Aborted','AbortError');
+const prev=window.fetch;
+window.fetch=function(input,init){
+let b,plan;
+try{
+const url=typeof input==='string'?input:(input&&input.url)||'';
+if(!on()||!init||typeof init.body!=='string'||!/\/chat(\?|$)/.test(url)||init.body.indexOf('[Info perangkat pengguna]')<0||LS('xbot_agent9')==='1')return prev.apply(this,arguments);
+b=JSON.parse(init.body);
+let om='off';try{om=cfg.orMode||'off'}catch(e){}
+if(om==='only'||om==='all'||String(b.model).startsWith('openrouter:'))return prev.apply(this,arguments);
+let all=list(b.keys);if(b.image||b.image_gen)all=all.filter(a=>a.p==='gemini');
+if(!all.length)return prev.apply(this,arguments);
+const now=Date.now(),tidur=a=>rest.get(a.id)>now;
+plan=[...all.filter(a=>!tidur(a)),...all.filter(tidur)];
+}catch(e){return prev.apply(this,arguments)}
+const sig=init.signal;
+return Promise.resolve(new Response(new ReadableStream({async start(c){
+const kirim=o=>{try{c.enqueue(enc.encode(JSON.stringify(o)+'\n'))}catch(e){}};
+let terakhir='';
+for(let i=0;i<plan.length;i++){
+if(sig&&sig.aborted){c.error(stopErr());return}
+const a=plan[i],ctl=new AbortController();let mati=false,timer,batal;
+const body=Object.assign({},b,{model:b.image_gen?b.model:modelFor(a.p,b.model),keys:Object.assign({},b.keys,{gemini:a.p==='gemini'?a.k:'',groq:a.p==='groq'?a.k:''})});
+if(i)kirim({s:b.image?'look':'think'});
+const coba=(async()=>{
+const r=await prev.call(window,input,Object.assign({},init,{signal:ctl.signal,body:JSON.stringify(body)}));
+if(!r.ok)throw new Error('HTTP '+r.status);
+const rd=r.body.getReader(),dc=new TextDecoder();let buf='',fin=null;
+const baris=l=>{if(!l.trim()||mati)return;const j=JSON.parse(l);if(j.s)kirim(j);else fin=j};
+for(;;){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let n;
+while((n=buf.indexOf('\n'))>=0){baris(buf.slice(0,n));buf=buf.slice(n+1)}}
+baris(buf);
+if(!fin)throw new Error('balasan kosong');
+if(fin.error)throw new Error(String(fin.error));
+return fin})();
+const batas=new Promise((_,no)=>{
+timer=setTimeout(()=>no(new Error('lewat '+secs()+' detik')),secs()*1000);
+batal=()=>no(stopErr());if(sig)sig.addEventListener('abort',batal,{once:true})});
+try{
+const fin=await Promise.race([coba,batas]);
+rest.delete(a.id);kirim(fin);c.close();return;
+}catch(e){
+mati=true;ctl.abort();coba.catch(()=>{});
+if(sig&&sig.aborted){c.error(stopErr());return}
+terakhir=String((e&&e.message)||e);rest.set(a.id,Date.now()+90000);
+}finally{clearTimeout(timer);if(sig)sig.removeEventListener('abort',batal)}
+}
+kirim({error:'Semua API gagal ('+plan.length+' dicoba). Terakhir: '+terakhir});c.close();
+}}),{status:200,headers:{'Content-Type':'application/x-ndjson'}}));
+};
+/* Panel Pengaturan: isinya baru dibuat saat tombol diketuk */
+const sm=document.getElementById('sm');if(!sm)return;
+const el=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+const gambar=box=>{
+box.textContent='';
+const baris='display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2b2b2e';
+const atur=(label,type,val,fn)=>{const r=el('label',baris),i=el('input',type==='number'?'width:72px;margin:0':'width:22px;height:22px;margin:0');r.append(el('span','flex:1',label),i);i.type=type;if(type==='number'){i.value=val;i.min=5;i.max=120}else i.checked=val;i.onchange=()=>fn(i);box.append(r)};
+atur('Pindah otomatis','checkbox',on(),i=>LS('xbot_prio_on',i.checked?'1':'0'));
+atur('Batas tunggu (detik)','number',secs(),i=>{LS('xbot_prio_detik',i.value);i.value=secs()});
+let L=[];try{L=list(cfg.keys)}catch(e){}
+if(!L.length)box.append(el('p','color:#8e8e93','Belum ada API key Gemini atau Groq. Isi di atas, lalu ketuk Simpan.'));
+L.forEach((a,x)=>{const r=el('div',baris);
+r.append(el('span','flex:1',(x+1)+'. '+(a.p==='gemini'?'Gemini':'Groq')+' key '+a.n+' (…'+a.k.slice(-4)+')'));
+[['▲',-1,'Naikkan'],['▼',1,'Turunkan']].forEach(([t,d,nama])=>{const k=el('button','min-width:40px;height:36px;border-radius:10px;border:1px solid #2b2b2e;background:#161618;color:#fff',t);k.type='button';k.setAttribute('aria-label',nama);k.disabled=!L[x+d];if(k.disabled)k.style.opacity=.3;
+k.onclick=()=>{const ids=L.map(q=>q.id);[ids[x],ids[x+d]]=[ids[x+d],ids[x]];LS('xbot_prio_urut',JSON.stringify(ids));rest.clear();gambar(box)};r.append(k)});
+box.append(r)});
+};
+const pasang=()=>{const sv=sm.querySelector('#sv');if(!sv||sm.querySelector('#xp-btn'))return;
+const t=el('button','width:100%;margin-top:14px;text-align:left','🔀 Prioritas API'),box=el('div');t.id='xp-btn';t.type='button';t.className='bo';
+t.onclick=()=>{if(box.childNodes.length)box.textContent='';else gambar(box)};
+sv.before(t,box)};
+new MutationObserver(pasang).observe(sm,{childList:true,subtree:true});pasang();
+}catch(e){console.warn('Prioritas API tidak aktif:',e)}})();</script>
+<!-- ===== AKHIR PRIORITAS API ===== -->
 </body></html>
