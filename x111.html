@@ -2775,12 +2775,30 @@ async function openverse(q){
 const j=await J('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q.slice(0,100))+'&page_size=15&mature=false',8000);
 const x=rnd((j.results||[]).filter(x=>x&&(ok(x.thumbnail)||ok(x.url))));if(!x)return null;
 return{src:ok(x.thumbnail)?x.thumbnail:x.url,kind:'foto',by:x.creator||'',page:ok(x.foreign_landing_url)?x.foreign_landing_url:'https://openverse.org',name:'Openverse'}}
+const bisaDimuat=src=>new Promise(res=>{const i=new Image();let t=0;const f=v=>{clearTimeout(t);i.onload=i.onerror=null;res(v)};t=setTimeout(()=>f(false),7000);i.onload=()=>f(i.naturalWidth>0);i.onerror=()=>f(false);i.src=src});
+async function wikipedia(q){const L=[];
+for(const l of ['id','en']){try{const j=await J('https://'+l+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&gsrsearch='+encodeURIComponent(q.slice(0,100))+'&prop=pageimages&piprop=thumbnail&pithumbsize=800',8000);
+Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>{const u=p.thumbnail&&p.thumbnail.source;if(ok(u))L.push({src:u,kind:'foto',by:p.title,page:'https://'+l+'.wikipedia.org/?curid='+p.pageid,name:'Wikipedia'})})}catch(e){}
+if(L.length)break}
+return L}
+async function openverseSemua(q){
+const j=await J('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q.slice(0,100))+'&page_size=15&mature=false',8000);const L=[];
+(j.results||[]).slice(0,4).forEach(x=>{if(!x)return;[x.thumbnail,x.url].forEach(u=>{if(ok(u))L.push({src:u,kind:'foto',by:x.creator||'',page:ok(x.foreign_landing_url)?x.foreign_landing_url:'https://openverse.org',name:'Openverse'})})});
+return L}
+async function commons(q){
+const j=await J('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url&iiurlwidth=800',8000);
+return Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=(p.imageinfo||[])[0]||{};return{src:i.thumburl,kind:'foto',by:'',page:i.descriptionurl||'https://commons.wikimedia.org',name:'Wikimedia Commons'}}).filter(x=>ok(x.src))}
+const tampil=new Set();
 window.STK={has:()=>true,
 async find(q,kind){const k=mk();q=String(q||'').trim();if(!q||kind!=='foto')return null;
-if(k.pixabay){try{const r=await pixabay(q,k.pixabay);if(r)return r}catch(e){}}
-if(k.pexels){try{const r=await pexels(q,k.pexels);if(r)return r}catch(e){}}
-if(k.unsplash){try{const r=await unsplash(q,k.unsplash);if(r)return r}catch(e){}}
-try{const r=await openverse(q);if(r)return r}catch(e){}
+const sumber=[];
+if(k.pixabay)sumber.push(()=>pixabay(q,k.pixabay));
+if(k.pexels)sumber.push(()=>pexels(q,k.pexels));
+if(k.unsplash)sumber.push(()=>unsplash(q,k.unsplash));
+sumber.push(()=>wikipedia(q),()=>openverseSemua(q),()=>commons(q));
+const batas=Date.now()+20000,kunciF=c=>String(c.page||'').length>30?c.page:c.src,lama=[];
+for(const cari of sumber){if(Date.now()>batas)break;try{const r=await cari();for(const c of [].concat(r||[]).slice(0,6)){if(tampil.has(kunciF(c))){lama.push(c);continue}if(Date.now()>batas)break;if(await bisaDimuat(c.src)){tampil.add(kunciF(c));return c}}}catch(e){}}
+for(const c of lama.slice(0,3)){if(await bisaDimuat(c.src))return c}
 return null}};
 const stkH=s=>`<div class="mpw">${imgH(s.src)}<div class="mpc">📷 <a href="${E(s.page)}" target="_blank" rel="noopener">${E(s.by?s.by+' · ':'')}${E(s.name)}</a></div></div>`;
 const PREF={video:/^video\/mp4$/,audio:/^audio\/(mpeg|mp3|wav|x-wav)$/};
@@ -2800,10 +2818,13 @@ if(!any){const e=new Error('net');e.net=1;throw e}
 return null};
 async function resolve(it){const q=it.q;
 if(/^https?:\/\//i.test(q)){if(!ok(q))throw 0;const y=it.k!=='foto'&&YT(q);if(y)return ytH(y);
-if(it.k==='foto')return imgH(q);if(it.k==='video')return vidH(q);
+if(it.k==='foto'){if(await bisaDimuat(q))return imgH(q);
+let kata='';try{const m=[...hist].reverse().find(m=>m.role==='user'&&typeof m.content==='string');kata=m?m.content.replace(/https?:\/\/\S+/g,' ').replace(/(^|\s)\/?(tolong|coba|dong|kasih|carikan|cari|tampilkan|perlihatkan|lihatkan|lihat|minta|mau|saya|aku|foto|gambar)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim().slice(0,80):''}catch(e){}
+const sx=kata?await STK.find(kata,'foto'):null;if(sx)return stkH(sx);throw 0}
+if(it.k==='video')return vidH(q);
 let n='';try{n=decodeURIComponent(q.split('#')[0].split('?')[0].split('/').pop()||'').replace(/\.\w+$/,'')}catch(e){}
 return audH(q,n)}
-if(it.k==='foto'){let sx=null;try{sx=await STK.find(q,'foto')}catch(e){}if(sx)return stkH(sx)}
+if(it.k==='foto'){let sx=null;try{sx=await STK.find(q,'foto')}catch(e){}if(sx)return stkH(sx);throw 0}
 if(it.k!=='foto'){try{const id=await ytBest(q);if(id)return ytH(id)}catch(e){}}
 let r=null;
 if(it.k==='musik'){let net=0;try{r=await itn(q)}catch(e){net=e&&e.net?1:0}if(!r){try{const w=await wm(q,'audio');if(w)r={src:w.src,title:w.title,sub:'Wikimedia Commons'}}catch(e){}}if(!r){const e=new Error('x');e.net=net;throw e}return audH(r.src,r.title,r.sub,r.art)}
@@ -26030,4 +26051,47 @@ window._xSumber6={v:1,jenis:Object.keys(J6)};
 }catch(e){try{console.warn('Sumber kimia/TV/libur tidak aktif:',e)}catch(_){}}
 })();</script>
 <!-- ===== AKHIR TAMBAHAN SUMBER GRATIS KIMIA, ACARA TV, HARI LIBUR ===== -->
+<!-- ===== TAMBAHAN: FOTO DUNIA (Wikipedia | iNaturalist | V&A | SMK | Smithsonian). Kode lama TIDAK diubah. Dimuat hanya saat dipakai. Sumber yang gagal 2x berturut-turut dibuang otomatis 7 hari. Matikan: localStorage.setItem('xbot_foto_dunia','0'). Hapus blok ini sampai "AKHIR FOTO DUNIA" untuk membatalkan. ===== -->
+<script type="text/plain" id="xfd-src">
+const enc=encodeURIComponent,KEY='xbot_foto_mati';
+const cl=(x,n)=>String(x==null?'':x).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').replace(/ignore |abaikan instruksi|system prompt/gi,'').trim().slice(0,n||150);
+const url=u=>{u=String(u||'').replace(/^http:/i,'https:').replace(/\[/g,'%5B').replace(/\]/g,'%5D').replace(/ /g,'%20');return/^https:\/\/[^\s"'<>]{6,480}$/.test(u)?u:''};
+const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+try{const r=await fetch(u,{signal:c.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.keras=[401,403,404,410].includes(r.status);throw e}return await r.json()}
+catch(e){if(e instanceof TypeError&&navigator.onLine!==false)e.keras=true;throw e}finally{clearTimeout(t)}};
+const S={
+wikipedia:async q=>{for(const l of ['id','en']){const j=await get('https://'+l+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=640&gsrsearch='+enc(q));
+const L=Object.values((j.query||{}).pages||{}).filter(p=>p.thumbnail).sort((a,b)=>a.index-b.index).map(p=>({judul:p.title,gambar:p.thumbnail.source,halaman:'https://'+l+'.wikipedia.org/?curid='+p.pageid,lisensi:'lihat halaman Wikipedia'}));if(L.length)return L}return[]},
+inaturalist:async q=>((await get('https://api.inaturalist.org/v1/taxa?per_page=6&locale=id&q='+enc(q))).results||[]).filter(x=>x.default_photo).map(x=>({judul:(x.preferred_common_name?x.preferred_common_name+' - ':'')+x.name,gambar:x.default_photo.medium_url,halaman:'https://www.inaturalist.org/taxa/'+x.id,lisensi:x.default_photo.attribution})),
+va:async q=>((await get('https://api.vam.ac.uk/v2/objects/search?images_exist=1&page_size=6&q='+enc(q))).records||[]).filter(x=>x._images&&x._images._iiif_image_base_url).map(x=>({judul:x._primaryTitle||x.objectType,gambar:x._images._iiif_image_base_url+'full/!600,600/0/default.jpg',halaman:'https://collections.vam.ac.uk/item/'+x.systemNumber,lisensi:'V&A, utamanya non-komersial'})),
+smk:async q=>((await get('https://api.smk.dk/api/v1/art/search/?rows=6&lang=en&filters='+enc('[has_image:true],[public_domain:true]')+'&keys='+enc(q))).items||[]).filter(x=>x.image_thumbnail).map(x=>({judul:((x.titles||[])[0]||{}).title||x.object_number,gambar:x.image_thumbnail,halaman:'https://open.smk.dk/artwork/image/'+enc(x.object_number),lisensi:'domain publik (SMK)'})),
+smithsonian:async q=>{const j=await get('https://api.si.edu/openaccess/api/v1.0/search?api_key=DEMO_KEY&rows=10&q='+enc(q+' AND online_media_type:"Images"'));
+return((j.response||{}).rows||[]).map(x=>{const d=(x.content||{}).descriptiveNonRepeating||{},m=((d.online_media||{}).media||[]).find(m=>m.type==='Images'&&m.usage&&m.usage.access==='CC0');return m&&{judul:x.title,gambar:m.thumbnail||m.content,halaman:d.record_link||m.content,lisensi:'CC0 (Smithsonian)'}}).filter(Boolean)}};
+const mati=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const catat=(n,keras)=>{const m=mati(),x=m[n]||{g:0};if(keras){x.g++;x.t=Date.now();m[n]=x}else delete m[n];try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}};
+const hidup=n=>{const x=mati()[n];return !x||x.g<2||Date.now()-x.t>6048e5};
+const AL={wiki:'wikipedia',inat:'inaturalist','v&a':'va',vam:'va',si:'smithsonian'};
+return async a=>{const q=String((a&&a.q)||'').trim();if(!q)throw new Error('Isi "q"');
+let p=String(a.sumber||'').toLowerCase().trim();p=AL[p]||p;
+const urut=[...new Set([S[p]?p:'wikipedia','wikipedia','inaturalist','va','smk','smithsonian'])].filter(hidup);
+for(const n of urut){try{const L=(await S[n](q)).map(x=>({...x,gambar:url(x.gambar),halaman:url(x.halaman),judul:cl(x.judul),lisensi:cl(x.lisensi,120)})).filter(x=>x.gambar).slice(0,4);
+catat(n,false);if(!L.length)continue;
+const o={q,sumber:n,hasil:L,cara:'Tampilkan maksimal 3: tulis [foto: URL] di baris terpisah memakai "gambar", lalu judul, lisensi, dan tautan "halaman".'};
+try{Object.defineProperty(o,'_src',{value:L.map(x=>x.halaman).filter(Boolean)})}catch(e){}return o}
+catch(e){if(e&&e.keras)catat(n,true)}}
+throw new Error('Foto "'+q+'" tidak ditemukan di sumber mana pun')};
+</script>
+<script id="xfd-js">(()=>{try{
+const XT=window.XT;if(!XT||typeof XT.run!=='function'||XT.foto_dunia)return;
+const off=()=>{try{return localStorage.getItem('xbot_foto_dunia')==='0'}catch(e){return false}};
+let f=null;
+XT.foto_dunia=async a=>{if(off())throw new Error('Foto Dunia dimatikan');if(!f)f=new Function(document.getElementById('xfd-src').textContent)();return f(a||{})};
+const KW=/\b(foto|gambar|potret|lukisan|museum|smithsonian|wikipedia|inaturalist|smk|v&a)/i;
+const SYS='\n\n[Alat foto_dunia] Bila pengguna MENCARI/MENAMPILKAN foto nyata (tokoh, tempat, benda, hewan, tumbuhan, koleksi museum; bukan minta digambarkan), panggil satu baris <tool>{"name":"foto_dunia","args":{"sumber":"wikipedia","q":"kata kunci"}}</tool> tanpa teks lain. sumber: wikipedia (umum, tokoh, tempat), inaturalist (hewan, tumbuhan), va (desain, busana, keramik; q Inggris), smk (lukisan Eropa; q Inggris), smithsonian (sejarah, sains; q Inggris).';
+const pg=window.galeriSysFor;
+window.galeriSysFor=function(b){let s='';try{s=pg?pg.call(this,b)||'':''}catch(e){}
+try{if(off())return s;const ms=(b&&b.messages)||[];for(let i=ms.length-1;i>=0;i--)if(ms[i]&&ms[i].role==='user'){const c=ms[i].content,u=typeof c==='string'?c:Array.isArray(c)?c.map(x=>(x&&x.text)||'').join(' '):'';if(KW.test(u))s+=SYS;break}}catch(e){}
+return s};
+}catch(e){console.warn('Foto Dunia tidak aktif:',e)}})();</script>
+<!-- ===== AKHIR FOTO DUNIA ===== -->
 </body></html>
