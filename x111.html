@@ -25831,4 +25831,135 @@ sv.before(t,box)};
 new MutationObserver(pasang).observe(sm,{childList:true,subtree:true});pasang();
 }catch(e){console.warn('Prioritas API tidak aktif:',e)}})();</script>
 <!-- ===== AKHIR PRIORITAS API ===== -->
+<!-- ===== TAMBAHAN: SEMBUNYIKAN PESAN GAGAL DI CHAT (blok terpisah; hapus sampai AKHIR PESAN GAGAL CHAT untuk membatalkan) ===== -->
+<style id="xgagalchat-css">#ms .bt.err,#ms .bt:has(>span.err),#ms .lmx,#ms [data-xgagal]{display:none!important}</style>
+<script>(()=>{try{
+const ms=document.getElementById('ms');if(!ms||window.__xGagalChat)return;window.__xGagalChat=1;
+new MutationObserver(a=>{for(const m of a)for(const n of m.addedNodes)
+if(n.nodeType===3&&n.nodeValue.startsWith('⚠️ Terjadi kesalahan sistem'))n.parentElement.setAttribute('data-xgagal','')
+}).observe(ms,{childList:true,subtree:true});
+}catch(e){console.warn('Penyembunyi pesan gagal tidak aktif:',e)}})();</script>
+<!-- ===== AKHIR PESAN GAGAL CHAT ===== -->
+<!-- ===== TAMBAHAN: EDHYX CHIP (blok terpisah; hapus sampai AKHIR EDHYX CHIP untuk membatalkan) ===== -->
+<script>(()=>{try{
+if(window.__xTempel)return;window.__xTempel=1;
+const sm=document.getElementById('sm');if(!sm)return;
+const mk=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+/* Semua logika baru jalan saat tombol diketuk */
+const SEC=/key|token|secret|pass|auth|serper|tavily|gemini|groq|pixabay|pexels|unsplash|parallel|openrouter|orkey|firecrawl|jamendo|^exa$|make_url|notif_url/i;
+const TOLAK=/^(xpw$|xbot_jaga|xbot_pds_)/;
+const nama=p=>[...p].reverse().find(s=>!/^\d+$/.test(s))||'';
+const kumpul=()=>{const out=[];
+const jalan=(o,p)=>{if(typeof o==='string'){if(o.trim()&&p.length>1&&SEC.test(nama(p))&&!/[\r\n]/.test(o))out.push(p.join(' › ')+' = '+o)}
+else if(o&&typeof o==='object')for(const k in o)jalan(o[k],p.concat(k))};
+for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);if(TOLAK.test(k)||!v)continue;
+let j=null;try{j=JSON.parse(v)}catch(e){}
+if(j&&typeof j==='object')jalan(j,[k]);else if(SEC.test(k)&&v.trim())out.push(k+' = '+v)}
+return out};
+const salin=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=mk('textarea','position:fixed;opacity:0');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
+const pasangKunci=teks=>{
+const isi=[];
+for(const baris of String(teks).split(/\r?\n/)){
+const t=baris.trim(),m=/^(.+?) = (.*)$/.exec(t);
+if(m)isi.push({p:m[1].split(' › '),v:m[2].trim()});
+else if(isi.length&&/^[A-Za-z0-9._,\-]{12,}$/.test(t))isi[isi.length-1].v+='\n'+t}
+const set=(o,p,v)=>{for(let i=0;i<p.length-1;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]=/^\d+$/.test(p[i+1])?[]:{};o=o[p[i]]}o[p[p.length-1]]=v};
+let n=0,gagal=0;
+for(const{p,v}of isi){
+const toko=p[0],jalur=p.slice(1);
+if(!v||TOLAK.test(toko)||p.some(s=>/^(__proto__|constructor|prototype)$/.test(s))||!SEC.test(nama(p)))continue;
+try{
+if(!jalur.length)localStorage.setItem(toko,v);
+else{const lama=localStorage.getItem(toko),o=lama?JSON.parse(lama):{};if(!o||typeof o!=='object')throw 0;set(o,jalur,v);localStorage.setItem(toko,JSON.stringify(o));
+/* samakan juga yang sedang dipegang aplikasi, agar tidak tertimpa nilai lama */
+if(toko==='xbot'&&typeof cfg==='object'&&cfg)set(cfg,jalur,v)}
+n++}catch(e){gagal++}}
+return{n,gagal}};
+const bikin=()=>{
+const d=mk('div','margin:0 0 14px;padding:12px;border:1px solid #2a3a55;border-radius:12px;background:#0d1626');d.id='xtempel';
+const b=mk('button','width:100%;padding:11px;border-radius:10px;border:0;background:#238636;color:#fff;font-size:15px;font-weight:600','📥 EdhyX Chip');b.type='button';
+const c=mk('button','width:100%;padding:11px;margin-bottom:8px;border-radius:10px;border:0;background:#1f6feb;color:#fff;font-size:15px;font-weight:600','📋 Salin semua kunci');c.type='button';
+c.onclick=async()=>{const r=kumpul(),ok=r.length&&await salin(r.join('\n'));c.textContent=ok?'✓ '+r.length+' kunci tersalin':(r.length?'Gagal menyalin':'Belum ada kunci di sini');setTimeout(()=>c.textContent='📋 Salin semua kunci',1800)};
+d.append(c,b);
+b.onclick=()=>{
+if(d.querySelector('textarea')){while(b.nextSibling)b.nextSibling.remove();return}
+const a=mk('textarea','width:100%;box-sizing:border-box;height:80px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #2f4468;background:#0a101c;color:#e8eefc;font-size:16px;-webkit-text-security:disc');
+a.placeholder='Tekan lama di sini lalu pilih Tempel';a.autocapitalize='off';a.spellcheck=false;a.setAttribute('autocorrect','off');
+const s=mk('div','margin-top:8px;font-size:13px;color:#8aa4c8');
+let sudah=false;
+a.oninput=()=>{
+if(sudah||!a.value.trim())return;
+const r=pasangKunci(a.value);
+if(!r.n){s.textContent='Tidak ada kunci yang dikenali. Salin dulu lewat tombol "Salin semua kunci".';a.value='';return}
+sudah=true;a.value='';a.remove();
+s.textContent='✓ '+r.n+' kunci terpasang'+(r.gagal?', '+r.gagal+' gagal':'')+'.';
+if(document.querySelector('#ms .um')){const u=mk('button','display:block;margin-top:8px;padding:8px 14px;border-radius:8px;border:1px solid #2f4468;background:#14233b;color:#cfe0ff','Muat ulang (chat di layar akan hilang)');u.type='button';u.onclick=()=>location.reload();s.append(u)}
+else{s.textContent+=' Memuat ulang...';setTimeout(()=>location.reload(),1200)}};
+d.append(a,s)};
+return d};
+let el=null;
+const pasang=()=>{try{
+if(sm.hidden||!sm.querySelector('#k_openrouter')){if(el)el.remove();el=null;return}
+if(el&&sm.contains(el))return;
+const acuan=sm.querySelector('#xshowkeys')||sm.querySelector('#x');
+el=bikin();if(acuan)acuan.after(el);else sm.prepend(el)}catch(e){}};
+new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});
+pasang();
+}catch(e){console.warn('Tempel kunci tidak aktif:',e)}})();</script>
+<!-- ===== AKHIR EDHYX CHIP ===== -->
+<!-- ===== TAMBAHAN: TINYFISH + KAMUS (blok terpisah; hapus sampai AKHIR TINYFISH + KAMUS untuk membatalkan) ===== -->
+<script id="xtf-js">(()=>{try{
+if(window._xtf)return;window._xtf=1;
+const K='xtinyfish_key';
+const kunci=()=>{try{return(localStorage.getItem(K)||'').trim()}catch(e){return''}};
+const ambil=async(url,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+try{const r=await fetch(url,{...o,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const tiny=async q=>{const k=kunci();if(!k)return null;
+const j=await ambil('https://api.search.tinyfish.ai/?location=ID&language=id&query='+encodeURIComponent(q.slice(0,300)),{headers:{'X-API-Key':k}});
+const L=(j.results||[]).filter(x=>x&&/^https?:/.test(x.url)).slice(0,5);if(!L.length)return null;
+return{nama:'TinyFish',src:L.map(x=>x.url),teks:L.map((x,i)=>(i+1)+'. '+(x.title||x.url)+'\n'+x.url+'\n'+String(x.snippet||'').slice(0,300)).join('\n\n')}};
+const POLA=/^\s*(?:apa\s+)?(?:arti|makna|definisi)(?:\s+dari)?(?:\s+kata)?\s+["“']?([\p{L}-]{2,40})["”']?(?:\s+itu)?(?:\s+apa)?\s*\??\s*$/iu;
+const kamus=async q=>{const m=POLA.exec(q);if(!m)return null;const w=m[1].toLowerCase();
+const j=await ambil('https://id.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles='+encodeURIComponent(w),{});
+const p=Object.values((j.query||{}).pages||{})[0];if(!p||!p.extract||!p.extract.trim())return null;
+const url='https://id.wiktionary.org/wiki/'+encodeURIComponent(p.title);
+return{nama:'Wiktionary',src:[url],teks:p.title+'\n'+url+'\n'+p.extract.replace(/\n{3,}/g,'\n\n').slice(0,900)}};
+
+const XT=window.XT;
+if(XT&&typeof XT.search==='function'){const lama=XT.search;
+XT.search=async function(a){
+const q=String(a&&a.q||'').trim();
+if(!q||(!kunci()&&!POLA.test(q)))return lama.apply(this,arguments);
+const[d,t,w]=await Promise.allSettled([lama.apply(this,arguments),tiny(q),kamus(q)]);
+const tambah=[w,t].map(x=>x.status==='fulfilled'&&x.value).filter(Boolean);
+if(!tambah.length){if(d.status==='rejected')throw d.reason;return d.value}
+const r=d.status==='fulfilled'&&d.value||{},dasar=String(r.hasil||'');
+const o={...r,q:a.q,sumber:[dasar&&(r.sumber||'Pencarian utama'),...tambah.map(x=>x.nama)].filter(Boolean).join(' + '),
+hasil:[dasar.slice(0,3000),...tambah.map(x=>'['+x.nama+']\n'+x.teks)].filter(Boolean).join('\n\n')};
+try{Object.defineProperty(o,'_src',{value:[...new Set([...(r._src||[]),...tambah.flatMap(x=>x.src)])]})}catch(e){}
+return o}}
+
+const sm=document.getElementById('sm');if(!sm)return;
+const mk=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;return e};
+const bikin=()=>{
+const d=mk('div','margin:0 0 14px;padding:12px;border:1px solid #2a3a55;border-radius:12px;background:#0d1626');d.id='xtf';
+const i=mk('input','width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid #2f4468;background:#0a101c;color:#e8eefc;font-size:16px');
+i.type='password';i.placeholder='API key TinyFish';i.value=kunci();i.autocomplete='off';
+const s=mk('div','margin-top:8px;font-size:13px;color:#8aa4c8');
+i.oninput=()=>{try{localStorage.setItem(K,i.value.trim());s.textContent='Tersimpan di browser ini.'}catch(e){s.textContent='Gagal menyimpan.'}};
+const b=mk('button','width:100%;padding:11px;border-radius:10px;border:0;background:#1f6feb;color:#fff;font-size:15px;font-weight:600','Tes TinyFish');b.type='button';
+b.onclick=async()=>{if(!kunci()){s.textContent='Isi key dulu.';return}s.textContent='Mengetes...';
+try{const r=await tiny('berita Indonesia hari ini');s.textContent=r?'✓ Berhasil, '+r.src.length+' hasil.':'Tersambung, tetapi tidak ada hasil.'}
+catch(e){s.textContent='✗ Gagal: '+e.message}};
+d.append(mk('div','font-weight:600;color:#fff','TinyFish (pencarian tambahan)'),i,b,s);return d};
+let el=null;
+const pasang=()=>{try{
+if(sm.hidden||!sm.querySelector('#k_openrouter')){if(el)el.remove();el=null;return}
+if(el&&sm.contains(el))return;
+const acuan=sm.querySelector('#xtempel')||sm.querySelector('#xshowkeys')||sm.querySelector('#x');
+el=bikin();if(acuan)acuan.after(el);else sm.prepend(el)}catch(e){}};
+new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidden'],childList:true});
+pasang();
+}catch(e){console.warn('TinyFish + kamus tidak aktif:',e)}})();</script>
+<!-- ===== AKHIR TINYFISH + KAMUS ===== -->
 </body></html>
