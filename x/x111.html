@@ -478,7 +478,19 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(tgt>0&&Math.abs(cur-tgt)<.5)
 const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
-const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=!ms.querySelector('#wl')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
+let an=null,an2=null;const foot=mn.querySelector('footer');
+const EASE='cubic-bezier(.3,.9,.35,1)',DURA=440;
+const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=!ms.querySelector('#wl')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());tgt=k;pin();
+/* gerak dijalankan browser (bukan per frame JS), kurvanya meniru keyboard iPhone */
+const a=foot.getBoundingClientRect().top,m0=ms.getBoundingClientRect().bottom;if(an)an.cancel();if(an2)an2.cancel();
+const a0=foot.getBoundingClientRect().top;cur=k;apply(k);
+const b=foot.getBoundingClientRect().top,d=a-b,dm=m0-ms.getBoundingClientRect().bottom;
+if(!foot.animate||Math.abs(d)<.5)return;
+const o={duration:DURA,easing:EASE,delay:k<=0?-50:0,fill:'backwards'};
+const base=getComputedStyle(foot).transform,y=base==='none'?0:new DOMMatrixReadOnly(base).m42;
+an=foot.animate([{transform:'translate3d(0,'+(y+d)+'px,0)'},{transform:'translate3d(0,'+y+'px,0)'}],o);
+an.onfinish=()=>{scg()};
+if(st&&Math.abs(dm)>.5&&ms.scrollHeight>ms.clientHeight+1)an2=ms.animate([{translate:'0 '+dm+'px'},{translate:'0 0'}],o)};
 const store=k=>{if(k<window.innerHeight*(land()?.8:.44)&&Math.abs(k-getE())>2){try{localStorage.setItem(ek(),String(Math.round(k)))}catch(e){}}};
 const foc=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
 const settle=()=>{const k=__FH()-v.height;
@@ -9127,4 +9139,5 @@ XT.run=async function(name,args){
 }catch(e){console.warn('Perbaikan ruang kerja tidak aktif:',e)}
 })();</script>
 <!-- ===== AKHIR PERBAIKAN RUANG KERJA ===== -->
+<script src="69-perbaikan-tampilan.js"></script>
 </body></html>
