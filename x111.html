@@ -805,7 +805,7 @@ for(const el of[bd,cc]){el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAt
 E[0].setAttribute('d',PS.v&2?hull(PS[3],PS[4],PS[5],PS[6],PS[7],PS[8]):'');E[1].setAttribute('d',PS.v&1?hull(PS[9],PS[10],PS[11],PS[12],PS[13],PS[14]):'');if(ex!==undefined||stg)fxArc(E,PS);if(st)last=PS.slice(0,15)}};
 BOTS.add(b);b.draw(performance.now());return{set(s){const n=performance.now();if(stg){pf=stg;pt=n;pe=(n-ts)/1000}stg=SFX[s]||null;ts=n;snap=last?last.slice():null}}}
 const RSH=()=>{const r=document.getElementById('rs');return!r||r.hidden};
-const tick=n=>{let any=0;for(const b of BOTS){if(!b.svg.isConnected){BOTS.delete(b);continue}if(b.always||(open&&RSH())){any=1;b.draw(n)}}if(any||!(window.__hemat&&window.__hemat()))requestAnimationFrame(tick);else setTimeout(()=>requestAnimationFrame(tick),250)};requestAnimationFrame(tick);
+const tick=n=>{let any=0;for(const b of BOTS){if(!b.svg.isConnected){BOTS.delete(b);continue}if(b.always||(open&&RSH())){any=1;if(b.svg._b||!(n-b._l<30)){b._l=n;b.draw(n)}}}if(any||!(window.__hemat&&window.__hemat()))requestAnimationFrame(tick);else setTimeout(()=>requestAnimationFrame(tick),250)};requestAnimationFrame(tick);
 function renderBots(){$('#bl').innerHTML=cfg.bots.map((b,i)=>HIDE.includes(i)?'':`<button class="bi${i==cur?' on':''}" data-i="${i}">${bot(COL[i])}<span>${esc(b.name)}</span></button>`).join('');
 $('#bl').querySelectorAll('svg').forEach((s,j)=>mk(s,false,j*3100,j))}
 const GREET=['Apa yang ingin kamu kerjakan hari ini?','Ada yang bisa dibantu?','Mau mulai dari mana?','Cerita saja, aku dengarkan.','Lagi mikirin apa nih?','Siap membantu kapan saja.','Ada ide yang mau dibahas?','Tanya apa saja, santai.','Hari ini mau bahas apa?','Yuk, kita mulai.','Butuh teman berpikir?','Ada yang mengganjal? Kita bereskan bareng.','Mau bikin sesuatu hari ini?','Ketik saja, nanti kita cari jalannya.','Penasaran soal apa hari ini?','Lagi butuh ide segar?','Mau belajar sesuatu yang baru?','Kasih tahu aku apa yang kamu butuhkan.','Ada tugas yang bisa kubantu?','Tulisan, gambar, atau pertanyaan — semua boleh.','Mau diskusi santai atau serius?','Apa kabar? Ada yang ingin ditanyakan?','Mulai dengan satu kalimat saja.','Lagi cari jawaban apa?','Ayo ngobrol, topiknya terserah kamu.','Ada teks atau foto yang perlu dicek?','Saatnya bertanya hal yang bikin penasaran.','Satu pertanyaan bisa jadi awal yang bagus.'];
@@ -2569,23 +2569,7 @@ if (match && match[1]) return match[1];
 } catch(e) { }
 return null;
 }
-async function cariWikimedia(query, type) {
-try {
-const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=3&gsrsearch=${encodeURIComponent(query)}&prop=imageinfo&iiprop=url|mime`;
-const res = await fetch(url);
-const data = await res.json();
-const pages = data.query?.pages;
-if (!pages) return null;
-for (let id in pages) {
-const file = pages[id].imageinfo?.[0];
-if (file && file.url) {
-if (type === 'foto' && file.mime.startsWith('image/')) return file.url;
-if (type === 'audio' && (file.mime.startsWith('audio/') || file.mime === 'application/ogg')) return file.url;
-}
-}
-} catch(e) { }
-return null;
-}
+
 document.addEventListener('click', async (e) => {
 if (!e.target.closest('#sd')) return;
 const tx = document.querySelector('#tx');
@@ -7694,7 +7678,7 @@ b.onclick=function(){c.k=k;[].forEach.call(tb.children,function(x){x.setAttribut
 el.querySelector('.xx').onclick=function(){el.remove();tick()};el.querySelector('.xrf').onclick=function(){refresh(c,this)};return c}
 function show(after,first){var c=mk(first);after.parentNode.insertBefore(c.el,after.nextSibling);cards.push(c);paint(c);
 try{var near=ms.scrollHeight-ms.scrollTop-ms.clientHeight<400;if(near)ms.scrollTop=ms.scrollHeight}catch(e){}}
-function fb2(){if(!poll&&!gotWs)setTimeout(function(){if(!gotWs)fb()},5000)}
+
 var TR=/(pantau|monitor|memantau|memonitor|live|langsung|real\s?-?time|harga|chart|grafik|cek|lihat|liat|trading|update)/i,CO=/\b(btc|bitcoin|eth|ethereum|sol|solana|kripto|crypto)\b/i;
 ['pointerdown','keydown','touchstart'].forEach(function(e){document.addEventListener(e,function(){lastAct=Date.now()},true)});
 new MutationObserver(function(list){list.forEach(function(m){m.addedNodes.forEach(function(n){
@@ -20329,7 +20313,7 @@ c.bezierCurveTo(x0+d*84*s,y0-40*s,x0+d*70*s,y0-8*s,x0,y0-12*s);c.closePath()}
 function pawPath(c,o,side){const{cx,gy,s}=o,x=cx+side*26*s,y=gy-4*s;c.beginPath();
 c.moveTo(x-16*s,y-70*s);c.bezierCurveTo(x-24*s,y-30*s,x-26*s,y-4*s,x-18*s,y+2*s);
 c.bezierCurveTo(x-6*s,y+10*s,x+10*s,y+10*s,x+18*s,y+2*s);c.bezierCurveTo(x+26*s,y-4*s,x+22*s,y-30*s,x+16*s,y-70*s);c.closePath()}
-function haunchPath(c,o,side){const{cx,gy,s}=o,x=cx+side*54*s,y=gy-24*s;c.beginPath();ell(c,x,y,34*s,28*s,side*.2)}
+
 const PART={
 shadow:(c,o)=>{groundShadow(c,o.cx+10*o.s,o.gy+4*o.s,110*o.s,22*o.s,.55);groundShadow(c,o.cx,o.gy,70*o.s,12*o.s,.55)},
 tail:(c,o)=>{const P=PAL[o.k];tailPath(c,o);const d=o.tailDir||1;
