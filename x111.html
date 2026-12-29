@@ -26094,4 +26094,68 @@ try{if(off())return s;const ms=(b&&b.messages)||[];for(let i=ms.length-1;i>=0;i-
 return s};
 }catch(e){console.warn('Foto Dunia tidak aktif:',e)}})();</script>
 <!-- ===== AKHIR FOTO DUNIA ===== -->
+<!-- ===== PERBAIKAN RUANG KERJA: menyambung penyimpanan lama dan baru, menerima "nama" maupun "path". Hapus blok ini sampai AKHIR untuk membatalkan. ===== -->
+<script id="xfix-ruang">(function(){
+'use strict';
+try{
+var XT=window.XT,WS=window.XWS;
+if(!XT||!WS||!WS.tools||typeof XT.run!=='function'){console.warn('Perbaikan ruang kerja tidak aktif');return}
+var prev=XT.run,TMP='_jembatan.csv',antre=Promise.resolve();
+var rapi=function(p){return String(p==null?'':p).replace(/\\/g,'/').trim().replace(/^(\.\/)+/,'').replace(/^\/+/,'')};
+async function cari(nama){
+  var p=rapi(nama);if(!p)return null;
+  var d=await WS.tools.ruang_daftar({awalan:p});
+  if(d.berkas.some(function(b){return b.path===p}))return p;
+  var q=p.toLowerCase(),c=(await WS.tools.ruang_daftar({})).berkas.filter(function(b){var k=b.path.toLowerCase();return k===q||k.split('/').pop()===q});
+  return c.length===1?c[0].path:null;
+}
+async function isi(p){var o=await WS.zip(p);return await o.blob.text()}
+function rekaman(p){return new Promise(function(ok,no){
+  var r=indexedDB.open('xbot_ws');
+  r.onerror=function(){no(r.error)};
+  r.onsuccess=function(){var db=r.result,g=db.transaction('files').objectStore('files').get(p);
+    g.onsuccess=function(){db.close();ok(g.result)};g.onerror=function(){db.close();no(g.error)}};
+})}
+async function csv(self,name,a,p){
+  var t=await isi(p);
+  if(t.length>80000)throw new Error('Berkas '+p+' lebih dari 80.000 karakter. Pakai ruang_jalankan dengan skrip untuk menghitungnya.');
+  await XT.ruang_tulis({nama:TMP,isi:t});
+  try{var res=await prev.call(self,name,Object.assign({},a,{nama:TMP}));res.berkas=p;res.asal='ruang kerja';return res}
+  finally{await XT.ruang_tulis({nama:TMP,isi:''})}
+}
+XT.run=async function(name,args){
+  var self=this,a=Object.assign({},args||{});
+  if(name==='ruang_baca'||name==='ruang_tulis'){
+    var gayaLama=!a.path&&!!a.nama;
+    if(gayaLama)a.path=a.nama;
+    if(name==='ruang_baca'){
+      var p=await cari(a.path);
+      if(!p){
+        try{return await XT.ruang_baca({nama:a.path,mulai:a.mulai,ukuran:a.ukuran})}catch(e){}
+      }else{
+        a.path=p;
+        if(gayaLama&&(a.mulai>0||a.ukuran)){
+          var t=await isi(p),o=Math.max(0,parseInt(a.mulai)||0),n=Math.min(12000,Math.max(500,parseInt(a.ukuran)||4000));
+          return {path:p,total:t.length,mulai:o,teks:t.slice(o,o+n),lanjut:o+n<t.length?o+n:null};
+        }
+      }
+    }
+    return prev.call(self,name,a);
+  }
+  if(name==='ringkas_csv'||name==='agregat'||name==='ruang_riwayat'){
+    var f=await cari(a.nama||a.path);
+    if(!f)return prev.call(self,name,a);
+    if(name==='ruang_riwayat'){
+      var r=await rekaman(f);
+      return {path:f,terakhir_diubah:new Date(r.ts).toLocaleString('id-ID'),ukuran:r.t.length,ada_versi_sebelumnya:r.prev!=null,catatan:'Ruang kerja hanya menyimpan satu versi sebelumnya (bisa dipulihkan dengan ruang_batalkan).'};
+    }
+    var hasil=antre.then(function(){return csv(self,name,a,f)});
+    antre=hasil.catch(function(){});
+    return hasil;
+  }
+  return prev.apply(self,arguments);
+};
+}catch(e){console.warn('Perbaikan ruang kerja tidak aktif:',e)}
+})();</script>
+<!-- ===== AKHIR PERBAIKAN RUANG KERJA ===== -->
 </body></html>
