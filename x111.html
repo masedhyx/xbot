@@ -17778,7 +17778,7 @@ return s;
 };
 }catch(e){try{console.warn('Alat grafik tidak aktif:',e)}catch(_){}}})();</script>
 <!-- ===== AKHIR ALAT GRAFIK ===== -->
-<script>(function(){
+<script type="text/plain" id="sc-src">(function(){
 if(window.__SC)return;window.__SC=1;
 const D=document,$=(s,r)=>(r||D).querySelector(s),$$=(s,r)=>[...(r||D).querySelectorAll(s)];
 const H=(t,c,p,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(p)p.appendChild(e);return e};
@@ -18586,6 +18586,25 @@ function addBtn(){const m=$('#pm');if(!m||$('#m_sc'))return;const x=H('button');
 addBtn();new MutationObserver(addBtn).observe(D.getElementById('pm')||D.body,{childList:true});
 D.addEventListener('keydown',e=>{if(!sc)return;if(e.key==='Meta'){e.preventDefault();pan('sm')}else if(e.altKey&&e.key==='F4'){const w=wins.find(x=>x.top);w&&(e.preventDefault(),close(w))}else if(e.ctrlKey&&e.shiftKey&&e.key==='Escape')openApp('taskmgr')});
 })();</script>
+<!-- Super Computer dimuat saat pertama kali dipakai -->
+<script id="sc-lazy">(()=>{try{
+const jangkar=document.createElement('meta');jangkar.id='sc-jangkar';document.head.appendChild(jangkar);
+let siap=false;
+const muat=()=>{
+if(siap)return true;
+const sumber=document.getElementById('sc-src');if(!sumber)return false;
+const lama=new Set(document.head.children);
+const s=document.createElement('script');s.textContent=sumber.textContent;document.body.appendChild(s);s.remove();
+siap=window.SuperComputer!==stub;
+if(!siap){console.warn('Super Computer gagal dimuat');return false}
+[...document.head.children].forEach(el=>{if(el.tagName==='STYLE'&&!lama.has(el))document.head.insertBefore(el,jangkar)});
+return true;
+};
+const buka=()=>{if(muat())window.SuperComputer.open()};
+const stub={open:buka};window.SuperComputer=stub;
+const pasang=()=>{const m=document.getElementById('pm');if(!m||document.getElementById('m_sc'))return;const x=document.createElement('button');x.id='m_sc';x.innerHTML='<span>💻 Super Computer</span>';const v=document.getElementById('m_v');v?m.insertBefore(x,v):m.appendChild(x);x.onclick=()=>{m.hidden=true;buka()}};
+pasang();new MutationObserver(pasang).observe(document.getElementById('pm')||document.body,{childList:true});
+}catch(e){console.warn('Super Computer tidak aktif',e)}})();</script>
 <style>#xmu:not(.min){top:calc(env(safe-area-inset-top,0px) + 110px)!important}</style>
 <script>(function(){
 if(!window.XT) return;
