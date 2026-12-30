@@ -1184,7 +1184,7 @@ const getE=()=>{try{const e=+localStorage.getItem(ek())||0;return okK(e)?e:0}cat
 const guess=()=>{const e=getE();return e>100?e:Math.round(land()?window.innerHeight*.52:Math.max(screen.width,screen.height)*.386)};
 const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.setProperty(n,val)};
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
-const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,nh=ms.clientHeight+(wl?0:pk-k);if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');set(R,'--sck',k.toFixed(1)+'px');set(R,'--sco',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
+const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,pko=parseFloat(M.getPropertyValue('--ko'))||0,ko=K?Math.min(1,k/K):0,kg=parseFloat(getComputedStyle(ms).getPropertyValue('--kg'))||0,nh=ms.clientHeight+(wl?0:pk-k+kg*(ko-pko));if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');set(R,'--sck',k.toFixed(1)+'px');set(R,'--sco',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
 const scg=()=>{const so=parseFloat(R.getPropertyValue('--sco'))||0;if(so<.99)return;const g=Math.round(window.innerHeight-(parseFloat(R.getPropertyValue('--sck'))||0)-card.getBoundingClientRect().top)+2;if(g>30&&g<260)set(R,'--scg',g+'px')};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(tgt>0&&Math.abs(cur-tgt)<.5)scg()}).observe(card);
 const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
@@ -14332,6 +14332,11 @@ new MutationObserver(pasang).observe(sm,{attributes:true,attributeFilter:['hidde
 <style>
 html.xpenuh #mn footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;--kg:35px}
 html.xpenuh #mn #ib #tx{min-height:36px!important}
+</style>
+<!-- ===== TIPISKAN CELAH DI ATAS KOLOM KETIK saat keyboard terbuka: daftar chat memanjang sampai tepi footer. Berpasangan dengan hitungan kg di fungsi apply (TAMBAHAN 3); untuk membatalkan pakai file sebelumnya. ===== -->
+<style id="xtipis-css">
+#ms{margin-bottom:calc(var(--kb,0px) - var(--kg,29px)*var(--ko,0))}
+html.xpenuh #ms{--kg:35px}
 </style>
 <!-- ===== DYNAMIC ISLAND (ON/OFF): pil hitam berisi bot di atas layar, ukuran sama dengan pil musik (150px). Saklar di Pengaturan, kunci localStorage xbot_island, bawaan ON. ON: pil selalu ada (bot di dalamnya) dan jadi pil musik saat lagu diputar. OFF: pil disembunyikan, pemutar musik tampil sebagai kartu biasa. Kode lama tidak diubah. Hapus blok ini untuk membatalkan ===== -->
 <style>
