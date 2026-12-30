@@ -1184,13 +1184,15 @@ const getE=()=>{try{const e=+localStorage.getItem(ek())||0;return okK(e)?e:0}cat
 const guess=()=>{const e=getE();return e>100?e:Math.round(land()?window.innerHeight*.52:Math.max(screen.width,screen.height)*.386)};
 const set=(s,n,val)=>{const k=n+(s===R?'r':'m');if(C[k]===val)return;C[k]=val;s.setProperty(n,val)};
 const nearB=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
-const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,pko=parseFloat(M.getPropertyValue('--ko'))||0,ko=K?Math.min(1,k/K):0,kg=parseFloat(getComputedStyle(ms).getPropertyValue('--kg'))||0,nh=ms.clientHeight+(wl?0:pk-k+kg*(ko-pko));if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');set(R,'--sck',k.toFixed(1)+'px');set(R,'--sco',K?Math.min(1,k/K).toFixed(3):'0');if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
-const scg=()=>{const so=parseFloat(R.getPropertyValue('--sco'))||0;if(so<.99)return;const g=Math.round(window.innerHeight-(parseFloat(R.getPropertyValue('--sck'))||0)-card.getBoundingClientRect().top)+2;if(g>30&&g<260)set(R,'--scg',g+'px')};
+let KG=null,SK='0px',SO='0';const scv=()=>{const e=document.getElementById('sc');if(!e)return;const t=e.style;if(t.getPropertyValue('--sck')!==SK)t.setProperty('--sck',SK);if(t.getPropertyValue('--sco')!==SO)t.setProperty('--sco',SO)};
+if(window.MutationObserver)new MutationObserver(scv).observe(document.body,{childList:true});
+const apply=k=>{const wl=!!ms.querySelector('#wl'),pk=parseFloat(M.getPropertyValue('--kb'))||0,sy=ms.scrollTop,pko=parseFloat(M.getPropertyValue('--ko'))||0,ko=K?Math.min(1,k/K):0,kg=KG===null?(KG=parseFloat(getComputedStyle(ms).getPropertyValue('--kg'))||0):KG,nh=ms.clientHeight+(wl?0:pk-k+kg*(ko-pko));if(window.sbPad)window.sbPad(nh);set(M,'--kb',k.toFixed(1)+'px');set(M,'--ko',K?Math.min(1,k/K).toFixed(3):'0');SK=k.toFixed(1)+'px';SO=K?Math.min(1,k/K).toFixed(3):'0';scv();if(st&&!(window.sbAnch&&window.sbAnch()))ms.scrollTop=1e9;else if(Math.abs(ms.scrollTop-sy)>.5)ms.scrollTop=sy;if(k===tgt)scg()};
+const scg=()=>{const so=parseFloat(SO)||0;if(so<.99)return;const g=Math.round(window.innerHeight-(parseFloat(SK)||0)-card.getBoundingClientRect().top)+2;if(g>30&&g<260)set(R,'--scg',g+'px')};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(tgt>0&&Math.abs(cur-tgt)<.5)scg()}).observe(card);
 const pin=()=>{const t=v.offsetTop.toFixed(1)+'px';set(M,'--vt',t);set(R,'--vt',t);set(R,'--vh',__VH(v.height)+'px')};
 let pu=0;const pump=ms2=>{pu=performance.now()+(ms2||1300);if(pump.r)return;const L=()=>{pin();pump.r=performance.now()<pu?requestAnimationFrame(L):0};pump.r=requestAnimationFrame(L)};
 const run=ts=>{pin();const p=Math.min(1,Math.max(0,(ts-t0)/DUR));cur=from+(tgt-from)*BZ(p);apply(cur);raf=p<1?requestAnimationFrame(run):0};
-const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;st=!ms.querySelector('#wl')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
+const go=k=>{if(Math.abs(k-tgt)<.5)return;if(k>0)K=k;KG=null;st=!ms.querySelector('#wl')&&nearB()&&Date.now()>ns&&!(window.sbPinned&&sbPinned());const moving=!!raf;tgt=k;from=cur;t0=performance.now()+(moving||k<=0?0:LEAD);cancelAnimationFrame(raf);raf=requestAnimationFrame(run)};
 const store=k=>{if(k<window.innerHeight*(land()?.8:.44)&&Math.abs(k-getE())>2){try{localStorage.setItem(ek(),String(Math.round(k)))}catch(e){}}};
 const foc=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
 const settle=()=>{const k=__FH()-v.height;
@@ -1198,7 +1200,7 @@ if(k>60){if(!okK(k)||!foc())return;
 if(Math.abs(k-last)>2){last=k;clearTimeout(sett);sett=setTimeout(settle,160);return}
 open=1;pend=0;store(k);if(Math.abs(k-tgt)>3)go(k)}
 else{if(foc()){if(tgt<1)go(guess())}else{open=0;if(!pend)go(0)}}};
-const fit=()=>{const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vh',__VH(v.height)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
+const fit=()=>{KG=null;const H=__FH(),top=v.offsetTop;set(M,'--H',H+'px');set(M,'--vt',top.toFixed(1)+'px');set(R,'--vh',__VH(v.height)+'px');set(R,'--vt',top.toFixed(1)+'px');last=0;clearTimeout(sett);sett=setTimeout(settle,160)};
 v.addEventListener('resize',()=>{pump();fit()});v.addEventListener('scroll',()=>{pin();pump(600)});window.addEventListener('orientationchange',()=>setTimeout(fit,300));fit();document.addEventListener('DOMContentLoaded',fit);[60,150,300,600,1000,1800].forEach(t=>setTimeout(fit,t));['load','pageshow'].forEach(e=>window.addEventListener(e,()=>{fit();setTimeout(fit,200)}));
 tx.addEventListener('focus',()=>{pump();clearTimeout(pt);if(open){settle();return}pend=1;go(guess());pt=setTimeout(()=>{pend=0;settle()},900)});
 tx.addEventListener('blur',()=>{if(Date.now()-sdTap<800){rawFocus.call(tx,{preventScroll:true});return}pump();clearTimeout(pt);pend=0;setTimeout(()=>{if(foc())return;open=0;go(0)},40)});
