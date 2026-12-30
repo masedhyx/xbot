@@ -25530,8 +25530,10 @@ pm.insertBefore(b,document.getElementById('m_a'))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stopMic()});
 }catch(e){console.warn('Simulasi wawancara:',e)}})();</script>
 <!-- ===== AKHIR SIMULASI WAWANCARA ===== -->
-<!-- ===== TAMBAHAN: BERSIH OTOMATIS CHAT UTAMA (2x24 jam) + STATUS DI PIL. Hapus blok ini sampai AKHIR untuk membatalkan.
-     Dihapus: riwayat chat di 'xbot_ltm' (+ indeksnya di 'xbot_semidx') yang umurnya > 48 jam. Catatan buatan sendiri (src 'manual') TIDAK dihapus.
+<!-- ===== TAMBAHAN: BERSIH OTOMATIS CHAT UTAMA (tiap 24 jam ATAU saat 60% penuh) + STATUS DI PIL. Hapus blok ini sampai AKHIR untuk membatalkan.
+     Tiap 24 jam : hapus chat yang umurnya > 24 jam (layar, 'xbot_ltm', dan indeks 'xbot_semidx').
+     Saat 60%    : jika layar atau catatan chat mencapai 60 dari 100, langsung buang yang paling lama, sisakan 30. Berlaku berulang.
+     Catatan buatan sendiri (src 'manual') TIDAK dihapus. Hanya jalan saat aplikasi terbuka.
      Dimatikan tanpa mengubah kode: localStorage.setItem('xbot_bersih','0') ===== -->
 <style>
 #xst .xbr-i{display:none;width:20px;height:20px;flex:none;margin:0 6px 0 0;color:#fff}
@@ -25553,7 +25555,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stopMi
 </style>
 <script>(()=>{try{
 if(window.__xBersih||!window.indexedDB)return;
-const UMUR=48*3600*1000,CEK=10*60*1000,FASE=3200;
+const SIKLUS=24*3600*1000,CEK=60*1000,FASE=3200;
+const PENUH=100,AMBANG=0.6,SISA=30,BATAS=Math.round(PENUH*AMBANG),KT='xbot_bersih_terakhir';
 const aktif=()=>{try{return localStorage.getItem('xbot_bersih')!=='0'}catch(e){return true}};
 const tidur=ms=>new Promise(r=>setTimeout(r,ms));
 const ICON={
@@ -25581,11 +25584,15 @@ r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};
 r.onsuccess=()=>{const d=r.result;if(!d.objectStoreNames.contains(store)){d.close();return res(null)}res(d)};
 r.onerror=()=>res(null);r.onblocked=()=>res(null);
 });
-const kedaluwarsa=async batas=>{
+const pilihHapus=async(batas,penuh)=>{
 const d=await buka('xbot_ltm','notes');if(!d)return[];
 return new Promise(res=>{
-const ids=[],rq=d.transaction('notes','readonly').objectStore('notes').openCursor();
-rq.onsuccess=()=>{const c=rq.result;if(c){const v=c.value;if(v.src!=='manual'&&v.ts<batas)ids.push(v.id);c.continue()}else{d.close();res(ids)}};
+const chat=[],rq=d.transaction('notes','readonly').objectStore('notes').openCursor();
+rq.onsuccess=()=>{const c=rq.result;if(c){const v=c.value;if(v.src!=='manual')chat.push([v.id,v.ts||0]);c.continue();return}
+d.close();
+chat.sort((x,y)=>y[1]-x[1]||y[0]-x[0]);
+const simpan=penuh&&chat.length>=BATAS?SISA:Infinity;
+res(chat.filter((x,i)=>i>=simpan||x[1]<batas).map(x=>x[0]))};
 rq.onerror=()=>{d.close();res([])};
 });
 };
@@ -25599,34 +25606,53 @@ t.oncomplete=res;t.onerror=res;t.onabort=res;
 });
 d.close();
 };
-let akhir=0;
 const ms=document.getElementById('ms');
-if(ms)new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.classList&&n.classList.contains('um'))akhir=Date.now()}).observe(ms,{childList:true,subtree:true});
-const layarBasi=()=>{
-const tx=document.getElementById('tx'),pv=document.getElementById('pv');
-return !!(ms&&ms.querySelector('.um')&&akhir&&Date.now()-akhir>UMUR&&!(tx&&tx.value)&&!(pv&&pv.textContent));
+const waktu=new WeakMap();
+const isiChat=()=>ms?[...ms.children].filter(e=>e.classList.contains('um')||e.classList.contains('bm')):[];
+const sibuk=()=>!!(document.querySelector('#ms .stt, #vcu, #xvoice.on, #ms .vc.on')||(document.getElementById('sd')||{dataset:{}}).dataset.b==='1'||(typeof busy!=='undefined'&&busy));
+const pilihLayar=(batas,penuh)=>{
+const L=isiChat();if(!L.length)return null;
+let k=0;
+if(batas)while(k<L.length&&(waktu.get(L[k])||Date.now())<batas)k++;
+if(penuh&&L.length>=BATAS)k=Math.max(k,L.length-SISA);
+while(k>0&&k<L.length&&!L[k].classList.contains('um'))k++;
+return k?{sampai:L[k]||null}:null;
 };
-const sibuk=()=>!!(document.querySelector('#ms .stt, #vcu, #xvoice.on, #ms .vc.on')||(document.getElementById('sd')||{dataset:{}}).dataset.b==='1');
-let jalan=false,nanti=0;
+const potongLayar=p=>{
+if(!p)return;
+if(!p.sampai){const tx=document.getElementById('tx'),pv=document.getElementById('pv');
+if(!(tx&&tx.value)&&!(pv&&pv.textContent)){const n=document.getElementById('nw');n&&n.click()}return}
+if(p.sampai.parentNode!==ms)return;
+while(ms.firstChild&&ms.firstChild!==p.sampai)ms.firstChild.remove();
+p.sampai.style.marginTop='';
+if(typeof hist!=='undefined'&&hist.length>SISA)hist.splice(0,hist.length-SISA);
+};
+const terakhir=()=>{let t=0;try{t=+localStorage.getItem(KT)||0}catch(e){}if(!t||t>Date.now()){t=Date.now();catat(t)}return t};
+const catat=t=>{try{localStorage.setItem(KT,String(t))}catch(e){}};
+let jalan=false,nanti=0,tunda=0;
 const bersihkan=async()=>{
 if(jalan||!aktif()||document.hidden)return;
 clearTimeout(nanti);
 if(sibuk()){nanti=setTimeout(bersihkan,15000);return}
 jalan=true;
 try{
-const ids=await kedaluwarsa(Date.now()-UMUR),layar=layarBasi();
-if(!ids.length&&!layar)return;
+const jadwal=Date.now()-terakhir()>=SIKLUS,batas=jadwal?Date.now()-SIKLUS:0;
+const ids=await pilihHapus(batas,true);
+if(!ids.length&&!pilihLayar(batas,true)){if(jadwal)catat(Date.now());return}
 for(let i=0;i<30;i++){const x=document.getElementById('xst');if(!x||x.hidden)break;await tidur(1000)}
 if(sibuk()){nanti=setTimeout(bersihkan,15000);return}
 pil({k:'sapu',p:{t:'membersihkan berkas',i:'file',s:1}});
 await Promise.all([hapus('xbot_ltm',['notes','idx'],ids),tidur(FASE)]);
-if(layar){const n=document.getElementById('nw');n&&n.click()}
+if(!sibuk())potongLayar(pilihLayar(batas,true));
 pil({k:'tong',p:{t:'membuang berkas',i:'file'}});
 await Promise.all([hapus('xbot_semidx',['v'],ids),tidur(FASE)]);
+if(jadwal)catat(Date.now());
 try{window._xltmRefresh&&window._xltmRefresh()}catch(e){}
 }catch(e){console.warn('Bersih otomatis:',e)}
 finally{if(st)pil(null);jalan=false}
 };
+if(ms)new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1&&!waktu.has(n))waktu.set(n,Date.now());clearTimeout(tunda);tunda=setTimeout(bersihkan,5000)}).observe(ms,{childList:true});
+terakhir();
 window.__xBersih={jalankan:bersihkan};
 setTimeout(bersihkan,6000);
 setInterval(bersihkan,CEK);
